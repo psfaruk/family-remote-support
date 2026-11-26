@@ -196,15 +196,15 @@ fun ScanScreen(
                     )
                     // The three feature rows (plan's rs_feat contract).
                     Text(
-                        text = "· " + stringResource(R.string.rs_feat_request),
+                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_request)),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        text = "· " + stringResource(R.string.rs_feat_perm),
+                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_perm)),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        text = "· " + stringResource(R.string.rs_feat_autoend),
+                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_autoend)),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     SelectionContainer {
@@ -230,9 +230,11 @@ fun ScanScreen(
                 }
             },
             confirmButton = {
-                BigButton(
-                    text = stringResource(R.string.btn_connect),
-                    loading = busy,
+                // v0.58 (audit 5.11): dialogs use plain TEXT buttons — a
+                // BigButton inside the confirm slot overflows small
+                // screens; busy disables both buttons instead.
+                androidx.compose.material3.TextButton(
+                    enabled = !busy,
                     onClick = {
                         scope.launch {
                             busy = true

@@ -230,7 +230,6 @@
     <string name="set_name_min">2文字以上の名前を入力してください</string>
     <string name="set_cancel">キャンセル</string>
     <string name="set_devices_title">このアカウントのスマホ</string>
-    <string name="set_no_devices">まだ登録されたスマホはありません。</string>
     <string name="set_section_setup">セットアップと権限</string>
     <string name="set_section_look">外観</string>
     <string name="set_section_lang">言語</string>
@@ -818,4 +817,14 @@
     <string name="cmn_view">表示</string>
     <string name="cmn_technical">技術情報</string>
     <string name="notif_new">新着</string>
+    <string name="home_greeting">%1$s、%2$s</string>
+    <string name="cd_expires">残り時間</string>
+    <string name="cons_advice">知っている人だけ許可してください。</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">再ペアリング</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">・%1$s</string>
 </resources>

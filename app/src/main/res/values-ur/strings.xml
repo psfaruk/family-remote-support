@@ -230,7 +230,6 @@
     <string name="set_name_min">کم از کم 2 حروف کا نام لکھیں</string>
     <string name="set_cancel">منسوخ کریں</string>
     <string name="set_devices_title">اس اکاؤنٹ کے فون</string>
-    <string name="set_no_devices">ابھی کوئی فون رجسٹرڈ نہیں۔</string>
     <string name="set_section_setup">سیٹ اپ اور اجازتیں</string>
     <string name="set_section_look">ظاہری شکل</string>
     <string name="set_section_lang">زبان</string>
@@ -819,4 +818,14 @@
     <string name="cmn_view">دیکھیں</string>
     <string name="cmn_technical">ٹیکنیکل معلومات</string>
     <string name="notif_new">نیا</string>
+    <string name="home_greeting">%1$s، %2$s</string>
+    <string name="cd_expires">ختم ہو رہا</string>
+    <string name="cons_advice">صرف اس شخص کی اجازت دیں جسے آپ جانتے ہوں۔</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">دوبارہ جوڑیں</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
 </resources>

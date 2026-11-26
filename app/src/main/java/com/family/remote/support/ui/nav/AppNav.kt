@@ -710,7 +710,7 @@ private fun AppNavHost(
             // v0.57.0 — member detail, moved from home/family/{relId} to
             // its owning tab's subtree (one thing, one place).
             val relId = entry.arguments?.getString("relId").orEmpty()
-            MemberDetailScreen(user = user, vm = homeVm, relId = relId, onBack = back)
+            MemberDetailScreen(user = user, vm = homeVm, relId = relId, onBack = back, onOpenRoute = go)
         }
 
         // ── The pairing flow, nested in the FAMILY tab (v0.57.0: the

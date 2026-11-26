@@ -230,7 +230,6 @@
     <string name="set_name_min">En az 2 karakterlik bir ad yazın</string>
     <string name="set_cancel">İptal</string>
     <string name="set_devices_title">Bu hesabın telefonları</string>
-    <string name="set_no_devices">Henüz kayıtlı telefon yok.</string>
     <string name="set_section_setup">Kurulum ve izinler</string>
     <string name="set_section_look">Görünüm</string>
     <string name="set_section_lang">Dil</string>
@@ -819,4 +818,14 @@
     <string name="cmn_view">Görüntüle</string>
     <string name="cmn_technical">Teknik bilgi</string>
     <string name="notif_new">Yeni</string>
+    <string name="home_greeting">%1$s, %2$s</string>
+    <string name="cd_expires">Bitiyor</string>
+    <string name="cons_advice">Sadece tanıdığınız kişiyi onaylayın.</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">Yeniden eşleştir</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
 </resources>

@@ -230,7 +230,6 @@
     <string name="set_name_min">أدخل اسمًا من حرفين على الأقل</string>
     <string name="set_cancel">إلغاء</string>
     <string name="set_devices_title">هواتف هذا الحساب</string>
-    <string name="set_no_devices">لم يُسجَّل أي هاتف بعد.</string>
     <string name="set_section_setup">الإعداد والأذونات</string>
     <string name="set_section_look">المظهر</string>
     <string name="set_section_lang">اللغة</string>
@@ -819,4 +818,14 @@
     <string name="cmn_view">عرض</string>
     <string name="cmn_technical">معلومات تقنية</string>
     <string name="notif_new">جديد</string>
+    <string name="home_greeting">%1$s، %2$s</string>
+    <string name="cd_expires">ينتهي</string>
+    <string name="cons_advice">وافق فقط إذا كنت تعرف الشخص.</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">إقران مرة أخرى</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
 </resources>

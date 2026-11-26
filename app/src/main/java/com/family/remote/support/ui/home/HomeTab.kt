@@ -59,6 +59,7 @@ import com.family.remote.support.localizedMessage
 import com.family.remote.support.ui.LocalWarningColor
 import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.CountdownChip
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.Fmt
@@ -166,7 +167,7 @@ fun HomeTab(
             val who = user.displayName?.takeIf { it.isNotBlank() }
                 ?: user.email ?: stringResource(R.string.home_not_signed_in)
             Text(
-                text = stringResource(timeGreetingRes(hour)) + ", " + who,
+                text = stringResource(R.string.home_greeting, stringResource(timeGreetingRes(hour)), who),
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
@@ -316,30 +317,23 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        text = session.helperEmail +
-                            (if (session.recipientDeviceModel.isNotBlank()) {
-                                " · " + session.recipientDeviceModel
-                            } else {
-                                ""
-                            }),
+                        text = if (session.recipientDeviceModel.isNotBlank()) {
+                            stringResource(R.string.cons_from_device, session.helperEmail, session.recipientDeviceModel)
+                        } else {
+                            session.helperEmail
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                     )
                 }
-                Surface(
-                    shape = CircleShape,
-                    color = LocalWarningColor.current.copy(alpha = 0.16f),
-                ) {
-                    Text(
-                        text = "⏳ " + Fmt.mmss(left, locale),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = LocalWarningColor.current,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
+                CountdownChip(
+                    timeText = Fmt.mmss(left, locale),
+                    label = stringResource(R.string.cd_expires),
+                    remainingMillis = left,
+                )
             }
             Text(
-                text = stringResource(R.string.cons_expiry, Fmt.mmss(left, locale)),
+                text = stringResource(R.string.cons_advice),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
             )
@@ -531,9 +525,10 @@ private fun AwaitingCard(session: SessionView, vm: HomeViewModel) {
             )
             Text(
                 text = stringResource(
-                    R.string.aw_sent_at,
-                    Fmt.clockTime(session.requestedAtMillis, locale),
-                ) + " · " + stringResource(R.string.aw_note),
+                    R.string.aw_meta,
+                    stringResource(R.string.aw_sent_at, Fmt.clockTime(session.requestedAtMillis, locale)),
+                    stringResource(R.string.aw_note),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -603,7 +598,7 @@ private fun StatusGridCard(
             val tileLinked: @Composable androidx.compose.foundation.layout.RowScope.(Modifier) -> Unit = { m ->
                 IconStatusTile(
                     icon = Icons.Filled.Person,
-                    label = stringResource(R.string.devices_title),
+                    label = stringResource(R.string.nav_family),
                     value = stringResource(R.string.sg_linked_count, activeRelsOf(rels, myUid).size),
                     tone = if (activeRelsOf(rels, myUid).isEmpty()) StatusTone.NEUTRAL else StatusTone.SUCCESS,
                     onClick = onOpenFamily,
@@ -797,8 +792,11 @@ internal fun OpenSessionRow(
             // — a stale pointer from the pre-rebuild navigation; the live
             // view is the session detail this very row opens. Composed from
             // existing localized keys (sess_ends_at + clock), zero new strings.
-            stringResource(R.string.sess_ends_at) + " " +
-                Fmt.clockTime(session.sessionEndsAtMillis, locale)
+            stringResource(
+                R.string.feed_ends,
+                stringResource(R.string.sess_ends_at),
+                Fmt.clockTime(session.sessionEndsAtMillis, locale),
+            )
         !isHelper -> stringResource(
             R.string.feed_need_decision,
             Fmt.mmss(session.respondDeadlineMillis - now, locale),
@@ -849,7 +847,12 @@ internal fun FinishedSessionRow(
             name,
             stringResource(if (isHelper) R.string.sess_you else R.string.sess_this_phone),
         ),
-        subtitle = Fmt.clockTime(resolvedAt, locale) + " · " + relTime(resolvedAt, now) + enderSuffix,
+        subtitle = stringResource(
+            R.string.feed_last_meta,
+            Fmt.clockTime(resolvedAt, locale),
+            relTime(resolvedAt, now),
+            enderSuffix,
+        ),
         onClick = { onOpenRoute(AppRoutes.homeSession(session.id)) },
         trailing = { StatusBadge(session.status) },
     )

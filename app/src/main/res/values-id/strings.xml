@@ -230,7 +230,6 @@
     <string name="set_name_min">Masukkan nama minimal 2 karakter</string>
     <string name="set_cancel">Batal</string>
     <string name="set_devices_title">Telepon akun ini</string>
-    <string name="set_no_devices">Belum ada telepon terdaftar.</string>
     <string name="set_section_setup">Penyiapan dan izin</string>
     <string name="set_section_look">Tampilan</string>
     <string name="set_section_lang">Bahasa</string>
@@ -818,4 +817,14 @@
     <string name="cmn_view">Lihat</string>
     <string name="cmn_technical">Info teknis</string>
     <string name="notif_new">Baru</string>
+    <string name="home_greeting">%1$s, %2$s</string>
+    <string name="cd_expires">Berakhir</string>
+    <string name="cons_advice">Setujui hanya jika Anda mengenal orangnya.</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">Pasangkan lagi</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
 </resources>

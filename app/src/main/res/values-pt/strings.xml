@@ -230,7 +230,6 @@
     <string name="set_name_min">Digite um nome com pelo menos 2 caracteres</string>
     <string name="set_cancel">Cancelar</string>
     <string name="set_devices_title">Telefones desta conta</string>
-    <string name="set_no_devices">Nenhum telefone registrado ainda.</string>
     <string name="set_section_setup">Configuração e permissões</string>
     <string name="set_section_look">Aparência</string>
     <string name="set_section_lang">Idioma</string>
@@ -818,4 +817,14 @@
     <string name="cmn_view">Ver</string>
     <string name="cmn_technical">Informação técnica</string>
     <string name="notif_new">Novo</string>
+    <string name="home_greeting">%1$s, %2$s</string>
+    <string name="cd_expires">Expira</string>
+    <string name="cons_advice">Aprove apenas se conhece a pessoa.</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">Emparelhar de novo</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
 </resources>

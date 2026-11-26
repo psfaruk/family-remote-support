@@ -52,6 +52,9 @@ import com.family.remote.support.qrBitmap
 import com.family.remote.support.stableDeviceId
 import com.family.remote.support.ui.LocalWarningColor
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.CountdownChip
+import com.family.remote.support.ui.components.Fmt
+import com.family.remote.support.ui.components.SecureQrPlate
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.TextActionButton
@@ -163,7 +166,7 @@ fun PairScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Text(
-                                    text = "⌛ " + stringResource(R.string.pair_expired_new),
+                                    text = stringResource(R.string.pair_expired_new),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = warning,
                                 )
@@ -262,23 +265,23 @@ private fun PairingPendingCard(
         title = stringResource(R.string.ph_status_waiting),
         icon = null,
     ) {
-        // ── QR on its always-white plate (dark-mode edge-case পর্ব ৬-৮) ──
+        // v0.58 — the ONE sanctioned QR plate (SecureQrPlate: always
+        // white-on-black for scanners, theme-bordered, width-fill sized —
+        // never a fixed 200 dp square) + the ONE CountdownChip (the
+        // hand-rolled "⏳ " glyph chip is retired).
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = androidx.compose.ui.graphics.Color.White,
-                modifier = Modifier.padding(8.dp),
+            SecureQrPlate(
+                modifier = Modifier.padding(4.dp),
+                captionRes = R.string.cd_pairing_qr,
             ) {
                 if (bitmap != null) {
                     Image(
                         bitmap = bitmap.asImageBitmap(),
                         contentDescription = stringResource(R.string.cd_pairing_qr),
-                        modifier = Modifier
-                            .padding(12.dp)
-                            .size(200.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
                     Text(
@@ -287,32 +290,19 @@ private fun PairingPendingCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = androidx.compose.ui.graphics.Color.Black,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
         }
 
-        // ── the 5-minute countdown chip ──
-        val seconds = ((leftMillis + 999) / 1000).toInt()
-        val urgent = leftMillis <= 30_000L
-        Surface(
-            shape = CircleShape,
-            color = if (urgent) warning.copy(alpha = 0.16f)
-            else MaterialTheme.colorScheme.surfaceVariant,
+        CountdownChip(
+            timeText = Fmt.mmss(leftMillis, locale),
+            label = stringResource(R.string.cd_expires),
+            remainingMillis = leftMillis,
+            urgentBelowMs = 30_000L,
             modifier = Modifier.align(Alignment.CenterHorizontally),
-        ) {
-            Text(
-                text = "⏳ " + stringResource(
-                    R.string.ph_countdown,
-                    seconds / 60,
-                    (seconds % 60).toString().padStart(2, '0'),
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (urgent) warning else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-            )
-        }
+        )
 
         Text(
             text = stringResource(R.string.pair_waiting_hint),

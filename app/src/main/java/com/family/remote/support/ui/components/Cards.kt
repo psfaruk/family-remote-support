@@ -359,6 +359,7 @@ fun FeatureCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tone: FeatureTone = FeatureTone.PRIMARY,
+    tag: String? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val (circleBg, circleFg) = when (tone) {
@@ -415,6 +416,21 @@ fun FeatureCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            tag?.let {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
             }
             trailing?.invoke()
         }

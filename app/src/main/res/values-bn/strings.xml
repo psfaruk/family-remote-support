@@ -233,7 +233,6 @@
     <string name="set_name_min">কমপক্ষে ২ অক্ষরের নাম দিন</string>
     <string name="set_cancel">বাতিল</string>
     <string name="set_devices_title">এই অ্যাকাউন্টের ফোন</string>
-    <string name="set_no_devices">এখনো কোনো ফোন নিবন্ধিত হয়নি।</string>
     <string name="set_section_setup">সেটআপ ও পারমিশন</string>
     <string name="set_section_look">চেহারা</string>
     <string name="set_section_lang">ভাষা</string>
@@ -873,4 +872,14 @@
     <string name="cmn_view">দেখুন</string>
     <string name="cmn_technical">প্রযুক্তিগত তথ্য</string>
     <string name="notif_new">নতুন</string>
+    <string name="home_greeting">%1$s, %2$s</string>
+    <string name="cd_expires">মেয়াদ শেষ</string>
+    <string name="cons_advice">চিনি মানুষ হলে তবেই অনুমতি দিন।</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">আবার জোড়া লাগান</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
 </resources>
