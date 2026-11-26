@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -47,6 +45,9 @@ import com.family.remote.support.applyNotifFilter
 import com.family.remote.support.notifCategoryOf
 import com.family.remote.support.notifRouteFor
 import com.family.remote.support.notifUnreadCount
+import androidx.compose.foundation.layout.FlowRow
+import com.family.remote.support.ui.components.AppChip
+import com.family.remote.support.ui.components.NewChip
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.notifEventLabel
 import com.family.remote.support.ui.components.SectionCard
@@ -61,6 +62,7 @@ import com.family.remote.support.ui.components.relTime
  * Every decision (category mapping, filter algebra, read-state, tap routes)
  * is the unit-tested NotifCenter.kt surface — this screen only renders it.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun NotificationsScreen(
     onOpenRoute: (String) -> Unit,
@@ -87,37 +89,37 @@ fun NotificationsScreen(
             icon = Icons.Filled.List,
             infoText = stringResource(R.string.notif_hint),
         ) {
-            // Filter chips
-            Row(
+            // v0.58 (audit 5.24): the filters WRAP onto multiple lines —
+            // nothing hides behind a horizontal scroll, and every chip is
+            // the >=48 dp AppChip, not a stock ~32 dp FilterChip.
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                FilterChip(
+                AppChip(
                     selected = filter == NotifFilter.ALL,
                     onClick = { filter = NotifFilter.ALL },
-                    label = { Text(stringResource(R.string.notif_filter_all)) },
+                    label = stringResource(R.string.notif_filter_all),
                 )
-                FilterChip(
+                AppChip(
                     selected = filter == NotifFilter.UNREAD,
                     onClick = { filter = NotifFilter.UNREAD },
-                    label = { Text(stringResource(R.string.notif_filter_unread, unread)) },
+                    label = stringResource(R.string.notif_filter_unread, unread),
                 )
-                FilterChip(
+                AppChip(
                     selected = filter == NotifFilter.CONNECTION,
                     onClick = { filter = NotifFilter.CONNECTION },
-                    label = { Text(stringResource(R.string.notif_filter_connection)) },
+                    label = stringResource(R.string.notif_filter_connection),
                 )
-                FilterChip(
+                AppChip(
                     selected = filter == NotifFilter.LOCATION,
                     onClick = { filter = NotifFilter.LOCATION },
-                    label = { Text(stringResource(R.string.notif_filter_location)) },
+                    label = stringResource(R.string.notif_filter_location),
                 )
-                FilterChip(
+                AppChip(
                     selected = filter == NotifFilter.SECURITY,
                     onClick = { filter = NotifFilter.SECURITY },
-                    label = { Text(stringResource(R.string.notif_filter_security)) },
+                    label = stringResource(R.string.notif_filter_security),
                 )
             }
 
@@ -209,11 +211,14 @@ private fun NotificationRow(
             .clickable(onClick = onTap),
     ) {
         if (isUnread) {
+            // Status is never color alone: the dot AND the localized
+            // "New" text chip (audit 5.23).
             Box(
                 modifier = Modifier
                     .size(8.dp)
                     .background(MaterialTheme.colorScheme.primary, CircleShape),
             )
+            NewChip()
         }
         Column(
             modifier = Modifier.weight(1f),
@@ -247,7 +252,7 @@ private fun NotificationRow(
                 ),
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.cmn_ok))
+                Text(stringResource(R.string.notif_mark))
             }
         }
     }

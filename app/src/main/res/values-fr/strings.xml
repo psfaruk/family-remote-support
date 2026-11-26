@@ -827,4 +827,7 @@
     <string name="md_repair">Jumeler à nouveau</string>
     <string name="md_kind_meta">%1$s · %2$s</string>
     <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">Marquer comme lu</string>
+    <string name="notif_ev_unknown">Nouvel événement</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

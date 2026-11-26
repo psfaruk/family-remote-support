@@ -29,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.Nicknames
 import com.family.remote.support.PermChecklist
@@ -39,8 +38,10 @@ import com.family.remote.support.RelationshipView
 import com.family.remote.support.readPermChecklist
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.LocationSharingControls
+import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.PresenceBadge
+import com.family.remote.support.ui.components.presenceMeta
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.tickingNow
 import com.family.remote.support.ui.home.HomeViewModel
@@ -217,36 +218,16 @@ private fun MemberMarkerRow(
     val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
     val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clickable { onOpenRoute(AppRoutes.trackingDetail(rel.id)) },
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                PresenceBadge(presence = presence, now = now)
-            }
-            Icon(
-                imageVector = Icons.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    // v0.58 (audit 5.13): the ONE list-tile language — this was a raw
+    // material3 Card row, the only card in the app outside SectionCard's
+    // system.
+    AppListTile(
+        avatarText = name,
+        title = name,
+        subtitle = presenceMeta(presence, now).second,
+        onClick = { onOpenRoute(AppRoutes.trackingDetail(rel.id)) },
+        trailing = {
+            PresenceBadge(presence = presence, now = now)
+        },
+    )
 }

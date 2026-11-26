@@ -152,6 +152,8 @@ fun notifEventLabel(event: NotifEvent): String {
         "guest_expired" -> stringResource(R.string.notif_ev_guest_expired, who)
         "presence_online" -> stringResource(R.string.notif_ev_presence_online, who)
         "presence_offline" -> stringResource(R.string.notif_ev_presence_offline, who)
-        else -> event.type
+        // v0.58 (audit 5.25): an unknown FUTURE type gets the generic
+        // localized label — visible, never a raw type string in the UI.
+        else -> stringResource(R.string.notif_ev_unknown)
     }
 }

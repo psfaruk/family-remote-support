@@ -882,4 +882,7 @@
     <string name="md_repair">আবার জোড়া লাগান</string>
     <string name="md_kind_meta">%1$s · %2$s</string>
     <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">পড়া হয়েছে</string>
+    <string name="notif_ev_unknown">নতুন ঘটনা</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

@@ -827,4 +827,7 @@
     <string name="md_repair">Pasangkan lagi</string>
     <string name="md_kind_meta">%1$s · %2$s</string>
     <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">Tandai dibaca</string>
+    <string name="notif_ev_unknown">Peristiwa baru</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

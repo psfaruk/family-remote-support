@@ -826,4 +826,7 @@
     <string name="md_repair">重新配对</string>
     <string name="md_kind_meta">%1$s · %2$s</string>
     <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">标为已读</string>
+    <string name="notif_ev_unknown">新事件</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

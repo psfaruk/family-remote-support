@@ -827,4 +827,7 @@
     <string name="md_repair">再ペアリング</string>
     <string name="md_kind_meta">%1$s · %2$s</string>
     <string name="rs_bullet">・%1$s</string>
+    <string name="notif_mark">既読にする</string>
+    <string name="notif_ev_unknown">新しいイベント</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

@@ -828,4 +828,7 @@
     <string name="md_repair">फिर से जोड़ें</string>
     <string name="md_kind_meta">%1$s · %2$s</string>
     <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">पढ़ा हुआ</string>
+    <string name="notif_ev_unknown">नया ईवेंट</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

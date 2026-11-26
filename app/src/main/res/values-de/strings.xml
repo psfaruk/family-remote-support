@@ -827,4 +827,7 @@
     <string name="md_repair">Erneut koppeln</string>
     <string name="md_kind_meta">%1$s · %2$s</string>
     <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">Gelesen</string>
+    <string name="notif_ev_unknown">Neues Ereignis</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

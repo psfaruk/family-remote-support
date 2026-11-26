@@ -827,4 +827,7 @@
     <string name="md_repair">Vincular de nuevo</string>
     <string name="md_kind_meta">%1$s · %2$s</string>
     <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">Marcar leído</string>
+    <string name="notif_ev_unknown">Evento nuevo</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

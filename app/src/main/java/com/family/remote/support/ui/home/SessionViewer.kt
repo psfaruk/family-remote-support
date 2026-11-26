@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,6 +66,7 @@ import com.family.remote.support.ShareState
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.localizedMessage
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.InfoSheet
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.TextActionButton
 import com.family.remote.support.ui.components.WideOutlinedButton
@@ -257,26 +259,30 @@ fun HelperViewerSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                // v0.58 (audit 5.17): the rolling diagnostics log is
+                // developer-grade honesty — it moved behind the ONE
+                // "technical information" sheet instead of scaring the
+                // elders on the main path. Same lines, same monospace,
+                // off the critical path.
                 if (diag.isNotEmpty()) {
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            diag.takeLast(6).forEach { line ->
-                                Text(
-                                    text = line,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                    InfoSheet(
+                        title = stringResource(R.string.cmn_technical),
+                        details = {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                diag.takeLast(6).forEach { line ->
+                                    Text(
+                                        text = line,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
-                        }
-                    }
+                        },
+                    )
                 }
 
                 // ── stop watching (NO bye — the recipient keeps sharing) ──
@@ -698,10 +704,12 @@ internal fun SelfPreview() {
             eglReady = ScreenShareEngine.eglBaseContext != null
         }
     }
+    // v0.58 (audit 5.19): flexible height (16:9 preview, capped) — the
+    // old fixed 160 dp was the repo's one fixed-height font-scale hazard.
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)
+            .heightIn(min = 120.dp, max = 220.dp)
             .clip(MaterialTheme.shapes.small)
             .background(Color.Black)
             .border(
