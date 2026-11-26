@@ -6,6 +6,10 @@
     <string name="nav_home">ホーム</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">デバイス追加</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">家族</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">トラッキング</string>
     <string name="nav_settings">設定</string>
@@ -758,10 +762,6 @@
     <string name="sg_security">セキュリティ</string>
     <string name="sg_all_ok">すべて正常</string>
     <string name="sg_guest_soon">ゲストまもなく終了</string>
-    <string name="qa_get_help">助けを求める</string>
-    <string name="qa_get_help_h">接続済みの家族にサポートを依頼</string>
-    <string name="qa_give_help">助ける</string>
-    <string name="qa_give_help_h">家族の電話でセッションを開く</string>
     <string name="aw_title">%1$sの返答待ち · 残り%2$s</string>
     <string name="aw_sent_at">%1$sに送信</string>
     <string name="aw_note">待っている間はキャンセルできます</string>
@@ -770,7 +770,6 @@
     <string name="lh_helper_note">セッションが終わるまで、%1$sさんの%2$sをサポートしています。</string>
     <string name="lh_recipient_note">セッションが終わるまで、支援者はこの電話の画面を見られます。いつでも終了できます。</string>
     <string name="home_see_all">すべて見る</string>
-    <string name="devices_add_cta">端末を追加</string>
     <string name="btn_return_session">セッションへ移動</string>
     <string name="fam_past_title">過去の接続</string>
     <string name="md_conn_title">接続</string>

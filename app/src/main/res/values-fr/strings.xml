@@ -6,6 +6,10 @@
     <string name="nav_home">Accueil</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">Ajouter un appareil</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">Famille</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">Suivi</string>
     <string name="nav_settings">Réglages</string>
@@ -758,10 +762,6 @@
     <string name="sg_security">Sécurité</string>
     <string name="sg_all_ok">Tout va bien</string>
     <string name="sg_guest_soon">L\'invité se termine bientôt</string>
-    <string name="qa_get_help">Demander de l\'aide</string>
-    <string name="qa_get_help_h">Demander de l\'aide à un membre de la famille lié</string>
-    <string name="qa_give_help">Apporter de l\'aide</string>
-    <string name="qa_give_help_h">Ouvrir une session sur un téléphone de la famille</string>
     <string name="aw_title">En attente de %1$s · reste %2$s</string>
     <string name="aw_sent_at">Envoyé à %1$s</string>
     <string name="aw_note">vous pouvez annuler pendant l\'attente</string>
@@ -770,7 +770,6 @@
     <string name="lh_helper_note">Vous aidez %1$s sur son %2$s jusqu\'à la fin de la session.</string>
     <string name="lh_recipient_note">Votre aidant peut voir l\'écran de ce téléphone jusqu\'à la fin de la session. Vous pouvez y mettre fin à tout moment.</string>
     <string name="home_see_all">Tout voir</string>
-    <string name="devices_add_cta">Ajouter un appareil</string>
     <string name="btn_return_session">Aller à la session</string>
     <string name="fam_past_title">Anciens liens</string>
     <string name="md_conn_title">Connexion</string>

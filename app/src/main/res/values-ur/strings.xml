@@ -6,6 +6,10 @@
     <string name="nav_home">ہوم</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">ڈیوائس شامل کریں</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">خاندان</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">ٹریکنگ</string>
     <string name="nav_settings">ترتیبات</string>
@@ -759,10 +763,6 @@
     <string name="sg_security">حفاظت</string>
     <string name="sg_all_ok">سب ٹھیک ہے</string>
     <string name="sg_guest_soon">مہمان جلد ختم ہو رہا ہے</string>
-    <string name="qa_get_help">مدد لیں</string>
-    <string name="qa_get_help_h">جڑے ہوئے خاندان کے رکن سے مدد مانگیں</string>
-    <string name="qa_give_help">مدد دیں</string>
-    <string name="qa_give_help_h">خاندان کے فون پر سیشن کھولیں</string>
     <string name="aw_title">%1$s کے جواب کا انتظار · %2$s باقی</string>
     <string name="aw_sent_at">%1$s پر بھیجا گیا</string>
     <string name="aw_note">انتظار کے دوران آپ منسوخ کر سکتے ہیں</string>
@@ -771,7 +771,6 @@
     <string name="lh_helper_note">سیشن ختم ہونے تک آپ %1$s کو اُن کے %2$s پر مدد دے رہے ہیں۔</string>
     <string name="lh_recipient_note">سیشن ختم ہونے تک آپ کا مددگار اس فون کی اسکرین دیکھ سکتا ہے۔ آپ کسی بھی وقت ختم کر سکتے ہیں۔</string>
     <string name="home_see_all">سب دیکھیں</string>
-    <string name="devices_add_cta">ڈیوائس شامل کریں</string>
     <string name="btn_return_session">سیشن پر جائیں</string>
     <string name="fam_past_title">پرانے رابطے</string>
     <string name="md_conn_title">رابطہ</string>

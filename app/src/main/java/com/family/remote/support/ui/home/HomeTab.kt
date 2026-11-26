@@ -92,9 +92,11 @@ import kotlinx.coroutines.launch
  * card → the 2×2 status grid → session activity (open + just-ended).
  * (v0.54.0 §101 — the Owner's directive: the Get-help/Give-help quick
  * actions and the linked-phones list moved OUT of Home into the Add
- * Device tab; Home is the session surface now.) Every countdown ticks
- * ONLY inside its own card (M8 ticking-block isolation), every deadline
- * compares against ServerClock (audit P7), every string is a resource.
+ * Device tab; Home is the session surface now. v0.57.0 §104: that tab is
+ * now FAMILY — the list is its root, and the status grid's family tile
+ * switches to it.) Every countdown ticks ONLY inside its own card (M8
+ * ticking-block isolation), every deadline compares against ServerClock
+ * (audit P7), every string is a resource.
  */
 // ═══════════════════════════════════════════════════════════════════
 
@@ -218,18 +220,17 @@ fun HomeTab(
                 sharingOn = sharingOn,
                 rels = ui.rels,
                 myUid = user.uid,
-                onOpenFamily = { onOpenRoute(AppRoutes.HOME_FAMILY) },
+                onOpenFamily = { onOpenRoute(AppRoutes.FAMILY) },
                 onOpenTracking = { onOpenRoute(AppRoutes.TRACKING) },
                 onOpenWizard = { wizardOpen = true },
             )
 
             // v0.54.0 (§101 — the Owner's directive “হোম ট্যাব এ এই গুলো থাকা
-            // দরকার নাই”): the Get-help / Give-help quick actions and the
-            // linked-phones list NO LONGER live here — their permanent home
-            // is the Add Device tab (always rendered there, never a card
-            // that only appears once pairing succeeds). Home stays the
-            // session surface: consent hero, live/awaiting cards, status
-            // grid, session activity.
+            // দরকার নাই”) + v0.57.0 (§104): the Get-help / Give-help quick
+            // actions and the linked-phones list live in the FAMILY tab as
+            // its ROOT (the list itself) — never cards that appear only
+            // when pairing succeeds. Home stays the session surface: consent
+            // hero, live/awaiting cards, status grid, session activity.
 
             // ── session activity ──
             ActivityCard(user.uid, ui, onOpenRoute)
@@ -683,8 +684,9 @@ private fun activeRelsOf(rels: List<RelationshipView>, myUid: String): List<Rela
 /**
  * One linked-phone row: avatar, name, presence label, kind chip.
  * (v0.54.0 §101: the dashboard's linked-phones card moved to the Add Device
- * tab — this ROW stays shared; the Add tab's list and the family screens
- * both render it.)
+ * tab — this ROW stays shared. v0.57.0 §104: the Family tab root and the
+ * family screens both render it; a tap opens family/{relId} on the
+ * OWNING tab — the row is the both-ways session entry.)
  */
 @Composable
 internal fun RelRow(
@@ -708,7 +710,7 @@ internal fun RelRow(
         avatarText = name,
         title = name,
         subtitle = presenceLabel,
-        onClick = { onOpenRoute(AppRoutes.homeFamily(rel.id)) },
+        onClick = { onOpenRoute(AppRoutes.familyDetail(rel.id)) },
         trailing = {
             KindChip(
                 kind = rel.kind,

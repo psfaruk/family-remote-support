@@ -6,6 +6,10 @@
     <string name="nav_home">الرئيسية</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">إضافة جهاز</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">العائلة</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">التتبع</string>
     <string name="nav_settings">الإعدادات</string>
@@ -759,10 +763,6 @@
     <string name="sg_security">الأمان</string>
     <string name="sg_all_ok">كل شيء بخير</string>
     <string name="sg_guest_soon">الضيف ينتهي قريبًا</string>
-    <string name="qa_get_help">اطلب مساعدة</string>
-    <string name="qa_get_help_h">اطلب المساعدة من أحد أفراد العائلة المتصلين</string>
-    <string name="qa_give_help">قدّم مساعدة</string>
-    <string name="qa_give_help_h">افتح جلسة على هاتف أحد أفراد العائلة</string>
     <string name="aw_title">بانتظار %1$s · بقي %2$s</string>
     <string name="aw_sent_at">أُرسل في %1$s</string>
     <string name="aw_note">يمكنك الإلغاء أثناء الانتظار</string>
@@ -771,7 +771,6 @@
     <string name="lh_helper_note">أنت تساعد %1$s على هاتفهم %2$s حتى نهاية الجلسة.</string>
     <string name="lh_recipient_note">يمكن لمساعدك رؤية شاشة هذا الهاتف حتى تنتهي الجلسة. يمكنك إنهاؤها في أي وقت.</string>
     <string name="home_see_all">عرض الكل</string>
-    <string name="devices_add_cta">إضافة جهاز</string>
     <string name="btn_return_session">الانتقال إلى الجلسة</string>
     <string name="fam_past_title">اتصالات سابقة</string>
     <string name="md_conn_title">الاتصال</string>

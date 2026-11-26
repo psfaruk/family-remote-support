@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
 import com.family.remote.support.REL_KIND_GUEST
-import com.family.remote.support.RelationshipView
 import com.family.remote.support.ServerClock
 import com.family.remote.support.SessionException
 import com.family.remote.support.describeFirestoreError
@@ -53,12 +52,16 @@ import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
 /**
- * ui/home/FamilyScreens.kt — the home/family subtree (W2;
- * FRONTEND_UI_PLAN_BN §2.2-nested, NAVIGATION_MAP §2):
+ * ui/home/FamilyScreens.kt — the member-detail screen (W2;
+ * FRONTEND_UI_PLAN_BN §2.2-nested, NAVIGATION_MAP §2).
  *
- *   home/family          → FamilyListScreen   (active + no-longer-linked)
- *   home/family/{relId}  → MemberDetailScreen (connection, nickname,
- *                          ask-session, revoke/remove with confirmation)
+ *   family/{relId}  → MemberDetailScreen (connection, nickname,
+ *                    ask-session, revoke/remove with confirmation)
+ *
+ * v0.57.0 (§104): FamilyListScreen is GONE — the family list is the
+ * FAMILY TAB ROOT now (ui/family/FamilyTab.kt, route "family"); this file
+ * keeps only the member detail, re-routed from home/family/{relId} to
+ * family/{relId} (its owning tab's subtree).
  *
  * Nicknames are strictly LOCAL (Nicknames' own contract): one
  * SharedPreferences map, zero Firestore. Ask/revoke/remove go through
@@ -66,84 +69,7 @@ import kotlinx.coroutines.launch
  */
 // ═══════════════════════════════════════════════════════════════════
 
-// ── home/family ───────────────────────────────────────────────────────────
-
-@Composable
-fun FamilyListScreen(
-    user: FirebaseUser,
-    vm: HomeViewModel,
-    onOpenRoute: (String) -> Unit,
-    onBack: () -> Unit,
-) {
-    val ui by vm.ui.collectAsState()
-    val active = ui.rels.filter { it.status == "ACTIVE" && it.guestLive }
-        .sortedByDescending { it.kind != REL_KIND_GUEST }
-    val past = ui.rels.filter { !(it.status == "ACTIVE" && it.guestLive) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        BackTitleRow(title = stringResource(R.string.fam_title), onBack = onBack)
-
-        SectionCard(
-            title = stringResource(R.string.devices_title),
-            icon = Icons.Filled.Phone,
-            infoText = stringResource(R.string.devices_info),
-        ) {
-            if (active.isEmpty()) {
-                EmptyState(
-                    icon = Icons.Filled.Phone,
-                    title = stringResource(R.string.fam_empty_t),
-                    body = stringResource(R.string.fam_empty_h),
-                    actionLabel = stringResource(R.string.devices_add_cta),
-                    onAction = { onOpenRoute(com.family.remote.support.ui.nav.AppRoutes.ADD) },
-                )
-            } else {
-                Column {
-                    active.forEach { rel ->
-                        RelRow(user.uid, rel, ui.presence[rel.id], onOpenRoute)
-                    }
-                }
-            }
-        }
-
-        if (past.isNotEmpty()) {
-            SectionCard(title = stringResource(R.string.fam_past_title)) {
-                Column {
-                    past.forEach { rel ->
-                        PastRelRow(user.uid, rel, onOpenRoute)
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** A link that is no longer usable — kept visible (history, dimmed). */
-@Composable
-private fun PastRelRow(
-    myUid: String,
-    rel: RelationshipView,
-    onOpenRoute: (String) -> Unit,
-) {
-    val context = LocalContext.current
-    val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
-    val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
-    com.family.remote.support.ui.components.AppListTile(
-        avatarText = name,
-        title = name,
-        subtitle = stringResource(
-            if (rel.status == "REVOKED") R.string.md_revoked else R.string.md_expired
-        ),
-        onClick = { onOpenRoute(com.family.remote.support.ui.nav.AppRoutes.homeFamily(rel.id)) },
-    )
-}
-
-// ── home/family/{relId} ───────────────────────────────────────────────────
+// ── family/{relId} ─────────────────────────────────────────────────────────
 
 @Composable
 fun MemberDetailScreen(

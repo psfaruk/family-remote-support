@@ -117,7 +117,7 @@ fun SettingsTab(
                 title = stringResource(R.string.set_dev_entry_t),
                 desc = stringResource(R.string.set_dev_entry_d),
                 icon = Icons.Filled.Person,
-                onClick = { onOpenRoute(AppRoutes.HOME_FAMILY) },
+                onClick = { onOpenRoute(AppRoutes.FAMILY) },
             )
             SettingsTile(
                 title = stringResource(R.string.set_devices_title),

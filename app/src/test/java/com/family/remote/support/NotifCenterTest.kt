@@ -239,28 +239,31 @@ class NotifCenterTest {
     }
 
     @Test
-    fun `pairing rows route to the family hub`() {
-        assertEquals("home/family", notifRouteFor("pairing_invited", null))
+    fun `pairing rows route to the family tab root`() {
+        // v0.57.0 §104: the family list is the Family tab root ("family"),
+        // never the removed home/family nested screen.
+        assertEquals("family", notifRouteFor("pairing_invited", null))
         // pairing_invited/approved never carry a relId (the invitation is
-        // not a relationship yet) — the hub is always the target.
-        assertEquals("home/family", notifRouteFor("pairing_approved", null))
+        // not a relationship yet) — the tab root is always the target.
+        assertEquals("family", notifRouteFor("pairing_approved", null))
     }
 
     @Test
     fun `relationship rows route to the member detail when the relId survived`() {
-        assertEquals("home/family/r2", notifRouteFor("family_revoked", "r2"))
-        assertEquals("home/family/r3", notifRouteFor("guest_removed", "r3"))
-        assertEquals("home/family/r4", notifRouteFor("rel_revoked", "r4"))
-        assertEquals("home/family/r5", notifRouteFor("guest_expiring_soon", "r5"))
-        assertEquals("home/family/r5", notifRouteFor("guest_expired", "r5"))
-        assertEquals("home/family/r6", notifRouteFor("presence_offline", "r6"))
-        assertEquals("home/family/r6", notifRouteFor("presence_online", "r6"))
+        // v0.57.0 §104: member detail moved to family/{relId}.
+        assertEquals("family/r2", notifRouteFor("family_revoked", "r2"))
+        assertEquals("family/r3", notifRouteFor("guest_removed", "r3"))
+        assertEquals("family/r4", notifRouteFor("rel_revoked", "r4"))
+        assertEquals("family/r5", notifRouteFor("guest_expiring_soon", "r5"))
+        assertEquals("family/r5", notifRouteFor("guest_expired", "r5"))
+        assertEquals("family/r6", notifRouteFor("presence_offline", "r6"))
+        assertEquals("family/r6", notifRouteFor("presence_online", "r6"))
     }
 
     @Test
-    fun `relationship rows without a relId fall back to the family hub`() {
-        assertEquals("home/family", notifRouteFor("family_revoked", null))
-        assertEquals("home/family", notifRouteFor("guest_expired", ""))
+    fun `relationship rows without a relId fall back to the family tab root`() {
+        assertEquals("family", notifRouteFor("family_revoked", null))
+        assertEquals("family", notifRouteFor("guest_expired", ""))
     }
 
     @Test

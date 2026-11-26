@@ -6,6 +6,10 @@
     <string name="nav_home">Beranda</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">Tambah Perangkat</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">Keluarga</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">Pelacakan</string>
     <string name="nav_settings">Pengaturan</string>
@@ -758,10 +762,6 @@
     <string name="sg_security">Keamanan</string>
     <string name="sg_all_ok">Semua baik</string>
     <string name="sg_guest_soon">Tamu segera berakhir</string>
-    <string name="qa_get_help">Minta bantuan</string>
-    <string name="qa_get_help_h">Minta bantuan ke anggota keluarga yang tertaut</string>
-    <string name="qa_give_help">Beri bantuan</string>
-    <string name="qa_give_help_h">Buka sesi di telepon keluarga</string>
     <string name="aw_title">Menunggu %1$s · sisa %2$s</string>
     <string name="aw_sent_at">Dikirim pada %1$s</string>
     <string name="aw_note">Anda bisa membatalkan sambil menunggu</string>
@@ -770,7 +770,6 @@
     <string name="lh_helper_note">Anda sedang membantu %1$s di %2$s miliknya sampai sesi berakhir.</string>
     <string name="lh_recipient_note">Pembantu Anda dapat melihat layar telepon ini sampai sesi berakhir. Anda bisa mengakhiri kapan saja.</string>
     <string name="home_see_all">Lihat semua</string>
-    <string name="devices_add_cta">Tambah perangkat</string>
     <string name="btn_return_session">Buka sesi</string>
     <string name="fam_past_title">Tautan lama</string>
     <string name="md_conn_title">Koneksi</string>

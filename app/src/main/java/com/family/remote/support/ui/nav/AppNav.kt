@@ -9,10 +9,10 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,13 +54,13 @@ import com.family.remote.support.registerFcmToken
 import com.family.remote.support.sendHeartbeat
 import com.family.remote.support.stableDeviceId
 import com.family.remote.support.ui.AuthGate
-import com.family.remote.support.ui.add.AddTab
+import com.family.remote.support.ui.add.PairingChooserScreen
 import com.family.remote.support.ui.add.AddViewModel
 import com.family.remote.support.ui.add.PairScreen
 import com.family.remote.support.ui.add.PermissionsScreen
 import com.family.remote.support.ui.add.ScanScreen
 import com.family.remote.support.ui.components.EmptyState
-import com.family.remote.support.ui.home.FamilyListScreen
+import com.family.remote.support.ui.family.FamilyTab
 import com.family.remote.support.ui.home.HomeTab
 import com.family.remote.support.ui.home.HomeViewModel
 import com.family.remote.support.ui.home.MemberDetailScreen
@@ -81,12 +81,19 @@ import kotlinx.coroutines.withContext
  * ui/nav/AppNav.kt — the route table + the app shell
  * (FRONTEND_ARCHITECTURE §3, NAVIGATION_MAP §2–§4).
  *
- * W1 (rebuild wave 1): exactly four tabs (Home · Add Device · Tracking ·
+ * W1 (rebuild wave 1): exactly four tabs (Home · Family · Tracking ·
  * Settings) + the bell's notifications route, on Navigation-Compose 2.8
  * with saveState/restoreState tab semantics (Decision C3). Every route is
  * already registered so deep links from notifications can never dead-end;
  * the screens behind them land wave by wave (Home W2, Pairing W3, Tracking
  * W5, Settings W6, Notifications W7 — all five are real as of v0.51.1).
+ *
+ * v0.57.0 (worklog §104 — the Owner's "গোছানো সহজ অ্যাপ" directive): the
+ * second tab is now FAMILY, not "Add Device". The family list is the TAB
+ * ROOT (always the first thing under the tab, never a card that comes and
+ * goes), and pairing becomes a nested chooser one tap away. One thing, one
+ * place: the list that used to live at home/family AND in the Add-tab root
+ * now has exactly one permanent address — "family".
  *
  * Motion (§4): tab switches crossfade ≤150 ms; nested routes slide
  * ≈200 ms. Deep links arrive through the AskNotifier [DeepLinks] bus —
@@ -96,22 +103,25 @@ import kotlinx.coroutines.withContext
 
 /** The one route table — NotifCenter's notification taps reuse it verbatim. */
 object AppRoutes {
-    // Tab HOME
+    // Tab HOME — the session surface (consent hero, live/awaiting cards,
+    // status grid, activity). v0.57: no family subtree here any more.
     const val HOME = "home"
-    const val HOME_FAMILY = "home/family"
-    const val HOME_FAMILY_ARG = "home/family/{relId}"
     const val HOME_SESSIONS = "home/sessions"
     const val HOME_SESSION_ARG = "home/sessions/{id}"
 
     /** v0.53.0 — the sequential full-screen session flow (worklog §100). */
     const val HOME_SESSION_FLOW_ARG = "home/session-flow/{id}"
-    // v0.52.0: HOME_ADD ("home/add") REMOVED — it hosted the ADD tab's root
-    // composable under the HOME tab's stack (nothing navigated to it, but
-    // the plan's contract was "home/add (quick action) → routes INTO the
-    // Add Device tab"; FamilyScreens' CTA already switchTabs to ADD).
-    // A tab's screens live only in that tab's own subtree (Owner directive).
+    // v0.52.0: HOME_ADD ("home/add") REMOVED. v0.57.0: home/family and
+    // home/family/{relId} REMOVED — the family subtree moved to its own
+    // tab (below). A tab's screens live only in that tab's own subtree
+    // (Owner directive); "family" is now the ONE address of the list.
 
-    // Tab ADD DEVICE
+    // Tab FAMILY (v0.57.0 — was the "Add Device" tab)
+    const val FAMILY = "family"
+    const val FAMILY_DETAIL_ARG = "family/{relId}"
+
+    // The pairing flow — nested in the FAMILY tab (v0.57.0): "add" is now
+    // the chooser screen behind the Family tab's "Add a new phone" button.
     const val ADD = "add"
     const val ADD_FAMILY = "add/family"
     const val ADD_GUEST = "add/guest"
@@ -132,8 +142,10 @@ object AppRoutes {
     const val NOTIFICATIONS = "notifications"
 
     /** Filled helpers (arg-bearing patterns take values at call time). */
-    fun homeFamily(relId: String): String = HOME_FAMILY_ARG.replace("{relId}", relId)
     fun homeSession(id: String): String = HOME_SESSION_ARG.replace("{id}", id)
+
+    /** v0.57.0 — a member's detail under the Family tab. */
+    fun familyDetail(relId: String): String = FAMILY_DETAIL_ARG.replace("{relId}", relId)
 
     /** v0.53.0 — the immersive route each session-flow window lives at. */
     fun sessionFlow(id: String): String = HOME_SESSION_FLOW_ARG.replace("{id}", id)
@@ -142,7 +154,8 @@ object AppRoutes {
 
     /** Every concrete route the NavHost can resolve (patterns excluded). */
     val concrete = setOf(
-        HOME, HOME_FAMILY, HOME_SESSIONS,
+        HOME, HOME_SESSIONS,
+        FAMILY,
         ADD, ADD_FAMILY, ADD_GUEST, ADD_SCAN, ADD_PROGRESS, ADD_PERMISSIONS,
         TRACKING, TRACKING_PLACES,
         SETTINGS, NOTIFICATIONS,
@@ -156,9 +169,9 @@ object AppRoutes {
      */
     fun isResolvable(route: String): Boolean = when {
         route in concrete -> true
-        route.startsWith("home/family/") -> true
         route.startsWith("home/sessions/") -> true
         route.startsWith("home/session-flow/") -> true
+        route.startsWith("family/") -> true
         route.startsWith("tracking/") -> true
         else -> false
     }
@@ -167,7 +180,7 @@ object AppRoutes {
 /** The four tabs (NAVIGATION_MAP §1 — exactly four, no fifth). */
 private enum class AppTab(val route: String) {
     HOME(AppRoutes.HOME),
-    ADD(AppRoutes.ADD),
+    FAMILY(AppRoutes.FAMILY),
     TRACKING(AppRoutes.TRACKING),
     SETTINGS(AppRoutes.SETTINGS),
 }
@@ -176,7 +189,9 @@ private enum class AppTab(val route: String) {
 private fun tabForRoute(route: String?): AppTab? = when {
     route == null -> null
     route == AppRoutes.HOME || route.startsWith("home/") -> AppTab.HOME
-    route == AppRoutes.ADD || route.startsWith("add/") -> AppTab.ADD
+    route == AppRoutes.FAMILY || route.startsWith("family/") ->
+        AppTab.FAMILY
+    route == AppRoutes.ADD || route.startsWith("add/") -> AppTab.FAMILY
     route == AppRoutes.TRACKING || route.startsWith("tracking/") -> AppTab.TRACKING
     route == AppRoutes.SETTINGS -> AppTab.SETTINGS
     else -> null // notifications & friends — keep the current tab lit
@@ -379,18 +394,37 @@ private fun switchTab(nav: NavHostController, route: String) {
 
 /**
  * Route anywhere — deep links AND the bell. Tab roots switch tabs;
- * nested routes push onto the current stack; anything unresolvable falls
- * back to Home (NotifCenter's "never a dead end" rule, defense in depth).
+ * nested routes push onto the OWNING tab's stack; anything unresolvable
+ * falls back to Home (NotifCenter's "never a dead end" rule, defense in
+ * depth).
+ *
+ * v0.57.0 (§104): a nested route no longer pushes onto WHATEVER stack
+ * is showing — the "cross-tab leak" the Owner reported as "উল্টাপাল্টা"
+ * (a family screen pushed above the Home tab while the wrong tab lit,
+ * the same content in two places). goRoute now switches to the OWNING
+ * tab first (restoring that tab's saved stack), then pushes the detail
+ * on top: the lit tab always tells the truth about what is on screen.
+ * Tab-less routes (notifications) still plain-push, keeping the current
+ * tab lit, exactly as before.
  */
 private fun goRoute(nav: NavHostController, route: String) {
     when (route) {
-        AppRoutes.HOME, AppRoutes.ADD, AppRoutes.TRACKING, AppRoutes.SETTINGS ->
+        AppRoutes.HOME, AppRoutes.FAMILY, AppRoutes.TRACKING, AppRoutes.SETTINGS ->
             switchTab(nav, route)
         else -> {
-            if (AppRoutes.isResolvable(route)) {
+            if (!AppRoutes.isResolvable(route)) {
+                switchTab(nav, AppRoutes.HOME)
+                return
+            }
+            val owner = tabForRoute(route)
+            if (owner == null || tabForRoute(nav.currentDestination?.route) == owner) {
+                // Tab-less (notifications), or already on the owning tab:
+                // a plain push is honest.
                 nav.navigate(route) { launchSingleTop = true }
             } else {
-                switchTab(nav, AppRoutes.HOME)
+                // Cross-tab: land the push on the owner's stack.
+                switchTab(nav, owner.route)
+                nav.navigate(route) { launchSingleTop = true }
             }
         }
     }
@@ -408,10 +442,10 @@ private fun AppBottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
             label = { Text(stringResource(R.string.nav_home)) },
         )
         NavigationBarItem(
-            selected = selected == AppTab.ADD,
-            onClick = { onSelect(AppTab.ADD) },
-            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_add_device)) },
+            selected = selected == AppTab.FAMILY,
+            onClick = { onSelect(AppTab.FAMILY) },
+            icon = { Icon(Icons.Filled.Person, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_family)) },
         )
         NavigationBarItem(
             selected = selected == AppTab.TRACKING,
@@ -458,26 +492,6 @@ private fun AppNavHost(
             HomeTab(user = user, vm = homeVm, onOpenRoute = go)
         }
         composable(
-            AppRoutes.HOME_FAMILY,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
-        ) {
-            FamilyListScreen(user = user, vm = homeVm, onOpenRoute = go, onBack = back)
-        }
-        composable(
-            AppRoutes.HOME_FAMILY_ARG,
-            arguments = listOf(navArgument("relId") { type = NavType.StringType }),
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
-        ) { entry ->
-            val relId = entry.arguments?.getString("relId").orEmpty()
-            MemberDetailScreen(user = user, vm = homeVm, relId = relId, onBack = back)
-        }
-        composable(
             AppRoutes.HOME_SESSIONS,
             enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
             exitTransition = { fadeOut(tween(TAB_MS)) },
@@ -517,13 +531,38 @@ private fun AppNavHost(
             )
         }
 
-        // ── Tab ADD DEVICE (W3: the REAL pairing subtree — plan §2.3) ──
-        // v0.54.0 (§101): the Add tab also hosts the moved Get-help /
-        // Give-help quick actions + the connected family list — it renders
-        // from the SAME shared HomeViewModel listener set (no new
-        // listeners; the tab is a reader, exactly like Tracking).
-        composable(AppRoutes.ADD) {
-            AddTab(user = user, vm = homeVm, onOpenRoute = go)
+        // ── Tab FAMILY (v0.57.0 — the family list IS the tab root; the
+        // pairing flow is a nested chooser behind its Add button. Renders
+        // from the SAME shared HomeViewModel listener set (a reader, never
+        // a listener of its own — §75 quota discipline) ─────────────────
+        composable(AppRoutes.FAMILY) {
+            FamilyTab(user = user, vm = homeVm, onOpenRoute = go)
+        }
+        composable(
+            AppRoutes.FAMILY_DETAIL_ARG,
+            arguments = listOf(navArgument("relId") { type = NavType.StringType }),
+            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
+            exitTransition = { fadeOut(tween(TAB_MS)) },
+            popEnterTransition = { fadeIn(tween(TAB_MS)) },
+            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+        ) { entry ->
+            // v0.57.0 — member detail, moved from home/family/{relId} to
+            // its owning tab's subtree (one thing, one place).
+            val relId = entry.arguments?.getString("relId").orEmpty()
+            MemberDetailScreen(user = user, vm = homeVm, relId = relId, onBack = back)
+        }
+
+        // ── The pairing flow, nested in the FAMILY tab (v0.57.0: the
+        // chooser is one tap from the family list — "add" was a tab root
+        // in v0.54–v0.56; it is a screen inside the Family tab now) ──
+        composable(
+            AppRoutes.ADD,
+            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
+            exitTransition = { fadeOut(tween(TAB_MS)) },
+            popEnterTransition = { fadeIn(tween(TAB_MS)) },
+            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+        ) {
+            PairingChooserScreen(onBack = back, onOpenRoute = go)
         }
         composable(
             AppRoutes.ADD_FAMILY,

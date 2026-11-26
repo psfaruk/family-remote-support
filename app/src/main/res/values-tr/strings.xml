@@ -6,6 +6,10 @@
     <string name="nav_home">Ana sayfa</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">Cihaz Ekle</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">Aile</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">Takip</string>
     <string name="nav_settings">Ayarlar</string>
@@ -759,10 +763,6 @@
     <string name="sg_security">Güvenlik</string>
     <string name="sg_all_ok">Her şey yolunda</string>
     <string name="sg_guest_soon">Misafir yakında bitiyor</string>
-    <string name="qa_get_help">Yardım al</string>
-    <string name="qa_get_help_h">Bağlı bir aile üyesinden destek iste</string>
-    <string name="qa_give_help">Yardım et</string>
-    <string name="qa_give_help_h">Bir aile telefonunda oturum aç</string>
     <string name="aw_title">%1$s yanıtı bekleniyor · %2$s kaldı</string>
     <string name="aw_sent_at">%1$s tarihinde gönderildi</string>
     <string name="aw_note">beklerken iptal edebilirsiniz</string>
@@ -771,7 +771,6 @@
     <string name="lh_helper_note">Oturum bitene kadar %1$s kişisine %2$s üzerinde yardım ediyorsunuz.</string>
     <string name="lh_recipient_note">Oturum bitene kadar yardımcınız bu telefonun ekranını görebilir. Dilediğiniz an bitirebilirsiniz.</string>
     <string name="home_see_all">Tümünü gör</string>
-    <string name="devices_add_cta">Cihaz ekle</string>
     <string name="btn_return_session">Oturuma git</string>
     <string name="fam_past_title">Geçmiş bağlantılar</string>
     <string name="md_conn_title">Bağlantı</string>

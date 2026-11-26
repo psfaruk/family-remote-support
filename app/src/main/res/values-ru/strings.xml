@@ -6,6 +6,10 @@
     <string name="nav_home">Главная</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">Добавить устройство</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">Семья</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">Отслеживание</string>
     <string name="nav_settings">Настройки</string>
@@ -759,10 +763,6 @@
     <string name="sg_security">Безопасность</string>
     <string name="sg_all_ok">Всё в порядке</string>
     <string name="sg_guest_soon">Гость скоро завершается</string>
-    <string name="qa_get_help">Получить помощь</string>
-    <string name="qa_get_help_h">Попросить помощи у связанного родственника</string>
-    <string name="qa_give_help">Оказать помощь</string>
-    <string name="qa_give_help_h">Открыть сеанс на телефоне родственника</string>
     <string name="aw_title">Ожидание ответа от %1$s · осталось %2$s</string>
     <string name="aw_sent_at">Отправлено в %1$s</string>
     <string name="aw_note">пока ждёте, можно отменить</string>
@@ -771,7 +771,6 @@
     <string name="lh_helper_note">До конца сеанса вы помогаете %1$s на устройстве %2$s.</string>
     <string name="lh_recipient_note">До конца сеанса ваш помощник видит экран этого телефона. Вы можете завершить его в любой момент.</string>
     <string name="home_see_all">Показать все</string>
-    <string name="devices_add_cta">Добавить устройство</string>
     <string name="btn_return_session">Перейти к сеансу</string>
     <string name="fam_past_title">Прошлые связи</string>
     <string name="md_conn_title">Связь</string>

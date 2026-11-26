@@ -1,34 +1,32 @@
 # NAVIGATION_MAP — Target Hierarchy (Master-Plan PART 3)
 
-> Status: **M2 SHELL IMPLEMENTED (v0.30.0/49); M3 SCREENS EXTRACTED (v0.31.0/50);
-> M4 NESTED HOME SUBTREE + SETTINGS 8 PARTITIONS IMPLEMENTED (v0.32.0/51);
-> M5 TRACKING SUBTREE IMPLEMENTED (v0.33.0/52).** The 4 tabs + notifications route run
-> on Navigation-Compose (Decision C3 ADOPTED — `ui/nav/AppNav.kt` routes + bars,
-> crossfade 120 ms, saveState/restoreState). M4 made the **home/ subtree of §2 REAL**
-> (family overview / member details / recent activity / session detail). **M5 made the
-> tracking/ subtree REAL:** the Tracking tab is the osmdroid map with authorized markers,
-> freshness badges and the own-sharing consent card; `tracking/{relId}` is the Location
-> Details screen (read-only counterpart status, open-in-maps). Nested routes slide ≈200 ms
-> honoring the system Animator duration scale; the owning tab stays selected on its nested
-> routes (`AppRoutes.tabForRoute`); system back pops them (§3). Settings is the master's 8
-> partition grouped list (devices/guest entries route into home/family; the Location
-> partition is REAL since M5: sharing toggle + interval). **Still open by design:** `add/*`
-> stays MODAL per §3 (QR scanner / role preview / permission wizard are dialogs/sheets —
-> Back dismisses them without leaving the flow); `settings/*` sub-ROUTES beyond the devices
-> entry remain later waves (M6/M8).
+> Status: **v0.57.0 (§104): TAB 2 IS FAMILY NOW.** The four tabs are
+> Home · Family · Tracking · Settings. The family list is the Family TAB
+> ROOT (route `family`), always first under the tab; member detail lives at
+> `family/{relId}`; the pairing chooser (`add`) and its flow (`add/family`,
+> `add/guest`, `add/scan`, `add/progress`, `add/permissions`) are NESTED in
+> the Family tab behind the list's "Add a new phone" button. `home/family`
+> and `home/family/{relId}` are REMOVED — one thing, one place. goRoute no
+> longer cross-pushes: a nested route first switches to its OWNING tab,
+> then pushes onto that tab's stack (the lit tab always tells the truth).
+> Earlier: M2 shell, M3 screens, M4 nested home subtree + settings
+> partitions, M5 tracking subtree (all on Navigation-Compose, Decision C3,
+> crossfade 120 ms, saveState/restoreState).
 
 ## 1. Decision C1/C2 — primary tabs (exactly four, per master instruction)
 
 | # | Instruction name | Current label | Change | Icon |
 |---|---|---|---|---|
 | 1 | **Home** | Home | keep | `Icons.Filled.Home` |
-| 2 | **Add Device** | Phone | strings-only rename (all 15 locales) | `Icons.Filled.Add` — M2 note: §1 originally said PersonAdd, but that icon lives in material-icons-extended (unacceptable: no R8, APK bloat); core-set `Add` shipped instead |
-| 3 | **Tracking** | Live location | strings-only rename | `Icons.Filled.LocationOn` |
+| 2 | **Family** (v0.57.0 §104) | Family | was "Add Device" (v0.30–v0.56); the list is the tab root now | `Icons.Filled.Person` |
+| 3 | **Tracking** | Tracking | keep | `Icons.Filled.LocationOn` |
 | 4 | **Settings** | Settings | keep | `Icons.Filled.Settings` |
 
 "Folder / sub-file" wording in the instruction = the nested hierarchy below; no fake
 file-manager UI. Devices and Sessions are **nested screens and Home sections**, never extra
-tabs (conflict C2 resolved in favor of PART 3 "exactly four").
+tabs (conflict C2 resolved in favor of PART 3 "exactly four"). The v0.57 rename follows
+the M2 rename mechanics: `nav_family` added in all 15 locales; `nav_add_device` stays
+(the pairing-chooser screen title).
 
 ## 2. Route tree (target)
 
@@ -36,42 +34,43 @@ tabs (conflict C2 resolved in favor of PART 3 "exactly four").
 RootShell (Scaffold: AppTopBar + NavHost + BottomNav, tab state saved/restored)
 │   Top bar: app title (localized) · presence chip · bell → notifications (badge = unread)
 ├── auth (when signed out) → AuthGate (login/sign-up/reset)          [no bottom bar]
-├── Tab HOME
-│   ├── home                      dashboard: greeting, connection summary, device counts,
-│   │                             sharing status, quick actions, pending pairing, guest status,
-│   │                             security warnings (real data only)
-│   │                             + M4: QuickActionTiles → home/family and home/sessions
-│   ├── home/family               ✅ M4: Family Overview → trusted-device list (empty state →
-│   │                             Add Device CTA; PairTile + presence + guest countdowns)
-│   │   └── home/family/{relId}   ✅ M4: Member Details: connection status, kind/guest window,
-│   │                             available support actions (ask/assist — the old action
-│   │                             sheet: request-session / family revoke / guest remove)
-│   ├── home/sessions             ✅ M4: Recent activity (open sessions + last-finished;
+├── Tab HOME (v0.57.0 §104: the SESSION surface only)
+│   ├── home                      dashboard: greeting, connection summary, sharing
+│   │                             status, security warnings (real data only),
+│   │                             session activity; the status grid's family tile
+│   │                             switches to the FAMILY tab (v0.57.0)
+│   ├── home/sessions             ✅ Recent activity (open sessions + last-finished;
 │   │                             each row a route link — full history list needs a bounded
 │   │                             query + composite index, deliberately deferred)
-│   │   └── home/sessions/{id}    ✅ M4: Session detail (status, duration, ended-by; LIVE
+│   │   └── home/sessions/{id}    ✅ Session detail (status, duration, ended-by; LIVE
 │   │                             while the root watch holds it, else one-shot getSession)
-│   └── home/add (quick action)   → routes into Tab ADD DEVICE flow
-├── Tab ADD DEVICE
-│   ├── add                       mode choice: Family Mode | Guest Mode (clearly separated)
-│   │                             (stays MODAL per §3: the two-ways card + pair sheet +
-│   │                             role sheet ARE this flow; M4 moved the paired-phone LIST
-│   │                             and the action sheet OUT to home/family)
+│   └── home/session-flow/{id}    ✅ v0.53.0: full-screen sequential permission flow
+├── Tab FAMILY (✅ v0.57.0 §104 — the family list IS the tab root)
+│   ├── family                    ✅ FamilyTab: linked-phones list (always first, never a
+│   │                             card that appears on pairing) + past links (dimmed)
+│   │                             + "Add a new phone" button. Renders from the ONE shared
+│   │                             HomeViewModel listener set (§75: no new listeners).
+│   │   └── family/{relId}        ✅ Member Details: connection status, kind/guest window,
+│   │                             available support actions (ask both ways — v0.54.0;
+│   │                             family revoke / guest remove). Moved from
+│   │                             home/family/{relId} (v0.57.0: one thing, one place).
+│   ├── add                       ✅ v0.57.0 PairingChooserScreen (NESTED, one tap from
+│   │                             the list; was a whole tab root in v0.54–v0.56):
+│   │                             explainer + family card + guest card + scan + legend
 │   ├── add/family                explain permanent pairing → generate QR (5-min TTL) / show code
 │   │                             · "Scan a code instead" (this device joins)
 │   ├── add/guest                 explain temporary session → scope+duration → create/scan
 │   ├── add/scan                  QR scanner (CameraX + ML Kit) + manual 12-digit code entry
 │   ├── add/progress              pairing progress / role preview / success·failure·expired
 │   └── add/permissions           "what needs separate setup" wizard hand-off
-│                                 (add/scan + add/progress + add/permissions = today's
-│                                 QrScanDialog / ScannedRoleSheet / PermissionWizard,
-│                                 intentionally modal — see §3)
 ├── Tab TRACKING (✅ M5, v0.33.0/52)
 │   ├── tracking                  ✅ M5: osmdroid map + authorized markers + device selector sheet
 │   │                             + freshness (live/stale/offline) + own-sharing consent card
 │   │                             + loading/permission-denied/error/empty states
-│   └── tracking/{relId}          ✅ M5: Location Details: last update time, accuracy, staleness,
-│                                 sharing on/off (counterpart read-only), open-in-maps action
+│   ├── tracking/{relId}          ✅ M5: Location Details: last update time, accuracy, staleness,
+│   │                             sharing on/off (counterpart read-only), open-in-maps action
+│   ├── tracking/{relId}/history  (WIP placeholder — later wave)
+│   └── tracking/places           (WIP placeholder — later wave)
 ├── Tab SETTINGS
 │   ├── settings                  ✅ Pre-M10 (v0.35.0): the Owner's FIVE-partition grouped
 │   │                             list, top-to-bottom (Account · Device Management ·
@@ -81,16 +80,16 @@ RootShell (Scaffold: AppTopBar + NavHost + BottomNav, tab state saved/restored)
 │   ├── settings/account          (grouped-list form ships; sub-ROUTE = later wave)
 │   ├── settings/appearance       (theme rows inside the Preferences partition;
 │   │                             language = ONE row opening a capped+scrollable dialog)
-│   ├── settings/devices          ✅ M4 as an ENTRY: routes into home/family (the map's
-│   │                             "reuse home/family/{relId}" rule); registry list stays
-│   │                             here; remote-assist status tile joined it (v0.35.0)
+│   ├── settings/devices          ✅ as an ENTRY: routes into the FAMILY tab root (v0.57.0 —
+│   │                             was home/family); registry list stays here;
+│   │                             remote-assist status tile joined it (v0.35.0)
 │   ├── settings/location         ✅ M5 REAL: sharing toggle + 30 s/1 min/5 min interval rows
 │   │                             — v0.35.0: these rows live in the Privacy & Security
 │   │                             partition (with guest, wizard, privacy, rules)
 │   ├── settings/remote           (dissolved v0.35.0: notif toggle + test probe moved to
 │   │                             Preferences; assist status to Device Management)
-│   ├── settings/guest            ✅ M4 as an ENTRY: routes into home/family (guest links
-│   │                             with countdowns/removal live there); now a row inside
+│   ├── settings/guest            ✅ as an ENTRY: routes into the FAMILY tab root (guest
+│   │                             links with countdowns/removal live there); a row inside
 │   │                             Privacy & Security
 │   ├── settings/security         (dissolved v0.35.0: permission wizard row lives inside
 │   │                             Privacy & Security)
@@ -101,6 +100,13 @@ RootShell (Scaffold: AppTopBar + NavHost + BottomNav, tab state saved/restored)
                                   sharing on/off, session start/end, permission attention)
                                   [no fabricated notifications]
 ```
+
+v0.57.0 route-rule delta: `home/family` and `home/family/{relId}` are GONE — the family
+list has exactly one permanent address: the `family` tab root. NotifCenter's pairing /
+relationship / presence rows route to `family` / `family/{relId}`. And `goRoute` no longer
+cross-pushes: a nested route first switches to its OWNING tab (saveState/restoreState),
+then pushes onto that tab's stack — a family screen never renders above a foreign tab's
+stack, and the lit tab always tells the truth about what is on screen.
 
 ## 3. Back-stack & state rules
 

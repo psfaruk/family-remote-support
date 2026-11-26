@@ -5,6 +5,16 @@ A trusted family member helps fix another family phone — always with the recei
 
 ## Status
 
+- **🟢 RELEASE-READY — v0.57.0 (versionCode 79) — Family-tab গোছ-করণ ওয়েভ (worklog
+  §104):** the second tab is FAMILY now (nav_family ×15 locales, Icons.Person) — the
+  connected-family list is the TAB ROOT (route `family`, ui/family/FamilyTab.kt,
+  rendered from the ONE shared HomeViewModel listener set), the member detail moved to
+  `family/{relId}`, and pairing is a NESTED chooser (route `add`, ui/add/
+  PairingChooserScreen.kt) behind the list's "Add a new phone" button — the old
+  seven-section "Add Device" tab root is gone. `home/family` + `home/family/{relId}`
+  removed (one thing, one place); NotifCenter's pairing/relationship/presence rows route
+  to `family`/`family/{relId}`; goRoute cross-tab leak closed (switch to the OWNING tab,
+  then push). Previous:
 - **🟢 RELEASE-READY — v0.51.0 (versionCode 71), 2026-11-02 — W3 pairing-subtree
   wave (worklog §94):** the REAL home subtree lands behind the auth gate —
   wave 2 of the documented 8-wave plan (docs/FRONTEND_UI_PLAN_BN.md) on top

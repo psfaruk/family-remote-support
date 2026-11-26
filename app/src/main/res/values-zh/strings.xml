@@ -6,6 +6,10 @@
     <string name="nav_home">首页</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">添加设备</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">家庭</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">位置追踪</string>
     <string name="nav_settings">设置</string>
@@ -757,10 +761,6 @@
     <string name="sg_security">安全</string>
     <string name="sg_all_ok">一切正常</string>
     <string name="sg_guest_soon">访客即将到期</string>
-    <string name="qa_get_help">获取帮助</string>
-    <string name="qa_get_help_h">向已连接的家人请求帮助</string>
-    <string name="qa_give_help">提供帮助</string>
-    <string name="qa_give_help_h">在家人的手机上开启会话</string>
     <string name="aw_title">等待 %1$s 回应 · 剩余 %2$s</string>
     <string name="aw_sent_at">发送于 %1$s</string>
     <string name="aw_note">等待期间您可以取消</string>
@@ -769,7 +769,6 @@
     <string name="lh_helper_note">会话结束前，您正在帮助 %1$s 的 %2$s。</string>
     <string name="lh_recipient_note">会话结束前，您的帮助者可以查看此手机的屏幕。您可以随时结束。</string>
     <string name="home_see_all">查看全部</string>
-    <string name="devices_add_cta">添加设备</string>
     <string name="btn_return_session">前往会话</string>
     <string name="fam_past_title">已失效的连接</string>
     <string name="md_conn_title">连接</string>

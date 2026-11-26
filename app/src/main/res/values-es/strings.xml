@@ -6,6 +6,10 @@
     <string name="nav_home">Inicio</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_phone -->
     <string name="nav_add_device">Añadir dispositivo</string>
+    <!-- v0.57.0 (§104): C1 tab rename — the second tab is Family now,
+         the family list is its root (was nav_add_device, still used as
+         the pairing-chooser screen title) -->
+    <string name="nav_family">Familia</string>
     <!-- v0.30.0 (M2): C1 tab rename, was nav_location -->
     <string name="nav_tracking">Seguimiento</string>
     <string name="nav_settings">Ajustes</string>
@@ -758,10 +762,6 @@
     <string name="sg_security">Seguridad</string>
     <string name="sg_all_ok">Todo bien</string>
     <string name="sg_guest_soon">El invitado termina pronto</string>
-    <string name="qa_get_help">Pedir ayuda</string>
-    <string name="qa_get_help_h">Pedir ayuda a un familiar vinculado</string>
-    <string name="qa_give_help">Dar ayuda</string>
-    <string name="qa_give_help_h">Abrir una sesión en un teléfono familiar</string>
     <string name="aw_title">Esperando a %1$s · quedan %2$s</string>
     <string name="aw_sent_at">Enviado a las %1$s</string>
     <string name="aw_note">puedes cancelar mientras esperas</string>
@@ -770,7 +770,6 @@
     <string name="lh_helper_note">Estás ayudando a %1$s en su %2$s hasta que termine la sesión.</string>
     <string name="lh_recipient_note">Tu ayudante puede ver la pantalla de este teléfono hasta que termine la sesión. Puedes terminarla en cualquier momento.</string>
     <string name="home_see_all">Ver todo</string>
-    <string name="devices_add_cta">Añadir un dispositivo</string>
     <string name="btn_return_session">Ir a la sesión</string>
     <string name="fam_past_title">Enlaces anteriores</string>
     <string name="md_conn_title">Conexión</string>

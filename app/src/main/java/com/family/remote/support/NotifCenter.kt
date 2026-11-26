@@ -115,12 +115,13 @@ fun List<NotifEvent>.notifUnreadCount(): Int = count { it.readAt == null }
  *   sharing_perm_lost        → tracking (the sharing controls live there)
  *   place_alert              → tracking/places
  *   pairing_invited /
- *   pairing_approved         → home/family (the pairing/relationship hub)
+ *   pairing_approved         → family (v0.57.0 §104: the family list IS
+ *                              the Family tab root — its permanent address)
  *   family_revoked / guest_removed / rel_revoked /
  *   guest_expiring_soon / guest_expired
- *                           → home/family/{arg2} when the relId survived,
- *                              else home/family
- *   presence_online / offline→ home/family/{arg2} likewise (the badge lives
+ *                           → family/{arg2} when the relId survived,
+ *                              else family (v0.57.0 — was home/family*)
+ *   presence_online / offline→ family/{arg2} likewise (the badge lives
  *                              on the member rows)
  *   unknown future type      → home (never a dead end)
  */
@@ -139,9 +140,9 @@ fun notifRouteFor(type: String, arg2: String?): String = when (type) {
         "guest_expiring_soon", "guest_expired",
         "presence_online", "presence_offline" ->
         if (arg2.isNullOrBlank()) {
-            AppRoutes.HOME_FAMILY
+            AppRoutes.FAMILY
         } else {
-            AppRoutes.HOME_FAMILY_ARG.replace("{relId}", arg2)
+            AppRoutes.FAMILY_DETAIL_ARG.replace("{relId}", arg2)
         }
     else -> AppRoutes.HOME
 }
