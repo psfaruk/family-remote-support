@@ -255,7 +255,9 @@ fun ScanScreen(
                             }
                         }
                     },
-                )
+                ) {
+                    Text(stringResource(R.string.btn_connect))
+                }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(

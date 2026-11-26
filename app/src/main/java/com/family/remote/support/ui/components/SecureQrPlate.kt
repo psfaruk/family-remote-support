@@ -31,9 +31,9 @@ import com.family.remote.support.R
  */
 @Composable
 fun SecureQrPlate(
-    content: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     captionRes: Int? = null,
+    content: @Composable () -> Unit,
 ) {
     Surface(
         shape = MaterialTheme.shapes.large, // feature 20

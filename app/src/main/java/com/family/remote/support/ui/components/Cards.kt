@@ -343,7 +343,6 @@ fun DetailRow(label: String, value: String) {
     }
 }
 
-\n
 /**
  * The feature card (Phase 3, NEW_UI_DESIGN_SPEC §4): a 20 dp feature-shape
  * card for CHOICES and highlights — icon in a tonal circle, title, body

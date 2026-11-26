@@ -79,5 +79,5 @@ fun InfoSheet(
 /** A remember-saveable open flag for the sheet (survives config changes). */
 @Composable
 private fun rememberOpenState(): androidx.compose.runtime.MutableState<Boolean> {
-    return androidx.compose.runtime.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    return androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
 }
