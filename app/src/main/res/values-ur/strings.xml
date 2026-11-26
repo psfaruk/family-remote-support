@@ -817,4 +817,6 @@
     <string name="perm_route_intro">قابلِ اعتماد مدد کے لیے اس فون پر کچھ اجازتوں کی ضرورت ہے۔ وزرڈ ہر مرحلہ سمجھاتا ہے اور درست ترتیبات کا صفحہ کھولتا ہے — کبھی بھی چلا سکتے ہیں۔</string>
     <string name="shell_member">رکن</string>
     <string name="cmn_view">دیکھیں</string>
+    <string name="cmn_technical">ٹیکنیکل معلومات</string>
+    <string name="notif_new">نیا</string>
 </resources>

@@ -926,4 +926,6 @@
     <string name="perm_route_intro">Reliable help needs a few permissions on this phone. The wizard explains each one and opens the right settings page — you can run it any time.</string>
     <string name="shell_member">Member</string>
     <string name="cmn_view">View</string>
+    <string name="cmn_technical">Technical information</string>
+    <string name="notif_new">New</string>
 </resources>

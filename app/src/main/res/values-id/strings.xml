@@ -816,4 +816,6 @@
     <string name="perm_route_intro">Bantuan yang andal memerlukan beberapa izin di ponsel ini. Wizard menjelaskan tiap langkah dan membuka halaman pengaturan yang tepat — bisa dijalankan kapan saja.</string>
     <string name="shell_member">Anggota</string>
     <string name="cmn_view">Lihat</string>
+    <string name="cmn_technical">Info teknis</string>
+    <string name="notif_new">Baru</string>
 </resources>

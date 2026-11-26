@@ -816,4 +816,6 @@
     <string name="perm_route_intro">確実なサポートにはいくつかの権限が必要です。ウィザードが各ステップを説明し、正しい設定画面を開きます。いつでも実行できます。</string>
     <string name="shell_member">メンバー</string>
     <string name="cmn_view">表示</string>
+    <string name="cmn_technical">技術情報</string>
+    <string name="notif_new">新着</string>
 </resources>

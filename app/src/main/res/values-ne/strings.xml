@@ -817,4 +817,6 @@
     <string name="perm_route_intro">भरपर्दो सहयोगका लागि यो फोनमा केही अनुमति चाहिन्छ। विजार्डले हरेक चरण बुझाउँछ र सही सेटिङ-पृष्ठ खोल्छ — जुनसुकै बेला चलाउन सकिन्छ।</string>
     <string name="shell_member">सदस्य</string>
     <string name="cmn_view">हेर्नुहोस्</string>
+    <string name="cmn_technical">प्राविधिक जानकारी</string>
+    <string name="notif_new">नयाँ</string>
 </resources>

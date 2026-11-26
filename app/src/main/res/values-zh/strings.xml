@@ -815,4 +815,6 @@
     <string name="perm_route_intro">可靠的协助需要本手机上的几项权限。向导会逐步说明并打开正确的设置页面 — 可随时运行。</string>
     <string name="shell_member">成员</string>
     <string name="cmn_view">查看</string>
+    <string name="cmn_technical">技术信息</string>
+    <string name="notif_new">新</string>
 </resources>

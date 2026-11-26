@@ -343,3 +343,83 @@ fun DetailRow(label: String, value: String) {
     }
 }
 
+\n
+/**
+ * The feature card (Phase 3, NEW_UI_DESIGN_SPEC §4): a 20 dp feature-shape
+ * card for CHOICES and highlights — icon in a tonal circle, title, body
+ * (wraps, never fixed heights), and an optional trailing chip slot. The
+ * pairing chooser's private AddFeatureCard was a second variant of this
+ * job (audit §4.3); ONE component now serves every screen that needs it.
+ */
+@Composable
+fun FeatureCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    body: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tone: FeatureTone = FeatureTone.PRIMARY,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val (circleBg, circleFg) = when (tone) {
+        FeatureTone.PRIMARY ->
+            MaterialTheme.colorScheme.primaryContainer to
+                MaterialTheme.colorScheme.onPrimaryContainer
+        FeatureTone.SECONDARY ->
+            MaterialTheme.colorScheme.secondaryContainer to
+                MaterialTheme.colorScheme.onSecondaryContainer
+        FeatureTone.ATTENTION ->
+            MaterialTheme.colorScheme.tertiaryContainer to
+                MaterialTheme.colorScheme.onTertiaryContainer
+    }
+    Surface(
+        shape = MaterialTheme.shapes.large, // feature 20
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .padding(16.dp)
+                .heightIn(min = 88.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(circleBg, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null, // title carries meaning
+                    tint = circleFg,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            trailing?.invoke()
+        }
+    }
+}
+
+/** The three tones a FeatureCard's icon circle can carry. */
+enum class FeatureTone { PRIMARY, SECONDARY, ATTENTION }

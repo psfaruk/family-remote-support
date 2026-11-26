@@ -816,4 +816,6 @@
     <string name="perm_route_intro">Une aide fiable nécessite quelques autorisations sur ce téléphone. L\'assistant explique chaque étape et ouvre la bonne page de réglages — utilisable à tout moment.</string>
     <string name="shell_member">Membre</string>
     <string name="cmn_view">Voir</string>
+    <string name="cmn_technical">Infos techniques</string>
+    <string name="notif_new">Nouveau</string>
 </resources>

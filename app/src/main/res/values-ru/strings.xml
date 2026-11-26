@@ -817,4 +817,6 @@
     <string name="perm_route_intro">Надёжной помощи нужны некоторые разрешения на этом телефоне. Мастер объясняет каждый шаг и открывает нужную страницу настроек — запускать можно в любое время.</string>
     <string name="shell_member">Участник</string>
     <string name="cmn_view">Открыть</string>
+    <string name="cmn_technical">Технические данные</string>
+    <string name="notif_new">Новое</string>
 </resources>

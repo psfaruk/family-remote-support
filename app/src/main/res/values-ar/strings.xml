@@ -817,4 +817,6 @@
     <string name="perm_route_intro">المساعدة الموثوقة تحتاج بعض الأذونات على هذا الهاتف. يشرح المعالج كل خطوة ويفتح صفحة الإعدادات الصحيحة — يمكنك تشغيله في أي وقت.</string>
     <string name="shell_member">عضو</string>
     <string name="cmn_view">عرض</string>
+    <string name="cmn_technical">معلومات تقنية</string>
+    <string name="notif_new">جديد</string>
 </resources>

@@ -816,4 +816,6 @@
     <string name="perm_route_intro">Ajuda confiável precisa de algumas permissões neste telefone. O assistente explica cada etapa e abre a página certa de ajustes — pode executá-lo a qualquer momento.</string>
     <string name="shell_member">Membro</string>
     <string name="cmn_view">Ver</string>
+    <string name="cmn_technical">Informação técnica</string>
+    <string name="notif_new">Novo</string>
 </resources>

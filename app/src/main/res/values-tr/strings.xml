@@ -817,4 +817,6 @@
     <string name="perm_route_intro">Güvenilir yardım bu telefonda birkaç izin gerektirir. Sihirbaz her adımı açıklar ve doğru ayar sayfasını açar — istediğiniz zaman çalıştırabilirsiniz.</string>
     <string name="shell_member">Üye</string>
     <string name="cmn_view">Görüntüle</string>
+    <string name="cmn_technical">Teknik bilgi</string>
+    <string name="notif_new">Yeni</string>
 </resources>

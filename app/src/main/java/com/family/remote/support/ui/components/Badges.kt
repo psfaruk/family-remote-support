@@ -51,8 +51,8 @@ fun StatusBadge(status: String) {
     val (bg, fg) = when (status) {
         "REQUESTED" -> warning.copy(alpha = 0.16f) to warning
         "ACTIVE" ->
-            MaterialTheme.colorScheme.tertiaryContainer to
-                MaterialTheme.colorScheme.onTertiaryContainer
+            MaterialTheme.colorScheme.secondaryContainer to
+                MaterialTheme.colorScheme.onSecondaryContainer
         "DENIED" ->
             MaterialTheme.colorScheme.errorContainer to
                 MaterialTheme.colorScheme.onErrorContainer
@@ -86,11 +86,11 @@ fun StatusBadge(status: String) {
 }
 
 /**
- * The relationship kind chip. FAMILY → the amber secondaryContainer chip
- * (§92: family warmth). GUEST → teal tertiaryContainer with a live
- * countdown that turns error-red inside the last 15 minutes of the window
- * (plan §3 GuestCountdownChip; [now] comes from the caller's ticker so
- * only rows that NEED a ticking chip recompose).
+ * The relationship kind chip (Clear Skies tones, v0.58): FAMILY → teal
+ * secondaryContainer (the family/presence color); GUEST → warm sunlight
+ * tertiaryContainer with a live countdown that turns error-red inside
+ * the last 15 minutes of the window ([now] comes from the caller's
+ * ticker so only rows that NEED a ticking chip recompose).
  */
 @Composable
 fun KindChip(kind: String, guestExpiresAtMillis: Long, now: Long) {
@@ -149,7 +149,7 @@ enum class PresenceKind { ONLINE, SEEN, OFFLINE, UNAVAILABLE }
 fun PresenceBadge(presence: PresenceView?, now: Long) {
     val (kind, label) = presenceMeta(presence, now)
     val dot = when (kind) {
-        PresenceKind.ONLINE -> MaterialTheme.colorScheme.tertiary
+        PresenceKind.ONLINE -> MaterialTheme.colorScheme.secondary
         PresenceKind.SEEN -> LocalWarningColor.current
         PresenceKind.OFFLINE -> MaterialTheme.colorScheme.outline
         PresenceKind.UNAVAILABLE -> MaterialTheme.colorScheme.outline
