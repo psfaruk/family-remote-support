@@ -11,6 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 package com.family.remote.support
 
+import com.family.remote.support.ui.nav.AppRoutes
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
