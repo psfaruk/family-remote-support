@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.PermissionWizard
 import com.family.remote.support.R
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.BigButton
 
 /**
@@ -43,7 +42,6 @@ fun PermissionsScreen(onBack: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(R.string.btn_setup), onBack = onBack)
         Text(
             text = stringResource(R.string.perm_route_intro),
             style = MaterialTheme.typography.bodyMedium,

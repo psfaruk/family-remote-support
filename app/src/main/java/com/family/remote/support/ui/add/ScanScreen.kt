@@ -46,7 +46,6 @@ import com.family.remote.support.RelationshipView
 import com.family.remote.support.REL_KIND_GUEST
 import com.family.remote.support.RedemptionException
 import com.family.remote.support.describeFirestoreError
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.SectionCard
@@ -92,7 +91,6 @@ fun ScanScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(R.string.scan_screen_t), onBack = onBack)
 
         if (redeemed == null) {
             Text(
@@ -198,15 +196,15 @@ fun ScanScreen(
                     )
                     // The three feature rows (plan's rs_feat contract).
                     Text(
-                        text = "· " + stringResource(R.string.rs_feat_request),
+                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_request)),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        text = "· " + stringResource(R.string.rs_feat_perm),
+                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_perm)),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        text = "· " + stringResource(R.string.rs_feat_autoend),
+                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_autoend)),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     SelectionContainer {
@@ -232,9 +230,11 @@ fun ScanScreen(
                 }
             },
             confirmButton = {
-                BigButton(
-                    text = stringResource(R.string.btn_connect),
-                    loading = busy,
+                // v0.58 (audit 5.11): dialogs use plain TEXT buttons — a
+                // BigButton inside the confirm slot overflows small
+                // screens; busy disables both buttons instead.
+                androidx.compose.material3.TextButton(
+                    enabled = !busy,
                     onClick = {
                         scope.launch {
                             busy = true
@@ -255,7 +255,9 @@ fun ScanScreen(
                             }
                         }
                     },
-                )
+                ) {
+                    Text(stringResource(R.string.btn_connect))
+                }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(

@@ -229,7 +229,6 @@
     <string name="set_name_min">请输入至少 2 个字符的姓名</string>
     <string name="set_cancel">取消</string>
     <string name="set_devices_title">此账户的手机</string>
-    <string name="set_no_devices">还没有注册的手机。</string>
     <string name="set_section_setup">设置与权限</string>
     <string name="set_section_look">外观</string>
     <string name="set_section_lang">语言</string>
@@ -813,4 +812,21 @@
     <string name="scan_manual_hint">输入或粘贴另一部手机上显示的 32 位配对码。</string>
     <string name="scan_wizard_btn">下一步：权限设置</string>
     <string name="perm_route_intro">可靠的协助需要本手机上的几项权限。向导会逐步说明并打开正确的设置页面 — 可随时运行。</string>
+    <string name="shell_member">成员</string>
+    <string name="cmn_view">查看</string>
+    <string name="cmn_technical">技术信息</string>
+    <string name="notif_new">新</string>
+    <string name="home_greeting">%1$s，%2$s</string>
+    <string name="cd_expires">剩余</string>
+    <string name="cons_advice">仅在认识对方时才允许。</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">重新配对</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">标为已读</string>
+    <string name="notif_ev_unknown">新事件</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -183,45 +185,50 @@ fun ErrorPanel(
 }
 
 /**
- * Permission-denied state — explains the purpose FIRST, then hands off to
- * the system settings page (never a dead end, never silently degraded).
+ * The inline error + retry row (Phase 3, NEW_UI_DESIGN_SPEC §4): where a
+ * dead-end raw error text used to sit (TrackingDetail's watch error,
+ * audit §5.14), this renders the localized message AND the one-tap retry
+ * in a single quiet row — an ErrorPanel is for page-level failures; this
+ * is for a fact inside a card.
  */
 @Composable
-fun PermissionDeniedPanel(
-    title: String,
-    body: String,
-    onOpenSettings: () -> Unit,
+fun RetryRow(
+    message: String,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = MaterialTheme.shapes.small,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
             Icon(
                 imageVector = Icons.Filled.Warning,
-                contentDescription = null,
-                tint = LocalWarningColor.current,
+                contentDescription = null, // the message carries meaning
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(20.dp),
             )
             Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.weight(1f),
             )
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(
-                onClick = onOpenSettings,
-                shape = MaterialTheme.shapes.small,
+            androidx.compose.material3.TextButton(
+                onClick = onRetry,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    horizontal = 8.dp, vertical = 4.dp,
+                ),
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.states_open_settings))
+                Text(stringResource(R.string.states_retry))
             }
         }
     }
 }
+

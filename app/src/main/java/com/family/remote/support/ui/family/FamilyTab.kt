@@ -101,12 +101,12 @@ fun FamilyTab(
                 infoText = stringResource(R.string.devices_info),
             ) {
                 if (active.isEmpty()) {
+                    // v0.58 (audit 5.12): ONE CTA for pairing — the bottom
+                    // BigButton. The empty state no longer duplicates it.
                     EmptyState(
                         icon = Icons.Filled.Phone,
                         title = stringResource(R.string.fam_empty_t),
                         body = stringResource(R.string.fam_empty_h),
-                        actionLabel = stringResource(R.string.ph_add_new_title),
-                        onAction = { onOpenRoute(AppRoutes.ADD) },
                     )
                 } else {
                     Column {

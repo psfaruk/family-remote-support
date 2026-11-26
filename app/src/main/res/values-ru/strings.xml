@@ -230,7 +230,6 @@
     <string name="set_name_min">Введите имя не менее 2 символов</string>
     <string name="set_cancel">Отмена</string>
     <string name="set_devices_title">Телефоны этого аккаунта</string>
-    <string name="set_no_devices">Телефоны ещё не зарегистрированы.</string>
     <string name="set_section_setup">Настройка и разрешения</string>
     <string name="set_section_look">Оформление</string>
     <string name="set_section_lang">Язык</string>
@@ -815,4 +814,21 @@
     <string name="scan_manual_hint">Введите или вставьте 32-символьный код, показанный на другом телефоне.</string>
     <string name="scan_wizard_btn">Далее: настройка разрешений</string>
     <string name="perm_route_intro">Надёжной помощи нужны некоторые разрешения на этом телефоне. Мастер объясняет каждый шаг и открывает нужную страницу настроек — запускать можно в любое время.</string>
+    <string name="shell_member">Участник</string>
+    <string name="cmn_view">Открыть</string>
+    <string name="cmn_technical">Технические данные</string>
+    <string name="notif_new">Новое</string>
+    <string name="home_greeting">%1$s, %2$s</string>
+    <string name="cd_expires">Истекает</string>
+    <string name="cons_advice">Одобряйте, только если знаете этого человека.</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">Сопрячь снова</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">Прочитано</string>
+    <string name="notif_ev_unknown">Новое событие</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

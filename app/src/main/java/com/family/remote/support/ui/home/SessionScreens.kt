@@ -33,7 +33,6 @@ import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.getSession
 import com.family.remote.support.localizedMessage
 import com.family.remote.support.ui.components.AppListTile
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
@@ -79,7 +78,6 @@ fun SessionsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(R.string.feed_title), onBack = onBack)
 
         SectionCard(
             title = stringResource(R.string.sess_open_title),
@@ -193,7 +191,6 @@ fun SessionDetailScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(R.string.sess_title), onBack = onBack)
 
         when {
             session == null && fetching ->

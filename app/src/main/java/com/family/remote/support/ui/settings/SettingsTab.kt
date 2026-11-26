@@ -91,7 +91,20 @@ fun SettingsTab(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val perms by remember { mutableStateOf(readPermChecklist(context)) }
+// Local device facts — refreshed on every ON_RESUME (audit P12, same
+    // pattern as HomeTab): returning from system settings must never show
+    // a stale permission checklist.
+    var perms by remember { mutableStateOf(readPermChecklist(context)) }
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                perms = readPermChecklist(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Column(
         modifier = modifier
@@ -113,17 +126,14 @@ fun SettingsTab(
 
         // ── 2. Device Management ──
         SectionCard(title = stringResource(R.string.set_section_devices), icon = Icons.Filled.Phone) {
+            // v0.58 (audit 5.26): ONE device-list tile — the family list is
+            // the pair-management surface (and pairing lives behind its own
+            // Add button there); the second near-identical tile is gone.
             SettingsTile(
                 title = stringResource(R.string.set_dev_entry_t),
                 desc = stringResource(R.string.set_dev_entry_d),
                 icon = Icons.Filled.Person,
                 onClick = { onOpenRoute(AppRoutes.FAMILY) },
-            )
-            SettingsTile(
-                title = stringResource(R.string.set_devices_title),
-                desc = stringResource(R.string.set_no_devices),
-                icon = Icons.Filled.Phone,
-                onClick = { onOpenRoute(AppRoutes.ADD) },
             )
         }
 

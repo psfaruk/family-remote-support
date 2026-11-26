@@ -230,7 +230,6 @@
     <string name="set_name_min">Escribe un nombre de al menos 2 caracteres</string>
     <string name="set_cancel">Cancelar</string>
     <string name="set_devices_title">Teléfonos de esta cuenta</string>
-    <string name="set_no_devices">Aún no hay teléfonos registrados.</string>
     <string name="set_section_setup">Configuración y permisos</string>
     <string name="set_section_look">Apariencia</string>
     <string name="set_section_lang">Idioma</string>
@@ -814,4 +813,21 @@
     <string name="scan_manual_hint">Escriba o pegue el código de 32 caracteres mostrado en el otro teléfono.</string>
     <string name="scan_wizard_btn">Siguiente: configuración de permisos</string>
     <string name="perm_route_intro">La ayuda confiable necesita algunos permisos en este teléfono. El asistente explica cada paso y abre la página de ajustes correcta — puede ejecutarlo en cualquier momento.</string>
+    <string name="shell_member">Miembro</string>
+    <string name="cmn_view">Ver</string>
+    <string name="cmn_technical">Información técnica</string>
+    <string name="notif_new">Nuevo</string>
+    <string name="home_greeting">%1$s, %2$s</string>
+    <string name="cd_expires">Expira</string>
+    <string name="cons_advice">Aprueba solo si conoces a la persona.</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">Vincular de nuevo</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">Marcar leído</string>
+    <string name="notif_ev_unknown">Evento nuevo</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

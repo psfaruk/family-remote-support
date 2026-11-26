@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
@@ -38,8 +39,8 @@ import com.family.remote.support.ServerClock
 import com.family.remote.support.SessionException
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.localizedMessage
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.DetailRow
+import com.family.remote.support.ui.nav.AppRoutes
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.KindChip
 import com.family.remote.support.ui.components.PresenceBadge
@@ -77,6 +78,7 @@ fun MemberDetailScreen(
     vm: HomeViewModel,
     relId: String,
     onBack: () -> Unit,
+    onOpenRoute: (String) -> Unit = {},
 ) {
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
@@ -120,7 +122,6 @@ fun MemberDetailScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = name, onBack = onBack)
 
         if (rel == null) {
             // Honest not-found: revoked/expired/removed links disappear
@@ -158,18 +159,20 @@ fun MemberDetailScreen(
                     )
                     DetailRow(
                         label = stringResource(R.string.sess_kind),
-                        value = stringResource(
-                            if (rel.kind == REL_KIND_GUEST) {
-                                R.string.md_temp_link
-                            } else {
-                                R.string.md_perm_link
-                            }
-                        ) + when {
-                            rel.status == "REVOKED" ->
-                                " · " + stringResource(R.string.md_revoked)
-                            rel.status == "EXPIRED" || !rel.guestLive ->
-                                " · " + stringResource(R.string.md_expired)
-                            else -> ""
+                        value = when {
+                            rel.status == "REVOKED" -> stringResource(
+                                R.string.md_kind_meta,
+                                stringResource(if (rel.kind == REL_KIND_GUEST) R.string.md_temp_link else R.string.md_perm_link),
+                                stringResource(R.string.md_revoked),
+                            )
+                            rel.status == "EXPIRED" || !rel.guestLive -> stringResource(
+                                R.string.md_kind_meta,
+                                stringResource(if (rel.kind == REL_KIND_GUEST) R.string.md_temp_link else R.string.md_perm_link),
+                                stringResource(R.string.md_expired),
+                            )
+                            else -> stringResource(
+                                if (rel.kind == REL_KIND_GUEST) R.string.md_temp_link else R.string.md_perm_link,
+                            )
                         },
                     )
                     DetailRow(
@@ -230,6 +233,16 @@ fun MemberDetailScreen(
                                 null
                             },
                         )
+                    } else if (!usable) {
+                        // v0.58 (audit 5.7): a revoked/expired family link
+                        // gets a RE-PAIR affordance — pairing again is the
+                        // natural action on a dead link, not a dead end.
+                        SettingsTile(
+                            title = stringResource(R.string.md_repair),
+                            desc = stringResource(R.string.md_expired),
+                            icon = Icons.Filled.Person,
+                            onClick = { onOpenRoute(AppRoutes.ADD) },
+                        )
                     } else {
                         SettingsTile(
                             title = stringResource(R.string.md_revoke),
@@ -241,6 +254,16 @@ fun MemberDetailScreen(
                             } else {
                                 null
                             },
+                        )
+                    }
+                    if (!usable && rel.kind == REL_KIND_GUEST) {
+                        // v0.58 (audit 5.7): the guest-link equivalent —
+                        // an expired guest link pairs again the same way.
+                        SettingsTile(
+                            title = stringResource(R.string.md_repair),
+                            desc = stringResource(R.string.md_expired),
+                            icon = Icons.Filled.Person,
+                            onClick = { onOpenRoute(AppRoutes.ADD) },
                         )
                     }
                 }
@@ -315,33 +338,32 @@ private fun NicknameRow(relId: String, current: String?) {
             text = stringResource(R.string.nick_label),
             style = MaterialTheme.typography.titleSmall,
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = value,
-                onValueChange = { value = it },
-                placeholder = { Text(stringResource(R.string.nick_hint)) },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-            )
-            com.family.remote.support.ui.components.BigButton(
-                text = stringResource(R.string.nick_save),
-                onClick = {
-                    Nicknames.set(context, relId, value)
-                    saved = true
-                },
-                enabled = value.trim() != (current ?: ""),
-            )
-        }
+        // v0.58 (audit 5.8): full-width field + full-width Save (the old
+        // Row crammed a BigButton next to the field); the saved note
+        // stays visible until the text changes again — a quiet
+        // auto-clearing line was too easy to miss.
+        OutlinedTextField(
+            value = value,
+            onValueChange = { value = it; if (saved) saved = false },
+            placeholder = { Text(stringResource(R.string.nick_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        com.family.remote.support.ui.components.BigButton(
+            text = stringResource(R.string.nick_save),
+            onClick = {
+                Nicknames.set(context, relId, value)
+                saved = true
+            },
+            enabled = value.trim() != (current ?: ""),
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (saved) {
             Text(
                 text = stringResource(R.string.nick_saved),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.tertiary,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
             )
-            LaunchedEffect(value) { saved = false }
         }
     }
 }

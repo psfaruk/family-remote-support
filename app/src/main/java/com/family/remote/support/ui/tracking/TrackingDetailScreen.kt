@@ -31,10 +31,10 @@ import com.family.remote.support.Nicknames
 import com.family.remote.support.R
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.watchLiveLocation
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
+import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.KindChip
 import com.family.remote.support.ui.components.PresenceBadge
@@ -85,9 +85,12 @@ fun TrackingDetailScreen(
         mutableStateOf<LiveLocationView?>(null)
     }
     var watchError by remember(rel?.id) { mutableStateOf<Exception?>(null) }
+    // v0.58 (audit 5.14): a watch failure is retryable — this key restarts
+    // the live-location listener (the DisposableEffect re-runs on change).
+    var watchRetry by remember(rel?.id) { mutableStateOf(0) }
     val trackedUid = rel?.recipientUid
     val trackedDeviceId = rel?.recipientDeviceId
-    DisposableEffect(trackedUid, trackedDeviceId) {
+    DisposableEffect(trackedUid, trackedDeviceId, watchRetry) {
         var stop: (() -> Unit)? = null
         if (!trackedUid.isNullOrBlank() && !trackedDeviceId.isNullOrBlank()) {
             stop = watchLiveLocation(
@@ -113,7 +116,6 @@ fun TrackingDetailScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(R.string.loc_details), onBack = onBack)
 
         if (rel == null) {
             // Honest not-found: revoked/expired/removed links disappear
@@ -153,12 +155,10 @@ fun TrackingDetailScreen(
             SectionCard(title = stringResource(R.string.loc_title)) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     when {
-                        watchError != null ->
-                            Text(
-                                text = describeFirestoreError(context, watchError!!),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
+                        watchError != null -> RetryRow(
+                            message = describeFirestoreError(context, watchError!!),
+                            onRetry = { watchRetry++ },
+                        )
                         live == null ->
                             Text(
                                 text = if (rel.status == "ACTIVE" && rel.guestLive) {
@@ -187,8 +187,11 @@ fun TrackingDetailScreen(
                             Text(
                                 text = stringResource(
                                     R.string.loc_updated,
-                                    Fmt.clockTime(view.updatedAtMillis, locale) +
-                                        " · " + relTime(view.updatedAtMillis, now),
+                                    stringResource(
+                                        R.string.loc_updated_meta,
+                                        Fmt.clockTime(view.updatedAtMillis, locale),
+                                        relTime(view.updatedAtMillis, now),
+                                    ),
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                             )

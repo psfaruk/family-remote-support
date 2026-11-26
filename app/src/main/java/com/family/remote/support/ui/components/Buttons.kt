@@ -148,59 +148,6 @@ fun TextActionButton(
     }
 }
 
-/**
- * One of the two Home quick actions: 20 dp featureCard shape, 40 dp
- * primary circle icon, title + hint, ≥ 88 dp tall (FRONTEND_UI_PLAN_BN
- * §2.2-5).
- */
-@Composable
-fun QuickActionTile(
-    icon: ImageVector,
-    title: String,
-    hint: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        shape = MaterialTheme.shapes.large, // featureCard 20
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable(onClick = onClick),
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .heightIn(min = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null, // the title carries meaning
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = hint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
 
 /** The three semantic tones a status-grid tile can carry. */
 enum class StatusTone { SUCCESS, WARNING, NEUTRAL }

@@ -230,7 +230,6 @@
     <string name="set_name_min">Entrez un nom d’au moins 2 caractères</string>
     <string name="set_cancel">Annuler</string>
     <string name="set_devices_title">Téléphones de ce compte</string>
-    <string name="set_no_devices">Aucun téléphone enregistré pour le moment.</string>
     <string name="set_section_setup">Configuration et autorisations</string>
     <string name="set_section_look">Apparence</string>
     <string name="set_section_lang">Langue</string>
@@ -814,4 +813,21 @@
     <string name="scan_manual_hint">Saisissez ou collez le code de 32 caractères affiché sur l\'autre téléphone.</string>
     <string name="scan_wizard_btn">Suivant : configuration des autorisations</string>
     <string name="perm_route_intro">Une aide fiable nécessite quelques autorisations sur ce téléphone. L\'assistant explique chaque étape et ouvre la bonne page de réglages — utilisable à tout moment.</string>
+    <string name="shell_member">Membre</string>
+    <string name="cmn_view">Voir</string>
+    <string name="cmn_technical">Infos techniques</string>
+    <string name="notif_new">Nouveau</string>
+    <string name="home_greeting">%1$s, %2$s</string>
+    <string name="cd_expires">Expire</string>
+    <string name="cons_advice">N\'approuvez que si vous connaissez la personne.</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">Jumeler à nouveau</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">Marquer comme lu</string>
+    <string name="notif_ev_unknown">Nouvel événement</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>

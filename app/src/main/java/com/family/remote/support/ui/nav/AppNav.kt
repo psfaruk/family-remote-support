@@ -6,14 +6,25 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,6 +62,7 @@ import com.family.remote.support.NotificationsLog
 import com.family.remote.support.R
 import com.family.remote.support.REL_KIND_FAMILY
 import com.family.remote.support.REL_KIND_GUEST
+import com.family.remote.support.notifUnreadCount
 import com.family.remote.support.registerFcmToken
 import com.family.remote.support.sendHeartbeat
 import com.family.remote.support.stableDeviceId
@@ -60,6 +73,7 @@ import com.family.remote.support.ui.add.PairScreen
 import com.family.remote.support.ui.add.PermissionsScreen
 import com.family.remote.support.ui.add.ScanScreen
 import com.family.remote.support.ui.components.EmptyState
+import com.family.remote.support.ui.components.EventBannerHost
 import com.family.remote.support.ui.family.FamilyTab
 import com.family.remote.support.ui.home.HomeTab
 import com.family.remote.support.ui.home.HomeViewModel
@@ -127,6 +141,9 @@ object AppRoutes {
     const val ADD_GUEST = "add/guest"
     const val ADD_SCAN = "add/scan"
     const val ADD_PROGRESS = "add/progress"
+
+    /** v0.58 — the progress route finally carries its pairing kind. */
+    const val ADD_PROGRESS_ARG = "add/progress?kind={kind}"
     const val ADD_PERMISSIONS = "add/permissions"
 
     // Tab TRACKING
@@ -273,19 +290,71 @@ fun RootShell() {
         }
     }
 
+    // ── v0.58 (redesign Phase 2 — the shell's missing affordances) ──
+
+    // The shell's own foreground truth for the presence chip: ONLINE
+    // while RESUMED, OFFLINE the moment it isn't. No new listener — the
+    // heartbeat ticker below already beats only while RESUMED, so the
+    // chip and the server agree by construction (audit §5.1).
+    var foreground by remember { mutableStateOf(false) }
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> foreground = true
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> foreground = false
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // The bell's unread badge — the SAME definition the notification
+    // center's Unread chip uses (notifUnreadCount). The local log is an
+    // in-memory StateFlow: zero Firestore reads (§75 posture).
+    val events by NotificationsLog.events.collectAsState()
+    val unread = events.notifUnreadCount()
+
+    // Nested routes put their title IN the top bar with a back arrow;
+    // tab roots keep the app name (their own in-content headers remain).
+    // BackTitleRow is retired — one title system, not two (audit §4.1).
+    val titleRes = titleResForRoute(route)
+    val nested = titleRes != null
+    val goAnywhere = remember(nav) { { r: String -> goRoute(nav, r) } }
+
     Scaffold(
         topBar = {
             if (!immersive) {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.app_name)) },
+                    title = { Text(stringResource(titleRes ?: R.string.app_name)) },
+                    navigationIcon = {
+                        if (nested) {
+                            IconButton(onClick = { nav.popBackStack() }) {
+                                Icon(
+                                    imageVector = Icons.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.cd_back),
+                                )
+                            }
+                        }
+                    },
                     actions = {
+                        PresenceChip(online = foreground)
                         IconButton(
                             onClick = { goRoute(nav, AppRoutes.NOTIFICATIONS) }
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Notifications,
-                                contentDescription = stringResource(R.string.notif_title),
-                            )
+                            BadgedBox(
+                                badge = {
+                                    if (unread > 0) {
+                                        Badge { Text(badgeCount(unread)) }
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Notifications,
+                                    contentDescription = stringResource(R.string.notif_title),
+                                )
+                            }
                         }
                     },
                 )
@@ -302,15 +371,72 @@ fun RootShell() {
             }
         },
     ) { padding ->
-        AppNavHost(
-            nav = nav,
-            user = current,
-            homeVm = homeVm,
-            addVm = addVm,
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .then(if (immersive) Modifier else Modifier.padding(padding)),
-        )
+        ) {
+            // The shell's ONE in-app event banner (EventBannerBus was
+            // offered events since v0.47 and never collected — audit
+            // §3.3). Never on the immersive session flow (the Owner's
+            // full-screen permission windows stay undisturbed).
+            if (!immersive) {
+                EventBannerHost(
+                    onOpenRoute = goAnywhere,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+            AppNavHost(
+                nav = nav,
+                user = current,
+                homeVm = homeVm,
+                addVm = addVm,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
+        }
+    }
+}
+
+// ── v0.58 shell affordances ───────────────────────────────────────
+
+/** The badge number: honest count, capped visually at 99+. */
+private fun badgeCount(n: Int): String = if (n > 99) "99+" else n.toString()
+
+/**
+ * The top bar's own-device presence chip (ONLINE/OFFLINE) — the shell's
+ * foreground truth, color + word, never color alone (the a11y rule).
+ */
+@Composable
+private fun PresenceChip(online: Boolean) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = if (online) MaterialTheme.colorScheme.secondaryContainer
+        else MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.padding(end = 4.dp),
+    ) {
+        Row(
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .background(
+                        if (online) MaterialTheme.colorScheme.secondary
+                        else MaterialTheme.colorScheme.outline,
+                        CircleShape,
+                    ),
+            )
+            Text(
+                text = stringResource(if (online) R.string.pres_online else R.string.pres_offline),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (online) MaterialTheme.colorScheme.onSecondaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -468,6 +594,41 @@ private fun AppBottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
 private const val TAB_MS = 150
 private const val NESTED_MS = 200
 
+// v0.58 (redesign Phase 2 — audit §4.2): the four nested transition
+// lambdas, defined ONCE. Twelve destinations used to copy-paste them.
+private fun nestedEnter() =
+    slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS))
+
+private fun nestedExit() = fadeOut(tween(TAB_MS))
+
+private fun nestedPopEnter() = fadeIn(tween(TAB_MS))
+
+private fun nestedPopExit() =
+    slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS))
+
+/**
+ * The top-bar title for a route (v0.58): nested routes carry their title
+ * IN the bar with a back arrow; null (→ app name) at tab roots, whose
+ * own in-content headers remain. destination.route returns the PATTERN
+ * (with {id}-style placeholders), matched verbatim below.
+ */
+private fun titleResForRoute(route: String?): Int? = when (route) {
+    AppRoutes.HOME_SESSIONS -> R.string.feed_title
+    AppRoutes.HOME_SESSION_ARG -> R.string.sess_title
+    AppRoutes.FAMILY_DETAIL_ARG -> R.string.shell_member
+    AppRoutes.ADD -> R.string.nav_add_device
+    AppRoutes.ADD_FAMILY -> R.string.ph_family_code_title
+    AppRoutes.ADD_GUEST -> R.string.ph_guest_code_title
+    AppRoutes.ADD_PROGRESS_ARG -> R.string.ph_family_code_title
+    AppRoutes.ADD_SCAN -> R.string.scan_screen_t
+    AppRoutes.ADD_PERMISSIONS -> R.string.btn_setup
+    AppRoutes.TRACKING_DETAIL_ARG -> R.string.loc_details
+    AppRoutes.TRACKING_HISTORY_ARG -> R.string.nav_tracking
+    AppRoutes.TRACKING_PLACES -> R.string.nav_tracking
+    AppRoutes.NOTIFICATIONS -> R.string.notif_title
+    else -> null
+}
+
 @Composable
 private fun AppNavHost(
     nav: NavHostController,
@@ -493,20 +654,20 @@ private fun AppNavHost(
         }
         composable(
             AppRoutes.HOME_SESSIONS,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) {
             SessionsScreen(user = user, vm = homeVm, onOpenRoute = go, onBack = back)
         }
         composable(
             AppRoutes.HOME_SESSION_ARG,
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) { entry ->
             val id = entry.arguments?.getString("id").orEmpty()
             SessionDetailScreen(sessionId = id, user = user, vm = homeVm, onOpenRoute = go, onBack = back)
@@ -514,10 +675,10 @@ private fun AppNavHost(
         composable(
             AppRoutes.HOME_SESSION_FLOW_ARG,
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) { entry ->
             // v0.53.0 (worklog §100) — the sequential full-screen session
             // flow: one window per permission, in order, at the moment each
@@ -541,15 +702,15 @@ private fun AppNavHost(
         composable(
             AppRoutes.FAMILY_DETAIL_ARG,
             arguments = listOf(navArgument("relId") { type = NavType.StringType }),
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) { entry ->
             // v0.57.0 — member detail, moved from home/family/{relId} to
             // its owning tab's subtree (one thing, one place).
             val relId = entry.arguments?.getString("relId").orEmpty()
-            MemberDetailScreen(user = user, vm = homeVm, relId = relId, onBack = back)
+            MemberDetailScreen(user = user, vm = homeVm, relId = relId, onBack = back, onOpenRoute = go)
         }
 
         // ── The pairing flow, nested in the FAMILY tab (v0.57.0: the
@@ -557,57 +718,71 @@ private fun AppNavHost(
         // in v0.54–v0.56; it is a screen inside the Family tab now) ──
         composable(
             AppRoutes.ADD,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) {
             PairingChooserScreen(onBack = back, onOpenRoute = go)
         }
         composable(
             AppRoutes.ADD_FAMILY,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) {
             PairScreen(user = user, vm = addVm, kind = REL_KIND_FAMILY, onBack = back)
         }
         composable(
             AppRoutes.ADD_GUEST,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) {
             PairScreen(user = user, vm = addVm, kind = REL_KIND_GUEST, onBack = back)
         }
         composable(
             AppRoutes.ADD_SCAN,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) {
             ScanScreen(user = user, vm = addVm, onBack = back, onOpenRoute = go)
         }
         composable(
-            AppRoutes.ADD_PROGRESS,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
-        ) {
+            AppRoutes.ADD_PROGRESS_ARG,
+            arguments = listOf(navArgument("kind") {
+                type = NavType.StringType
+                defaultValue = REL_KIND_FAMILY
+            }),
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
+        ) { entry ->
             // Generic pairing-progress route (deep-link resolvable): the
-            // PairScreen IS the live progress UI (5-min TTL + snapshot watch).
-            PairScreen(user = user, vm = addVm, kind = REL_KIND_FAMILY, onBack = back)
+            // PairScreen IS the live progress UI (5-min TTL + snapshot
+            // watch). v0.58 — the route finally carries the pairing KIND
+            // (audit §3.7: a guest deep link used to show the family
+            // flow's title/copy). Bare "add/progress" deep links keep
+            // the family default (legacy behavior, never a dead end).
+            val kindArg = entry.arguments?.getString("kind")
+            PairScreen(
+                user = user,
+                vm = addVm,
+                kind = if (kindArg == REL_KIND_GUEST) REL_KIND_GUEST else REL_KIND_FAMILY,
+                onBack = back,
+            )
         }
         composable(
             AppRoutes.ADD_PERMISSIONS,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) {
             PermissionsScreen(onBack = back)
         }
@@ -620,10 +795,10 @@ private fun AppNavHost(
         composable(
             AppRoutes.TRACKING_DETAIL_ARG,
             arguments = listOf(navArgument("relId") { type = NavType.StringType }),
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) { entry ->
             // v0.52.0 — the REAL Location Details screen (was a WIP
             // placeholder: every partner row dead-ended here).
@@ -633,17 +808,17 @@ private fun AppNavHost(
         composable(
             AppRoutes.TRACKING_HISTORY_ARG,
             arguments = listOf(navArgument("relId") { type = NavType.StringType }),
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) { WipTab(Icons.Filled.LocationOn, R.string.nav_tracking) }
         composable(
             AppRoutes.TRACKING_PLACES,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) { WipTab(Icons.Filled.LocationOn, R.string.nav_tracking) }
 
         // ── Tab SETTINGS ────────────────────────────────────────────────
@@ -666,10 +841,10 @@ private fun AppNavHost(
         // ── Notifications (bell target) ─────────────────────────────────
         composable(
             AppRoutes.NOTIFICATIONS,
-            enterTransition = { slideInHorizontally(tween(NESTED_MS)) { it / 4 } + fadeIn(tween(NESTED_MS)) },
-            exitTransition = { fadeOut(tween(TAB_MS)) },
-            popEnterTransition = { fadeIn(tween(TAB_MS)) },
-            popExitTransition = { slideOutHorizontally(tween(NESTED_MS)) { it / 4 } + fadeOut(tween(NESTED_MS)) },
+            enterTransition = { nestedEnter() },
+            exitTransition = { nestedExit() },
+            popEnterTransition = { nestedPopEnter() },
+            popExitTransition = { nestedPopExit() },
         ) {
             NotificationsScreen(onOpenRoute = go)
         }

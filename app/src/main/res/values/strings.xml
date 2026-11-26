@@ -255,7 +255,6 @@
     <string name="set_name_min">Name needs at least 2 characters</string>
     <string name="set_cancel">Cancel</string>
     <string name="set_devices_title">This account\'s phones</string>
-    <string name="set_no_devices">No phones registered yet.</string>
     <string name="set_section_setup">Setup &amp; permissions</string>
     <string name="set_section_look">Appearance</string>
     <string name="set_section_lang">Language</string>
@@ -924,4 +923,21 @@
     <string name="scan_manual_hint">Type or paste the 32-character code shown on the other phone.</string>
     <string name="scan_wizard_btn">Next: permission setup</string>
     <string name="perm_route_intro">Reliable help needs a few permissions on this phone. The wizard explains each one and opens the right settings page — you can run it any time.</string>
+    <string name="shell_member">Member</string>
+    <string name="cmn_view">View</string>
+    <string name="cmn_technical">Technical information</string>
+    <string name="notif_new">New</string>
+    <string name="home_greeting">%1$s, %2$s</string>
+    <string name="cd_expires">Expires</string>
+    <string name="cons_advice">Only approve if you know the person.</string>
+    <string name="cons_from_device">%1$s · %2$s</string>
+    <string name="aw_meta">%1$s · %2$s</string>
+    <string name="feed_last_meta">%1$s · %2$s%3$s</string>
+    <string name="feed_ends">%1$s %2$s</string>
+    <string name="md_repair">Pair again</string>
+    <string name="md_kind_meta">%1$s · %2$s</string>
+    <string name="rs_bullet">· %1$s</string>
+    <string name="notif_mark">Mark as read</string>
+    <string name="notif_ev_unknown">New event</string>
+    <string name="loc_updated_meta">%1$s · %2$s</string>
 </resources>
