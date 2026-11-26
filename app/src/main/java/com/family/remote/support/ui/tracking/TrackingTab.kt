@@ -77,6 +77,19 @@ fun TrackingTab(
     val ui by vm.ui.collectAsState()
 
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
+    // Local device facts — refreshed on every ON_RESUME (audit P12, same
+    // pattern as HomeTab): returning from system settings must never show
+    // a stale permission checklist.
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                perms = readPermChecklist(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var wizardOpen by rememberSaveable { mutableStateOf(false) }
 
     if (ui.loading && ui.rels.isEmpty()) {

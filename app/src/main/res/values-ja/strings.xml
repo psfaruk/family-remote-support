@@ -814,4 +814,6 @@
     <string name="scan_manual_hint">相手の携帯に表示された32桁のコードを入力・貼り付けしてください。</string>
     <string name="scan_wizard_btn">次へ: 権限の設定</string>
     <string name="perm_route_intro">確実なサポートにはいくつかの権限が必要です。ウィザードが各ステップを説明し、正しい設定画面を開きます。いつでも実行できます。</string>
+    <string name="shell_member">メンバー</string>
+    <string name="cmn_view">表示</string>
 </resources>

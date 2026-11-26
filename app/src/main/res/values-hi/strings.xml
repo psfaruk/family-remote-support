@@ -815,4 +815,6 @@
     <string name="scan_manual_hint">दूसरे फ़ोन पर दिखा 32-अक्षरों का कोड टाइप या पेस्ट करें।</string>
     <string name="scan_wizard_btn">अगला: अनुमति सेटअप</string>
     <string name="perm_route_intro">भरोसेमंद मदद के लिए इस फ़ोन पर कुछ अनुमतियाँ चाहिए। विज़ार्ड हर कदम समझाता है और सही सेटिंग्स-पेज खोलता है — कभी भी चला सकते हैं।</string>
+    <string name="shell_member">सदस्य</string>
+    <string name="cmn_view">देखें</string>
 </resources>

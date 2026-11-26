@@ -815,4 +815,6 @@
     <string name="scan_manual_hint">Diğer telefonda gösterilen 32 karakterlik kodu yazın veya yapıştırın.</string>
     <string name="scan_wizard_btn">Sıradaki: izin kurulumu</string>
     <string name="perm_route_intro">Güvenilir yardım bu telefonda birkaç izin gerektirir. Sihirbaz her adımı açıklar ve doğru ayar sayfasını açar — istediğiniz zaman çalıştırabilirsiniz.</string>
+    <string name="shell_member">Üye</string>
+    <string name="cmn_view">Görüntüle</string>
 </resources>

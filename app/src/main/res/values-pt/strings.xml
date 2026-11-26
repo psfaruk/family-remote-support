@@ -814,4 +814,6 @@
     <string name="scan_manual_hint">Digite ou cole o código de 32 caracteres mostrado no outro telefone.</string>
     <string name="scan_wizard_btn">Próximo: configuração de permissões</string>
     <string name="perm_route_intro">Ajuda confiável precisa de algumas permissões neste telefone. O assistente explica cada etapa e abre a página certa de ajustes — pode executá-lo a qualquer momento.</string>
+    <string name="shell_member">Membro</string>
+    <string name="cmn_view">Ver</string>
 </resources>

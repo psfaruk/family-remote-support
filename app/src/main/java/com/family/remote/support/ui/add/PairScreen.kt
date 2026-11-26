@@ -51,7 +51,6 @@ import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.qrBitmap
 import com.family.remote.support.stableDeviceId
 import com.family.remote.support.ui.LocalWarningColor
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.SectionCard
@@ -94,7 +93,6 @@ fun PairScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(titleRes), onBack = onBack)
 
         when (state.phase) {
             AddViewModel.PairPhase.IDLE, AddViewModel.PairPhase.CREATING -> {

@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.R
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.nav.AppRoutes
@@ -72,7 +71,6 @@ fun PairingChooserScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(R.string.nav_add_device), onBack = onBack)
 
         // ── the two-ways explainer (ⓘ carries the full text) ──
         SectionCard(

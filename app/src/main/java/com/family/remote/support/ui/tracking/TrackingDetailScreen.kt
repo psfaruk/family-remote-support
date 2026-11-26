@@ -31,7 +31,6 @@ import com.family.remote.support.Nicknames
 import com.family.remote.support.R
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.watchLiveLocation
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
@@ -113,7 +112,6 @@ fun TrackingDetailScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(R.string.loc_details), onBack = onBack)
 
         if (rel == null) {
             // Honest not-found: revoked/expired/removed links disappear

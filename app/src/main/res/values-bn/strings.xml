@@ -869,4 +869,6 @@
     <string name="scan_manual_hint">অন্য ফোনে দেখানো ৩২-অক্ষরের কোডটি লিখুন বা পেস্ট করুন।</string>
     <string name="scan_wizard_btn">পরের ধাপ: পারমিশন সেটআপ</string>
     <string name="perm_route_intro">নির্ভরযোগ্য সাহায্যের জন্য এই ফোনে কিছু পারমিশন দরকার। উইজার্ড প্রতিটি ধাপ বুঝিয়ে সঠিক সেটিংস-পাতা খুলে দেয় — যেকোনো সময় চালাতে পারেন।</string>
+    <string name="shell_member">সদস্য</string>
+    <string name="cmn_view">দেখুন</string>
 </resources>

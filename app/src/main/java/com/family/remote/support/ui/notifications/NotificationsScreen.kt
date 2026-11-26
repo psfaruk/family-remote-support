@@ -48,6 +48,7 @@ import com.family.remote.support.notifCategoryOf
 import com.family.remote.support.notifRouteFor
 import com.family.remote.support.notifUnreadCount
 import com.family.remote.support.ui.components.EmptyState
+import com.family.remote.support.ui.components.notifEventLabel
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.relTime
 
@@ -273,33 +274,3 @@ private fun CategoryChip(category: NotifCategory) {
     }
 }
 
-/**
- * The localized one-line label of an event (the notif_ev_* strings; the
- * counterpart name fills %1$s when the event carries one). An unknown
- * FUTURE type keeps its raw type string — visible, never mis-labeled.
- */
-@Composable
-private fun notifEventLabel(event: NotifEvent): String {
-    val who = event.arg ?: ""
-    return when (event.type) {
-        "session_asked" -> stringResource(R.string.notif_ev_asked, who)
-        "session_started" -> stringResource(R.string.notif_ev_started, who)
-        "session_ended" -> stringResource(R.string.notif_ev_ended, who)
-        "session_denied" -> stringResource(R.string.notif_ev_denied, who)
-        "session_cancelled" -> stringResource(R.string.notif_ev_cancelled, who)
-        "sharing_started" -> stringResource(R.string.notif_ev_sharing_on)
-        "sharing_stopped" -> stringResource(R.string.notif_ev_sharing_off)
-        "sharing_perm_lost" -> stringResource(R.string.notif_ev_sharing_perm_lost)
-        "place_alert" -> stringResource(R.string.notif_ev_place, who)
-        "pairing_invited" -> stringResource(R.string.notif_ev_pairing_invited)
-        "pairing_approved" -> stringResource(R.string.notif_ev_pairing_approved, who)
-        "family_revoked" -> stringResource(R.string.notif_ev_family_revoked, who)
-        "guest_removed" -> stringResource(R.string.notif_ev_guest_removed, who)
-        "rel_revoked" -> stringResource(R.string.notif_ev_rel_revoked, who)
-        "guest_expiring_soon" -> stringResource(R.string.notif_ev_guest_expiring_soon, who)
-        "guest_expired" -> stringResource(R.string.notif_ev_guest_expired, who)
-        "presence_online" -> stringResource(R.string.notif_ev_presence_online, who)
-        "presence_offline" -> stringResource(R.string.notif_ev_presence_offline, who)
-        else -> event.type
-    }
-}

@@ -813,4 +813,6 @@
     <string name="scan_manual_hint">输入或粘贴另一部手机上显示的 32 位配对码。</string>
     <string name="scan_wizard_btn">下一步：权限设置</string>
     <string name="perm_route_intro">可靠的协助需要本手机上的几项权限。向导会逐步说明并打开正确的设置页面 — 可随时运行。</string>
+    <string name="shell_member">成员</string>
+    <string name="cmn_view">查看</string>
 </resources>

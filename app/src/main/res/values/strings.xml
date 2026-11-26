@@ -924,4 +924,6 @@
     <string name="scan_manual_hint">Type or paste the 32-character code shown on the other phone.</string>
     <string name="scan_wizard_btn">Next: permission setup</string>
     <string name="perm_route_intro">Reliable help needs a few permissions on this phone. The wizard explains each one and opens the right settings page — you can run it any time.</string>
+    <string name="shell_member">Member</string>
+    <string name="cmn_view">View</string>
 </resources>

@@ -46,7 +46,6 @@ import com.family.remote.support.RelationshipView
 import com.family.remote.support.REL_KIND_GUEST
 import com.family.remote.support.RedemptionException
 import com.family.remote.support.describeFirestoreError
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.SectionCard
@@ -92,7 +91,6 @@ fun ScanScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = stringResource(R.string.scan_screen_t), onBack = onBack)
 
         if (redeemed == null) {
             Text(

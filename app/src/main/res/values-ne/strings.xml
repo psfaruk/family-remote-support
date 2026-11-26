@@ -815,4 +815,6 @@
     <string name="scan_manual_hint">अर्को फोनमा देखाइएको ३२-अक्षरको कोड टाइप वा पेस्ट गर्नुहोस्।</string>
     <string name="scan_wizard_btn">अर्को: अनुमति सेटअप</string>
     <string name="perm_route_intro">भरपर्दो सहयोगका लागि यो फोनमा केही अनुमति चाहिन्छ। विजार्डले हरेक चरण बुझाउँछ र सही सेटिङ-पृष्ठ खोल्छ — जुनसुकै बेला चलाउन सकिन्छ।</string>
+    <string name="shell_member">सदस्य</string>
+    <string name="cmn_view">हेर्नुहोस्</string>
 </resources>

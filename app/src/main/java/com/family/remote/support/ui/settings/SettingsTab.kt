@@ -91,7 +91,20 @@ fun SettingsTab(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val perms by remember { mutableStateOf(readPermChecklist(context)) }
+// Local device facts — refreshed on every ON_RESUME (audit P12, same
+    // pattern as HomeTab): returning from system settings must never show
+    // a stale permission checklist.
+    var perms by remember { mutableStateOf(readPermChecklist(context)) }
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                perms = readPermChecklist(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Column(
         modifier = modifier

@@ -38,7 +38,6 @@ import com.family.remote.support.ServerClock
 import com.family.remote.support.SessionException
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.localizedMessage
-import com.family.remote.support.ui.components.BackTitleRow
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.KindChip
@@ -120,7 +119,6 @@ fun MemberDetailScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackTitleRow(title = name, onBack = onBack)
 
         if (rel == null) {
             // Honest not-found: revoked/expired/removed links disappear
