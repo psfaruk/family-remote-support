@@ -848,4 +848,12 @@
     <string name="retention_d30">30 jours</string>
     <string name="cd_map_recenter">Centrer la carte sur leur position</string>
     <string name="map_offline_tiles">Hors ligne — les tuiles de carte peuvent ne pas se charger</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">Modifier</string>
+    <string name="place_pos_note">Le lieu est enregistré à la position actuelle de ce téléphone.</string>
+    <string name="place_no_fix">Position de ce téléphone introuvable — réessayez dehors ou près d\'une fenêtre.</string>
+    <string name="place_del_title">Supprimer ce lieu ?</string>
+    <string name="place_del_body">Ses alertes s\'arrêtent aussi. Vous pouvez ajouter le lieu à tout moment.</string>
+    <string name="place_saved_ok">Lieu enregistré ✓</string>
+    <string name="hist_empty_scope_hint">L\'historique n\'est enregistré que si le partageur choisit « Partager + conserver l\'historique » — dans l\'onglet Suivi.</string>
 </resources>

@@ -4052,3 +4052,18 @@ history → Everything → del_done 验证文案）。
 6. **টেস্ট**: LocFreshnessTest ৫ + ScopePlanTest ৬ — দুটোই pure (const-val ব্যবহারে Firebase ক্লাস-লোড নেই)।
 
 **যাচাই:** CI-গেট এ ফেজের টিপে; ম্যাপ-গেসচার/টাইল/মার্কার দৃশ্যমানতা **device-verification দাবি করা হয়নি** (Owner-চেকলিস্টে)। **বাকি:** ফেজ ৩ Places/History স্ক্রিন।
+
+## §109 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৩ — Places ও History-র আসল স্ক্রিন + ফেজ-২ গেট-ফিক্স (v0.61.0/82)
+
+**পূর্ব-রেকর্ড:** ফাইল — নতুন `ui/tracking/PlacesScreen.kt` (+editor dialog), নতুন `ui/tracking/HistoryScreen.kt`, `AppNav.kt` (দুই WipTab-র জায়গায় আসল স্ক্রিন + titles + WipTab মুছে ফেলা), `TrackingDetailScreen.kt` (hist_open টাইল), `TrackingTab.kt` (Places এন্ট্রি), `DeepLinkMatrixTest.kt` (+৩ কেস), strings ×15। ঝুঁকি — MEDIUM (নতুন স্ক্রিন, কিন্তু CRUD ঠিক PlaceAlertRepo-র বিদ্যমান API দিয়ে; রুলস-ডেল্টা শূন্য; কোটা: প্রতি স্ক্রিন-খোলা/দিন-বদলে এক bounded query — শূন্য লিসেনার)।
+
+**পরবর্তী-রেকর্ড:**
+1. **PlacesScreen** (route `tracking/places` — place-alert নোটিফিকেশন-সেন্টার রো-র ডেড-এন্ড মৃত্যু): লিস্ট (নাম/রেডিয়াস/কুলডাউন/arrive-depart/`place_status` সৎ-অ্যাক্টিভ-লাইন), add/edit (নাম+রেডিয়াস-slider 50–1000m+টগল+কুলডাউন-চিপ 5–120 মি.) — পজিশন = ফোনের lastKnownLocation (`place_pos_note` সৎ ব্যাখ্যা; no-fix হলে `place_no_fix`), delete confirm (`place_del_*`), 20-cap সৎ (বাটন disabled + place_limit)। CRUD: createSavedPlace/updateSavedPlace/deleteSavedPlace — ইঞ্জিন/রুলস অপরিবর্তিত।
+2. **HistoryScreen** (route `tracking/{relId}/history` — আগে অগম্য ছিল, `trackingHistory()`-র প্রথম কলার): দিন-চিপ (আজ/গতকাল/+৫ দিন locale-ফরম্যাটে), bounded day-query, রেকর্ড-লাইন (সময়+নির্ভুলতা), জার্নি-সামারি (পয়েন্ট/দূরত্ব-আনুমানিক/সময়সীমা/MovementClassifier kind যদি প্রমাণ থাকে/সততা-নোট), **empty = সৎ** (`hist_empty_scope_hint` — ইতিহাস রেকর্ড হয় না যতক্ষণ WITH_HISTORY না বাছাই), delete-today/delete-all **কেবল নিজের ডেটায়** (trackedUid == user.uid; রুলসের owner-only delete পথের সৎ মানচিত্র) + confirm+del_done/del_progress।
+3. **WipTab কম্পোনেন্ট মুছে গেছে** (শূন্য কল-সাইট — দুই রুটই এখন আসল স্ক্রিন); টাইটেল: places→place_my_title, history→hist_title।
+4. **এন্ট্রি-পয়েন্ট**: Tracking ট্যাবের নিচের স্ট্যাকে "My places & alerts" বাটন; Tracking ডিটেইলে "View journey history" টাইল (hist_open)।
+5. **স্ট্রিং**: ৭ নতুন কি ×১৫ (cmn_edit, place_pos_note, place_no_fix, place_del_title/body, place_saved_ok, hist_empty_scope_hint) — সব অ্যাপোস্ট্রফি escaped (ফেজ-২-এর fr-শিক্ষা এই বার স্ক্রিপ্টেই)।
+6. **টেস্ট**: DeepLinkMatrixTest +৩ কেস (places রুট resolvable, trackingHistory(relId) শেপ+resolvable, place_alert ট্যাপ→আসল রুট)।
+7. **ফেজ-২ গেট-ফিক্স** (CI-ধরা ৪টি কম্পাইল-এরর): fr retention_pick অ্যাপোস্ট্রফি; material-icons-core-এ Add/Remove/MyLocation নেই → টেক্সট-গ্লিফ জুম-বাটন + core LocationOn রিসেন্টার; `setScopeExpiresAt` নাম; material3 1.3 RadioButton-এ onClick (onCheckedChange নয়); AndroidView update-ল্যাম্বডায় @Composable relTime — কম্পোজেবল-বডিতে হোisted।
+
+**যাচাই:** CI-গেট এ কমিটের টিপে; place-alert ফায়ারিং+নোটিফিকেশন-ট্যাপ+ম্যাপ-গেসচার = **device-verification দাবি করা হয়নি** (Owner-চেকলিস্ট)। **বাকি:** ফেজ ৪-৮।

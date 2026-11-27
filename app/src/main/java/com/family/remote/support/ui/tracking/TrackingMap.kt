@@ -83,6 +83,18 @@ fun TrackingMap(
     // First fix centers the map once; after that the user owns the camera.
     var centeredOnce by remember { mutableStateOf(false) }
 
+    // Composable-context strings (stringResource/relTime are @Composable —
+    // the AndroidView update lambda is NOT; everything the marker snippet
+    // needs is resolved HERE, per fresh live value).
+    val freshWord = stringResource(
+        when (freshness) {
+            LocFreshness.LIVE -> R.string.loc_fresh_live
+            LocFreshness.STALE -> R.string.loc_fresh_stale
+            LocFreshness.OFFLINE -> R.string.loc_fresh_offline
+        }
+    )
+    val relAge = relTime(live?.updatedAtMillis ?: 0L, now)
+
     // ── honest connectivity state (tiles, not data) ──
     val online = remember {
         val cm = context.getSystemService(ConnectivityManager::class.java)
@@ -99,7 +111,7 @@ fun TrackingMap(
                     // The app's own big, labeled buttons replace osmdroid's
                     // built-in zoom controls (48 dp touch budget + the
                     // existing cd_map_zoom_* descriptions).
-                    zoomControllerVisibility = CustomZoomButtonsController.Visibility.NEVER
+                    zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                     // Default camera: the family fleet's home region —
                     // replaced by the member's REAL fix on first data.
                     controller.setZoom(11.5)
@@ -112,19 +124,14 @@ fun TrackingMap(
                     if (key != markerKey) {
                         markerKey = key
                         map.overlays.removeAll { it is Marker }
-                        val freshnessWord = when (freshness) {
-                            LocFreshness.LIVE -> context.getString(R.string.loc_fresh_live)
-                            LocFreshness.STALE -> context.getString(R.string.loc_fresh_stale)
-                            LocFreshness.OFFLINE -> context.getString(R.string.loc_fresh_offline)
-                        }
                         val marker = Marker(map).apply {
                             position = GeoPoint(live.lat, live.lng)
                             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                             title = memberName
                             // Relative time — the senior-friendly form of
-                            // "how fresh is this fix".
-                            snippet = freshnessWord + " · " +
-                                relTime(live.updatedAtMillis, now) + " · " +
+                            // "how fresh is this fix" (resolved in the
+                            // composable body; this lambda is not one).
+                            snippet = freshWord + " · " + relAge + " · " +
                                 context.getString(R.string.loc_acc_m, live.accuracyMeters)
                         }
                         map.overlays.add(marker)

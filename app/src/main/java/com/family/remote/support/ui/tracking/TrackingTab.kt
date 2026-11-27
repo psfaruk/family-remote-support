@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -314,6 +315,16 @@ fun TrackingTab(
                             Text(stringResource(R.string.cmn_details))
                         }
                     }
+                }
+
+                // ── the places & alerts entry (v0.59 phase 3): the
+                // screen is one tap from where sharing is managed ──
+                OutlinedButton(
+                    onClick = { onOpenRoute(AppRoutes.TRACKING_PLACES) },
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.place_my_title))
                 }
 
                 // ── the owner's own sharing (scope picker lives inside) ──

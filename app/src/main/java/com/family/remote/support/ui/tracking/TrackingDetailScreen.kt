@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -46,6 +47,7 @@ import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.relTime
 import com.family.remote.support.ui.components.tickingNow
 import com.family.remote.support.ui.home.HomeViewModel
+import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
 import java.util.Locale
 
@@ -71,6 +73,7 @@ fun TrackingDetailScreen(
     vm: HomeViewModel,
     relId: String,
     onBack: () -> Unit,
+    onOpenRoute: (String) -> Unit = {},
 ) {
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
@@ -246,6 +249,17 @@ fun TrackingDetailScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
+
+            // v0.59 (usability phase 3) — the journey-history entry: the
+            // route existed unreachable since the W5 wave; now it opens
+            // the REAL history screen for this member.
+            OutlinedButton(
+                onClick = { onOpenRoute(AppRoutes.trackingHistory(rel.id)) },
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.hist_open))
             }
 
             // ── who receives this phone's shares (read-only truth) ──

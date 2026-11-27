@@ -848,4 +848,12 @@
     <string name="retention_d30">30 dias</string>
     <string name="cd_map_recenter">Centralize o mapa na localização deles</string>
     <string name="map_offline_tiles">Offline — os blocos do mapa podem não carregar</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">Editar</string>
+    <string name="place_pos_note">O local é salvo na posição atual deste telefone.</string>
+    <string name="place_no_fix">Não foi possível encontrar a localização deste telefone — tente novamente fora ou perto de uma janela.</string>
+    <string name="place_del_title">Remover este local?</string>
+    <string name="place_del_body">Seus alertas também param. Você pode adicionar o local novamente a qualquer momento.</string>
+    <string name="place_saved_ok">Local salvo ✓</string>
+    <string name="hist_empty_scope_hint">O histórico só é registrado enquanto quem compartilha escolhe "Compartilhar + manter histórico do trajeto" — na aba Rastreamento.</string>
 </resources>

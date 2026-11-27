@@ -849,4 +849,12 @@
     <string name="retention_d30">30 دن</string>
     <string name="cd_map_recenter">نقشے کو ان کے مقام پر مرکز کریں</string>
     <string name="map_offline_tiles">آف لائن — نقشے کی ٹائلیں لوڈ نہ ہو سکیں</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">ترمیم کریں</string>
+    <string name="place_pos_note">جگہ اس فون کی موجودہ مقام پر محفوظ ہوگی۔</string>
+    <string name="place_no_fix">اس فون کا مقام نہیں ملا — باہر یا کھڑکی کے پاس جا کر دوبارہ کوشش کریں۔</string>
+    <string name="place_del_title">کیا یہ جگہ ہٹائی جائے؟</string>
+    <string name="place_del_body">اس کے الرٹس بھی بند ہو جائیں گے۔ آپ کسی بھی وقت جگہ دوبارہ شامل کر سکتے ہیں۔</string>
+    <string name="place_saved_ok">جگہ محفوظ ہوگئی ✓</string>
+    <string name="hist_empty_scope_hint">تاریخ صرف اُس وقت ریکارڈ ہوتی ہے جب شیئر کرنے والا "شیئر + سفر کی تاریخ رکھیں" چنے — یہ ٹریکنگ ٹیب میں ہے۔</string>
 </resources>

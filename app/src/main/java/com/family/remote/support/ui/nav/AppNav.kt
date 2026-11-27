@@ -88,6 +88,8 @@ import com.family.remote.support.ui.home.SessionFlowScreen
 import com.family.remote.support.ui.home.SessionsScreen
 import com.family.remote.support.ui.notifications.NotificationsScreen
 import com.family.remote.support.ui.settings.SettingsTab
+import com.family.remote.support.ui.tracking.HistoryScreen
+import com.family.remote.support.ui.tracking.PlacesScreen
 import com.family.remote.support.ui.tracking.TrackingDetailScreen
 import com.family.remote.support.ui.tracking.TrackingTab
 import com.google.firebase.auth.FirebaseAuth
@@ -632,8 +634,8 @@ private fun titleResForRoute(route: String?): Int? = when (route) {
     AppRoutes.ADD_SCAN -> R.string.scan_screen_t
     AppRoutes.ADD_PERMISSIONS -> R.string.btn_setup
     AppRoutes.TRACKING_DETAIL_ARG -> R.string.loc_details
-    AppRoutes.TRACKING_HISTORY_ARG -> R.string.nav_tracking
-    AppRoutes.TRACKING_PLACES -> R.string.nav_tracking
+    AppRoutes.TRACKING_HISTORY_ARG -> R.string.hist_title
+    AppRoutes.TRACKING_PLACES -> R.string.place_my_title
     AppRoutes.NOTIFICATIONS -> R.string.notif_title
     else -> null
 }
@@ -812,7 +814,7 @@ private fun AppNavHost(
             // v0.52.0 — the REAL Location Details screen (was a WIP
             // placeholder: every partner row dead-ended here).
             val relId = entry.arguments?.getString("relId").orEmpty()
-            TrackingDetailScreen(user = user, vm = homeVm, relId = relId, onBack = back)
+            TrackingDetailScreen(user = user, vm = homeVm, relId = relId, onBack = back, onOpenRoute = go)
         }
         composable(
             AppRoutes.TRACKING_HISTORY_ARG,
@@ -821,14 +823,24 @@ private fun AppNavHost(
             exitTransition = { nestedExit() },
             popEnterTransition = { nestedPopEnter() },
             popExitTransition = { nestedPopExit() },
-        ) { WipTab(Icons.Filled.LocationOn, R.string.nav_tracking) }
+        ) { entry ->
+            // v0.59 (usability phase 3) — the REAL journey-history screen
+            // (was an unreachable WipTab: trackingHistory() had zero
+            // callers; entered now from the Tracking detail screen).
+            val relId = entry.arguments?.getString("relId").orEmpty()
+            HistoryScreen(user = user, vm = homeVm, relId = relId, onBack = back)
+        }
         composable(
             AppRoutes.TRACKING_PLACES,
             enterTransition = { nestedEnter() },
             exitTransition = { nestedExit() },
             popEnterTransition = { nestedPopEnter() },
             popExitTransition = { nestedPopExit() },
-        ) { WipTab(Icons.Filled.LocationOn, R.string.nav_tracking) }
+        ) {
+            // v0.59 (usability phase 3) — the REAL Places screen (was a
+            // WipTab the place-alert notification row dead-ended on).
+            PlacesScreen(onBack = back)
+        }
 
         // ── Tab SETTINGS ────────────────────────────────────────────────
         composable(AppRoutes.SETTINGS) {
@@ -887,21 +899,4 @@ private fun AppNavHost(
             NotificationsScreen(onOpenRoute = go)
         }
     }
-}
-
-// ── W1 placeholder screen ─────────────────────────────────────────────────
-
-/**
- * Honest wave-1 placeholder: the route exists (deep links resolve, the
- * back stack behaves) and says exactly what is true — the section arrives
- * with its build wave. No fabricated data, ever.
- */
-@Composable
-private fun WipTab(icon: androidx.compose.ui.graphics.vector.ImageVector, labelRes: Int) {
-    EmptyState(
-        icon = icon,
-        title = stringResource(labelRes),
-        body = stringResource(R.string.ph_wip),
-        modifier = Modifier.fillMaxSize(),
-    )
 }

@@ -848,4 +848,12 @@
     <string name="retention_d30">30日</string>
     <string name="cd_map_recenter">地図をその人の位置に合わせる</string>
     <string name="map_offline_tiles">オフライン — 地図タイルが読み込まれない場合があります</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">編集</string>
+    <string name="place_pos_note">場所はこの電話の現在位置に保存されます。</string>
+    <string name="place_no_fix">この電話の位置が見つかりません — 外や窓の近くで再試行してください。</string>
+    <string name="place_del_title">この場所を削除しますか？</string>
+    <string name="place_del_body">通知も停止します。場所はいつでも再度追加できます。</string>
+    <string name="place_saved_ok">場所を保存しました ✓</string>
+    <string name="hist_empty_scope_hint">履歴は、共有者が「共有+履歴を保持」を選択している間のみ記録されます — トラッキングタブにあります。</string>
 </resources>

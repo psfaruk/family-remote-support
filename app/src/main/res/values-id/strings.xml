@@ -848,4 +848,12 @@
     <string name="retention_d30">30 hari</string>
     <string name="cd_map_recenter">Pusatkan peta ke lokasi mereka</string>
     <string name="map_offline_tiles">Offline — petak peta mungkin tidak dimuat</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">Edit</string>
+    <string name="place_pos_note">Tempat disimpan pada lokasi telepon ini saat ini.</string>
+    <string name="place_no_fix">Lokasi telepon ini tidak ditemukan — coba lagi di luar ruangan atau dekat jendela.</string>
+    <string name="place_del_title">Hapus tempat ini?</string>
+    <string name="place_del_body">Peringatannya juga berhenti. Anda dapat menambahkan tempat ini kembali kapan saja.</string>
+    <string name="place_saved_ok">Tempat disimpan ✓</string>
+    <string name="hist_empty_scope_hint">Riwayat hanya dicatat saat si pembagi memilih "Bagikan + simpan riwayat perjalanan" — ada di tab Pelacakan.</string>
 </resources>

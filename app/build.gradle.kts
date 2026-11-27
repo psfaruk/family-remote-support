@@ -328,12 +328,12 @@ android {
         // the SDK-free SessionModel.kt with a JVM suite, SessionStaleTest)
         // now falls back to the ask's own age: REQUESTED > 10 min or
         // ACTIVE > 25 min with no deadline/end is stale regardless.
-        // v0.60.0 (usability-completion wave, phase 2) — the real map
-        // experience: osmdroid map surface + member selector + freshness-
-        // honest info panel + the scope picker (once/temporary/until-stop/
-        // with-history) in LocationSharingControls.
-        versionCode = 81
-        versionName = "0.60.0"
+        // v0.61.0 (usability-completion wave, phase 3) — the REAL Places
+        // & History screens (both were WipTab placeholders; the places one
+        // dead-ended the place-alert notification tap, the history one was
+        // unreachable) + gate-fixes for phase 2 compile errors.
+        versionCode = 82
+        versionName = "0.61.0"
 
         // Phase 7 — WebRTC screen share ships native .so libraries for all four
         // ABIs; the family fleet is ARM-only, so drop x86/x86_64 to keep the

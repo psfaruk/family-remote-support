@@ -849,4 +849,12 @@
     <string name="retention_d30">30 दिन</string>
     <string name="cd_map_recenter">नक्शे को उनके स्थान पर केंद्रित करें</string>
     <string name="map_offline_tiles">ऑफ़लाइन — नक्शा टाइल लोड नहीं हो सकते</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">संपादित करें</string>
+    <string name="place_pos_note">जगह इस फ़ोन की वर्तमान स्थान पर सहेजी जाती है।</string>
+    <string name="place_no_fix">इस फ़ोन की स्थान नहीं मिली — बाहर या खिड़की के पास जाकर फिर से कोशिश करें।</string>
+    <string name="place_del_title">यह जगह हटाएँ?</string>
+    <string name="place_del_body">इसकी अलर्ट भी रुक जाएँगी। आप कभी भी जगह दोबारा जोड़ सकते हैं।</string>
+    <string name="place_saved_ok">जगह सहेजी गई ✓</string>
+    <string name="hist_empty_scope_hint">इतिहास केवल तब दर्ज होता है जब शेयर करने वाला "शेयर + यात्रा इतिहास रखें" चुनता है — यह ट्रैकिंग टैब में है।</string>
 </resources>

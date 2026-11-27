@@ -849,4 +849,12 @@
     <string name="retention_d30">30 gün</string>
     <string name="cd_map_recenter">Haritayı konumlarına ortala</string>
     <string name="map_offline_tiles">Çevrimdışı — harita karoları yüklenmeyebilir</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">Düzenle</string>
+    <string name="place_pos_note">Yer, bu telefonun geçerli konumunda kaydedilir.</string>
+    <string name="place_no_fix">Bu telefonun konumu bulunamadı — dışarıda veya pencere yakınlarında tekrar deneyin.</string>
+    <string name="place_del_title">Bu yer kaldırılsın mı?</string>
+    <string name="place_del_body">Uyarıları da durur. Yeri istediğiniz zaman yeniden ekleyebilirsiniz.</string>
+    <string name="place_saved_ok">Yer kaydedildi ✓</string>
+    <string name="hist_empty_scope_hint">Geçmiş yalnızca paylaşan kişi "Paylaş + seyahat geçmişini sakla" seçtiği sürece kaydedilir — Takip sekmesindedir.</string>
 </resources>

@@ -849,4 +849,12 @@
     <string name="retention_d30">30 дней</string>
     <string name="cd_map_recenter">Центрировать карту на их местоположении</string>
     <string name="map_offline_tiles">Не в сети — фрагменты карты могут не загрузиться</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">Изменить</string>
+    <string name="place_pos_note">Место сохраняется по текущей позиции этого телефона.</string>
+    <string name="place_no_fix">Не удалось найти местоположение этого телефона — попробуйте снова на улице или у окна.</string>
+    <string name="place_del_title">Удалить это место?</string>
+    <string name="place_del_body">Его оповещения тоже прекратятся. Место можно добавить снова в любой момент.</string>
+    <string name="place_saved_ok">Место сохранено ✓</string>
+    <string name="hist_empty_scope_hint">История записывается, только пока делящийся выбрал «Делиться + хранить историю поездки» — это на вкладке Отслеживания.</string>
 </resources>

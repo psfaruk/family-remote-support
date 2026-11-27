@@ -959,4 +959,12 @@
     <string name="cd_map_recenter">Center the map on their location</string>
     <string name="map_offline_tiles">Offline — map tiles may not load</string>
     <string name="map_attribution_osm" translatable="false">© OpenStreetMap contributors</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">Edit</string>
+    <string name="place_pos_note">The place is saved at this phone\'s current location.</string>
+    <string name="place_no_fix">Couldn\'t find this phone\'s location — try again outside or near a window.</string>
+    <string name="place_del_title">Remove this place?</string>
+    <string name="place_del_body">Its alerts stop too. You can add the place again anytime.</string>
+    <string name="place_saved_ok">Place saved ✓</string>
+    <string name="hist_empty_scope_hint">History only records while the sharer picks "Share + keep journey history" — that is on the Tracking tab.</string>
 </resources>

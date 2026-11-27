@@ -903,4 +903,12 @@
     <string name="retention_d30">৩০ দিন</string>
     <string name="cd_map_recenter">ম্যাপ তাঁর অবস্থানে সরিয়ে আনুন</string>
     <string name="map_offline_tiles">অফলাইন — ম্যাপের টাইলস লোড না-ও হতে পারে</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">সম্পাদনা</string>
+    <string name="place_pos_note">জায়গাটি এই ফোনের বর্তমান অবস্থানে সংরক্ষিত হবে।</string>
+    <string name="place_no_fix">এই ফোনের অবস্থান পাওয়া যায়নি — খোলা জায়গায় বা জানালার কাছে গিয়ে আবার চেষ্টা করুন।</string>
+    <string name="place_del_title">এই জায়গাটি সরাতে?</string>
+    <string name="place_del_body">এর অ্যালার্টগুলোও বন্ধ হবে। চাইলে যেকোনো সময় আবার যোগ করতে পারবেন।</string>
+    <string name="place_saved_ok">জায়গা সেভ হয়েছে ✓</string>
+    <string name="hist_empty_scope_hint">যতক্ষণ শেয়ারকারী "শেয়ার + জার্নি ইতিহাস রাখুন" না বেছে নেন, ততক্ষণ ইতিহাস রেকর্ড হয় না — ওটা ট্র্যাকিং ট্যাবে পাওয়া যায়।</string>
 </resources>

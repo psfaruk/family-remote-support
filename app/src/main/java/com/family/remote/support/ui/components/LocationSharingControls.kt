@@ -311,7 +311,7 @@ fun LocationSharingControls(
                         picked, System.currentTimeMillis(), tempMillis, retention
                     )
                     LocationSharingPrefs.setScopeKind(context, plan.scopeKind)
-                    LocationSharingPrefs.setScopeExpiryAt(context, plan.scopeExpiresAt)
+                    LocationSharingPrefs.setScopeExpiresAt(context, plan.scopeExpiresAt)
                     LocationSharingPrefs.setRetentionKind(context, plan.retentionKind)
                     scopeAskOpen = false
                     actuallyStart(context) { sharingOn = it }
@@ -396,7 +396,7 @@ private fun ScopeOptionRow(
             .fillMaxWidth()
             .clickable(onClick = onSelect),
     ) {
-        RadioButton(selected = selected, onCheckedChange = null)
+        RadioButton(selected = selected, onClick = null)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(text = title, style = MaterialTheme.typography.titleSmall)
             Text(

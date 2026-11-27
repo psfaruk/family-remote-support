@@ -848,4 +848,12 @@
     <string name="retention_d30">30 Tage</string>
     <string name="cd_map_recenter">Karte auf deren Standort zentrieren</string>
     <string name="map_offline_tiles">Offline — Kartenkacheln laden möglicherweise nicht</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">Bearbeiten</string>
+    <string name="place_pos_note">Der Ort wird am aktuellen Standort dieses Telefons gespeichert.</string>
+    <string name="place_no_fix">Standort dieses Telefons nicht gefunden — draußen oder am Fenster erneut versuchen.</string>
+    <string name="place_del_title">Diesen Ort entfernen?</string>
+    <string name="place_del_body">Dessen Hinweise enden ebenfalls. Sie können den Ort jederzeit erneut hinzufügen.</string>
+    <string name="place_saved_ok">Ort gespeichert ✓</string>
+    <string name="hist_empty_scope_hint">Verlauf wird nur aufgezeichnet, wenn der Teiler "Teilen + Reisetagebuch behalten" wählt — im Tracking-Tab.</string>
 </resources>

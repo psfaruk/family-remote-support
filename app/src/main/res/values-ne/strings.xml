@@ -849,4 +849,12 @@
     <string name="retention_d30">३० दिन</string>
     <string name="cd_map_recenter">नक्सालाई उनीहरूको स्थानमा केन्द्रित गर्नुहोस्</string>
     <string name="map_offline_tiles">अफलाइन — नक्सा टाइल लोड नहुन सक्छ</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">सम्पादन गर्नुहोस्</string>
+    <string name="place_pos_note">स्थान यो फोनको हालको अवस्थामा सुरक्षित हुनेछ।</string>
+    <string name="place_no_fix">यो फोनको स्थान भेटिएन — बाहिर वा झ्याल नजिक गएर फेरि प्रयास गर्नुहोस्।</string>
+    <string name="place_del_title">यो स्थान हटाउने?</string>
+    <string name="place_del_body">यसका अलर्टहरू पनि रोकिनेछन्। चाहेमा कुनै पनि बेला फेरि थप्न सक्नुहुन्छ।</string>
+    <string name="place_saved_ok">स्थान सुरक्षित भयो ✓</string>
+    <string name="hist_empty_scope_hint">इतिहास केवल साझेदारले "साझा + यात्रा इतिहास राख्नुहोस्" छानेको बेला मात्र रेकर्ड हुन्छ — ट्र्याकिङ ट्याबमा छ।</string>
 </resources>
