@@ -829,4 +829,13 @@
     <string name="notif_mark">标为已读</string>
     <string name="notif_ev_unknown">新事件</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">退出此设置流程</string>
+    <string name="sess_ender_this_device">此设备</string>
+    <string name="sess_ender_other">其他设备</string>
+    <string name="md_view_location">查看位置</string>
+    <string name="md_view_location_d">查看此人所在位置以及信息的新鲜程度</string>
+    <string name="cd_notif_open">打开通知</string>
+    <string name="cd_notif_unread">未读通知</string>
+    <string name="cd_notif_read">已读通知</string>
 </resources>

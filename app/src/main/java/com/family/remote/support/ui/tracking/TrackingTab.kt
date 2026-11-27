@@ -35,8 +35,10 @@ import com.family.remote.support.PermChecklist
 import com.family.remote.support.PresenceView
 import com.family.remote.support.R
 import com.family.remote.support.RelationshipView
+import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.readPermChecklist
 import com.family.remote.support.ui.components.EmptyState
+import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.LocationSharingControls
 import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.LoadingSkeleton
@@ -98,6 +100,23 @@ fun TrackingTab(
         return
     }
 
+    // v0.59 (usability audit §5) — the error branch Home and Family have
+    // had since the redesign: a first-load failure with nothing on screen
+    // gets the retry panel, not a silent half-empty tab.
+    if (ui.error != null && ui.rels.isEmpty()) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(16.dp),
+        ) {
+            ErrorPanel(
+                message = describeFirestoreError(context, ui.error!!),
+                onRetry = vm::retry,
+            )
+        }
+        return
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -105,6 +124,13 @@ fun TrackingTab(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        // non-fatal listener error (data still on screen) — same as Home
+        ui.error?.let {
+            ErrorPanel(
+                message = describeFirestoreError(context, it),
+                onRetry = vm::retry,
+            )
+        }
         OwnSharingCard(
             perms = perms,
             onOpenWizard = { wizardOpen = true },

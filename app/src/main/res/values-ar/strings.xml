@@ -831,4 +831,13 @@
     <string name="notif_mark">تمت القراءة</string>
     <string name="notif_ev_unknown">حدث جديد</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">الخروج من خطوة الإعداد</string>
+    <string name="sess_ender_this_device">هذا الجهاز</string>
+    <string name="sess_ender_other">جهاز آخر</string>
+    <string name="md_view_location">عرض الموقع</string>
+    <string name="md_view_location_d">اطلع على مكان هذا الشخص ومدى حداثة المعلومة</string>
+    <string name="cd_notif_open">فتح الإشعار</string>
+    <string name="cd_notif_unread">إشعار غير مقروء</string>
+    <string name="cd_notif_read">إشعار مقروء</string>
 </resources>

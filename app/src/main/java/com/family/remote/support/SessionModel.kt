@@ -24,7 +24,10 @@ data class SessionView(
     val respondDeadlineMillis: Long,
     /** 0 until the session is granted. */
     val sessionEndsAtMillis: Long,
-    /** "helperEmail" | "recipientEmail" of the ender, or "timeout". */
+    /** The ender's uid (endSession writes the CURRENT user's uid), or
+     *  "timeout" for the lazy auto-end. (An old doc-era comment claimed
+     *  emails — never true; the rules freeze endedBy to uid|timeout.)
+     *  v0.59: NEVER rendered raw — classifyEndedBy maps it to labels. */
     val endedBy: String?,
     /** Phase 10 — family | guest. A guest session can never outlive the
      *  guest link's window (enforced at grant time and by the rules). */
@@ -76,6 +79,36 @@ fun SessionView.isStaleOpen(nowMillis: Long): Boolean = when (status) {
 
 /** Skew grace on the deadline/lifetime checks (matches the UI's lazy expiry). */
 const val STALE_GRACE_MILLIS = 4_000L
+
+/**
+ * v0.59 (usability audit §10.2) — who ended a session, as a PURE function
+ * so the UI can label it and the JVM tests can pin the mapping. The session
+ * detail screen used to render a raw uid whenever endedBy missed both party
+ * uids — an internal identifier exposed on screen. This classifier is the
+ * single source of truth for the label choice; the UI maps each case to a
+ * localized string and never prints [SessionView.endedBy] itself.
+ */
+enum class EndedByWho { NONE, TIMEOUT, HELPER, RECIPIENT, THIS_DEVICE, OTHER }
+
+/**
+ * Map a session's endedBy to [EndedByWho]. Party uids win over "this device"
+ * (when I am the helper, HELPER is the truer label for my own uid), and any
+ * uid that is neither party nor this device is OTHER — displayed as the
+ * generic "another device" label, never as a bare identifier.
+ */
+fun classifyEndedBy(
+    endedBy: String?,
+    helperUid: String,
+    recipientUid: String,
+    myUid: String?,
+): EndedByWho = when {
+    endedBy.isNullOrEmpty() -> EndedByWho.NONE
+    endedBy == "timeout" -> EndedByWho.TIMEOUT
+    endedBy == helperUid -> EndedByWho.HELPER
+    endedBy == recipientUid -> EndedByWho.RECIPIENT
+    myUid != null && endedBy == myUid -> EndedByWho.THIS_DEVICE
+    else -> EndedByWho.OTHER
+}
 
 /** A REQUESTED doc with a missing deadline is stale after this age. */
 const val STALE_NO_DEADLINE_MILLIS = 10 * 60_000L

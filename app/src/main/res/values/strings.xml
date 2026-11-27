@@ -940,4 +940,13 @@
     <string name="notif_mark">Mark as read</string>
     <string name="notif_ev_unknown">New event</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">Exit this setup flow</string>
+    <string name="sess_ender_this_device">This device</string>
+    <string name="sess_ender_other">Another device</string>
+    <string name="md_view_location">View location</string>
+    <string name="md_view_location_d">See where this person is, and how fresh the info is</string>
+    <string name="cd_notif_open">Open notification</string>
+    <string name="cd_notif_unread">Unread notification</string>
+    <string name="cd_notif_read">Read notification</string>
 </resources>

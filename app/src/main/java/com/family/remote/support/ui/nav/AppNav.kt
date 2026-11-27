@@ -1,5 +1,6 @@
 package com.family.remote.support.ui.nav
 
+import android.content.Intent
 import android.os.Build
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -62,10 +63,14 @@ import com.family.remote.support.NotificationsLog
 import com.family.remote.support.R
 import com.family.remote.support.REL_KIND_FAMILY
 import com.family.remote.support.REL_KIND_GUEST
+import com.family.remote.support.ScreenShareService
+import com.family.remote.support.clearSavedPlacesLocalCache
+import com.family.remote.support.deleteOwnPresenceAndToken
 import com.family.remote.support.notifUnreadCount
 import com.family.remote.support.registerFcmToken
 import com.family.remote.support.sendHeartbeat
 import com.family.remote.support.stableDeviceId
+import com.family.remote.support.stopLocationSharing
 import com.family.remote.support.ui.AuthGate
 import com.family.remote.support.ui.add.PairingChooserScreen
 import com.family.remote.support.ui.add.AddViewModel
@@ -87,8 +92,12 @@ import com.family.remote.support.ui.tracking.TrackingDetailScreen
 import com.family.remote.support.ui.tracking.TrackingTab
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -828,10 +837,39 @@ private fun AppNavHost(
                 user = user,
                 onOpenRoute = go,
                 onSignOut = {
+                    // v0.59 (usability audit §4.8) — FULL sign-out teardown
+                    // with the existing helpers only (zero new backend
+                    // surface):
+                    //   • stopLocationSharing — pref flip + authorization
+                    //     revoke + FGS stop + own liveLocations doc delete;
+                    //   • stopService(ScreenShareService) — the recipient's
+                    //     share FGS dies with the account (its role-guarded
+                    //     onDestroy tears the round down);
+                    //   • clearSavedPlacesLocalCache — no saved places of the
+                    //     previous account leak to the next;
+                    //   • deleteOwnPresenceAndToken — fired ahead of signOut
+                    //     per its OWN documented contract (best-effort: the
+                    //     in-flight RPCs complete; any failure self-heals —
+                    //     the revoke queue retries, presence decays to
+                    //     OFFLINE, tokens get re-registered on next login);
+                    // plus the documented NotificationsLog/DeepLinks clear.
+                    val appContext = context.applicationContext
+                    val uid = user.uid
+                    val deviceId = stableDeviceId(appContext)
+                    stopLocationSharing(appContext)
+                    appContext.stopService(Intent(appContext, ScreenShareService::class.java))
+                    clearSavedPlacesLocalCache(appContext)
+                    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                        try {
+                            deleteOwnPresenceAndToken(uid, deviceId)
+                        } catch (_: Exception) {
+                            // best-effort by design — signOut proceeds
+                        }
+                    }
                     // Sign-out hygiene (the documented clear() contract):
                     // counterpart emails in the local log must not survive
                     // the account, and a pending deep link dies with it.
-                    NotificationsLog.clear(context.applicationContext)
+                    NotificationsLog.clear(appContext)
                     DeepLinks.consume()
                     FirebaseAuth.getInstance().signOut()
                 },

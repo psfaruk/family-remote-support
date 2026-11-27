@@ -831,4 +831,13 @@
     <string name="notif_mark">Прочитано</string>
     <string name="notif_ev_unknown">Новое событие</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">Выйти из этой настройки</string>
+    <string name="sess_ender_this_device">Это устройство</string>
+    <string name="sess_ender_other">Другое устройство</string>
+    <string name="md_view_location">Посмотреть местоположение</string>
+    <string name="md_view_location_d">Узнайте, где этот человек и насколько свежа информация</string>
+    <string name="cd_notif_open">Открыть уведомление</string>
+    <string name="cd_notif_unread">Непрочитанное уведомление</string>
+    <string name="cd_notif_read">Прочитанное уведомление</string>
 </resources>

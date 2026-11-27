@@ -309,10 +309,13 @@ private fun FlowChrome(
             }
             Spacer(modifier = Modifier.weight(1f))
             if (onClose != null) {
+                // v0.59 (usability audit §5): the ✕ EXITS the flow — it is
+                // not "cancel". A dedicated contentDescription so TalkBack
+                // says the true action.
                 IconButton(onClick = onClose) {
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.set_cancel),
+                        contentDescription = stringResource(R.string.cd_exit_flow),
                     )
                 }
             }

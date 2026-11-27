@@ -830,4 +830,13 @@
     <string name="notif_mark">Marcar lido</string>
     <string name="notif_ev_unknown">Novo evento</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">Sair desta configuração</string>
+    <string name="sess_ender_this_device">Este dispositivo</string>
+    <string name="sess_ender_other">Outro dispositivo</string>
+    <string name="md_view_location">Ver localização</string>
+    <string name="md_view_location_d">Veja onde esta pessoa está e quão recente é a informação</string>
+    <string name="cd_notif_open">Abrir notificação</string>
+    <string name="cd_notif_unread">Notificação não lida</string>
+    <string name="cd_notif_read">Notificação lida</string>
 </resources>

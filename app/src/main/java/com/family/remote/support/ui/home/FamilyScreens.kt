@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PlayArrow
@@ -193,6 +194,19 @@ fun MemberDetailScreen(
                 icon = Icons.Filled.Favorite,
             ) {
                 Column {
+                    // v0.59 (usability audit §5 — Family gaps): location
+                    // stays reachable from the PERSON's page — "view this
+                    // member's location" opens the real tracking detail
+                    // screen (tracking/{relId}) instead of sending the
+                    // elder hunting across tabs.
+                    if (usable) {
+                        SettingsTile(
+                            title = stringResource(R.string.md_view_location),
+                            desc = stringResource(R.string.md_view_location_d),
+                            icon = Icons.Filled.LocationOn,
+                            onClick = { onOpenRoute(AppRoutes.trackingDetail(rel.id)) },
+                        )
+                    }
                     // v0.54.0 (§101 — both-ways family): EITHER side of a
                     // FAMILY link may ask for a session — the asker becomes
                     // the session's helper, so from the rel recipient's

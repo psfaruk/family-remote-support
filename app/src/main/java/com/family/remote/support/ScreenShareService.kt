@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.family.remote.support.ui.LangPrefBus
+import com.family.remote.support.ui.nav.AppRoutes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -108,10 +109,21 @@ class ScreenShareService : Service() {
                 }
             )
         }
+        // v0.59 (usability audit §4.9) — the share FGS notification now
+        // carries a DEEP LINK (every other tray notification does): tapping
+        // it opens the live session's detail surface instead of dumping the
+        // user on a bare MainActivity. Same route family the ask/result
+        // notifications use; fallback "home" keeps it resolvable even if
+        // the round already ended.
+        val route = ScreenShareEngine.activeSessionId
+            ?.let { AppRoutes.homeSession(it) }
+            ?: AppRoutes.HOME
         val tapIntent = PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java),
+            Intent(this, MainActivity::class.java)
+                .putExtra(DeepLinks.EXTRA_ROUTE, route)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(lc, CHANNEL_ID)

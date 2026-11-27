@@ -228,6 +228,14 @@ object ScreenShareEngine {
     private val _state = MutableStateFlow(ShareState.IDLE)
     val state: StateFlow<ShareState> = _state
 
+    /**
+     * v0.59 (usability audit §4.9) — read-only exposure of the current
+     * round's session id for the share FGS notification's deep link. Pure
+     * getter: no engine-truth change, no state machine touch.
+     */
+    val activeSessionId: String?
+        get() = sessionId
+
     /** One-line human status for the UI ("Connecting…", errors, …). */
     private val _info = MutableStateFlow<String?>(null)
     val info: StateFlow<String?> = _info

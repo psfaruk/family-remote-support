@@ -831,4 +831,13 @@
     <string name="notif_mark">پڑہ لیا</string>
     <string name="notif_ev_unknown">نیا واقعہ</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">اس سیٹ اپ سے باہر نکلیں</string>
+    <string name="sess_ender_this_device">یہ ڈیوائس</string>
+    <string name="sess_ender_other">کوئی اور ڈیوائس</string>
+    <string name="md_view_location">مقام دیکھیں</string>
+    <string name="md_view_location_d">دیکھیں کہ یہ شخص کہاں ہے اور معلومات کتنی نئی ہیں</string>
+    <string name="cd_notif_open">نوٹیفکیشن کھولیں</string>
+    <string name="cd_notif_unread">ناقریئہ نوٹیفکیشن</string>
+    <string name="cd_notif_read">پڑی ہوئی نوٹیفکیشن</string>
 </resources>

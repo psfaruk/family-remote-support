@@ -831,4 +831,13 @@
     <string name="notif_mark">Okundu</string>
     <string name="notif_ev_unknown">Yeni etkinlik</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">Bu kurulumdan çık</string>
+    <string name="sess_ender_this_device">Bu cihaz</string>
+    <string name="sess_ender_other">Başka bir cihaz</string>
+    <string name="md_view_location">Konumu görüntüle</string>
+    <string name="md_view_location_d">Bu kişinin nerede olduğunu ve bilginin ne kadar güncel olduğunu görün</string>
+    <string name="cd_notif_open">Bildirimi aç</string>
+    <string name="cd_notif_unread">Okunmamış bildirim</string>
+    <string name="cd_notif_read">Okunmuş bildirim</string>
 </resources>

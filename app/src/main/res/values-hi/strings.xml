@@ -831,4 +831,13 @@
     <string name="notif_mark">पढ़ा हुआ</string>
     <string name="notif_ev_unknown">नया ईवेंट</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">यह सेटअप छोड़ें</string>
+    <string name="sess_ender_this_device">यह डिवाइस</string>
+    <string name="sess_ender_other">दूसरा डिवाइस</string>
+    <string name="md_view_location">स्थान देखें</string>
+    <string name="md_view_location_d">देखें कि यह व्यक्ति कहाँ है और जानकारी कितनी नई है</string>
+    <string name="cd_notif_open">नोटिफिकेशन खोलें</string>
+    <string name="cd_notif_unread">अपठित नोटिफिकेशन</string>
+    <string name="cd_notif_read">पढ़ी हुई नोटिफिकेशन</string>
 </resources>

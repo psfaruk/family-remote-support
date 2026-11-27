@@ -313,9 +313,13 @@ class SessionActionReceiver : BroadcastReceiver() {
         val appContext = context.applicationContext
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {
+            // v0.59 (usability audit §5) — locale-wrapped lookup: the raw
+            // appContext read mixed locales when the app language ≠ system
+            // language. Same wrap every notifier path already uses.
             AskNotifier.postResult(
                 appContext, sessionId, allowed = false,
-                error = appContext.getString(R.string.notif_result_open_app)
+                error = LangPrefBus.wrap(appContext)
+                    .getString(R.string.notif_result_open_app)
             )
             return
         }
@@ -344,7 +348,8 @@ class SessionActionReceiver : BroadcastReceiver() {
                 } ?: run {
                     AskNotifier.postResult(
                         appContext, sessionId, allowed = false,
-                        error = appContext.getString(R.string.notif_result_open_app)
+                        error = LangPrefBus.wrap(appContext)
+                            .getString(R.string.notif_result_open_app)
                     )
                     return@launch
                 }
@@ -361,7 +366,9 @@ class SessionActionReceiver : BroadcastReceiver() {
                 } else {
                     // v0.55.0 — never surface the raw backend exception text in
                     // a notification; the app speaks its own language only.
-                    appContext.getString(R.string.notif_result_open_app)
+                    // v0.59 — locale-wrapped for the same reason as above.
+                    LangPrefBus.wrap(appContext)
+                        .getString(R.string.notif_result_open_app)
                 }
                 AskNotifier.postResult(appContext, sessionId, allowed = false, error = message)
             } finally {

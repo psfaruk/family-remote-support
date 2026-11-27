@@ -4021,3 +4021,20 @@ history → Everything → del_done 验证文案）。
 **গেট:** ডক-অনলি কমিট (কোড-পরিবর্তন শূন্য) — অডিটে নথিভুক্ত সত্যতা অনুযায়ী CI PR-চেকই গেট (এ সেশনের স্যান্ডবক্সে Android SDK নেই — পুরনো §89 ইনস্টল রিসাইকেল হয়ে গেছে; TEST_PLAN-ড্রিফ্ট হিসেবে অডিটে টুকেছি)।
 
 **Owner-করণীয়:** অডিট+প্ল্যান রিভিউ; পরের মেসেজে "ফেজ ১ চালিয়ে যাও" বললেই বাস্তবায়ন-ওয়েভ শুরু হবে (ছোট কমিট, প্রতি ধাপে CI-সবুজ); PR-এ auto-merge নয়।
+
+## §107 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ১ — hygiene + UX integrity (v0.59.0/80)
+
+**পূর্ব-রেকর্ড (কমিটের আগে):** ফাইল — AppNav.kt, TrackingTab.kt, SessionScreens.kt, SessionFlowScreen.kt, NotificationsScreen.kt, FamilyScreens.kt, AskNotifier.kt, ScreenShareService.kt, ScreenShareEngine.kt (read-only getter), SessionModel.kt (pure classifier), strings ×15, নতুন JVM টেস্ট EndedByClassifyTest। প্রত্যাশিত আচরণ — সাইন-আউটে full teardown; শেয়ার-FGS নোটিফিকেশন ডিপ-লিংক; Tracking-এ এরর-রিট্রাই ব্রাঞ্চ; endedBy আর কখনোও raw uid দেখায় না; নোটিফ-সারিতে Role.Button+onClickLabel+unread-state; মেম্বার-ডিটেইল থেকে লোকেশন দেখা। ঝুঁকি — LOW (কোনো রুলস/ইঞ্জিন-লজিক পরিবর্তন নেই; ইঞ্জিনে শুধু read-only `activeSessionId` getter)। টেস্ট — EndedByClassifyTest (নতুন, ৬ কেস) + NotifCenterTest/DeepLinkMatrixTest অপরিবর্তিত থাকতে হবে (NotifCenter-এর কোনো literal বদলাইনি)।
+
+**পরবর্তী-রেকর্ড (কী হলো):**
+1. **সাইন-আউট টিয়ারডাউন** (অডিট §4.8): `stopLocationSharing` (pref-flip+authz-revoke+FGS-stop+doc-delete — সেই ফাংশনের নিজের কনট্র্যাক্টে "sign-out teardown" লেখা ছিল, কল-সাইট ছিল না) + `stopService(ScreenShareService)` + `clearSavedPlacesLocalCache` + best-effort `deleteOwnPresenceAndToken` (সেই হেল্পারের নথিভুক্ত চুক্তি: signOut অগ্রাহ্য করে চলে; ব্যর্থতা নিজে-নিজে সারে) + আগের NotificationsLog/DeepLinks clear। **শূন্য নতুন ব্যাকএন্ড সারফেস।**
+2. **শেয়ার-FGS ডিপ-লিংক** (§4.9): নোটিফিকেশনের tap-intent এখন `home/sessions/{id}` রুট বহন করে (অন্য সব ট্রে-নোটিফিকেশনের মতো); ইঞ্জিনের read-only `activeSessionId` getter (ইঞ্জিন-সত্যে শূন্য পরিবর্তন); fallback `home`।
+3. **TrackingTab এরর-ব্রাঞ্চ**: প্রথম-লোড ব্যর্থতায় ErrorPanel+retry (Home/Family-সমতুল্য) + non-fatal inline ErrorPanel।
+4. **endedBy-গার্ড** (§10.2): `classifyEndedBy` pure ফাংশন SessionModel.kt-এ → NONE/TIMEOUT/HELPER/RECIPIENT/THIS_DEVICE/OTHER; UI এখন কেবল লেবেল রেন্ডার করে — raw uid আর সম্ভব নয়। SessionModel-এর পুরনো (ভুল) "email" কমেন্টও সংশোধন (rules :580 যাচাইকৃত: uid|timeout)।
+5. **AskNotifier locale-wrap** (§5): `notif_result_open_app`-এর ৩টি লুকআপ এখন `LangPrefBus.wrap(appContext)` দিয়ে।
+6. **ফ্লো ✕** — `cd_exit_flow` contentDescription ("Cancel" নয়); **নোটিফ-সারি** — Role.Button + onClickLabel + stateDescription(unread/read)।
+7. **মেম্বার-ডিটেইল "লোকেশন দেখুন" টাইল** (§5 Family gap): usable লিংকে `tracking/{relId}`-এ যায়।
+8. **স্ট্রিং**: ৮ নতুন কি ×১৫ লোকেল একই কমিটে (bn+en author করা, ১৩টি অনুবাদ করা — fallback শূন্য); XML well-formed ×15 যাচাইকৃত।
+9. **Version**: 0.59.0/80 (রিডিজাইন §105 0.58.0/80 দাবি করেছিল কিন্তু gradle ছুঁয়েছিল না — অডিটের সন্ধান; এখান থেকে পরিষ্কার বাম্প)।
+
+**যাচাই:** EndedByClassifyTest — JVM-শুদ্ধ (SessionModel SDK-free); CI-গেট ব্রাঞ্চ-টিপে। **বাকি আছে:** ফেজ ২ (ম্যাপ+স্কোপ-পিকার), ৩ (Places/History), ৪-৮। Device-ভেরিফিকেশন: দাবি করা হয়নি।

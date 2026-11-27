@@ -885,4 +885,13 @@
     <string name="notif_mark">পড়া হয়েছে</string>
     <string name="notif_ev_unknown">নতুন ঘটনা</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">এই সেটআপ ফ্লো থেকে বেরিয়ে যান</string>
+    <string name="sess_ender_this_device">এই ডিভাইস</string>
+    <string name="sess_ender_other">অন্য একটি ডিভাইস</string>
+    <string name="md_view_location">লোকেশন দেখুন</string>
+    <string name="md_view_location_d">এই ব্যক্তি কোথায় আছেন এবং তথ্য কত নতুন — দেখুন</string>
+    <string name="cd_notif_open">নোটিফিকেশন খোলা</string>
+    <string name="cd_notif_unread">অপঠিত নোটিফিকেশন</string>
+    <string name="cd_notif_read">পঠিত নোটিফিকেশন</string>
 </resources>
