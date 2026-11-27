@@ -13,8 +13,9 @@
     <string name="assist_service_description" translatable="false">During a support session a trusted family helper may tap, swipe, long-press and type text on this screen to guide you. The service looks at the screen only to find the focused text field; the app never reads, stores or sends your screen text.</string>
 
     <!-- ═══ Phase 16 (v0.20.0) — app language system (ui/Lang.kt) + shell
-         strings. Default locale = ENGLISH (Owner: app opens in English);
-         বাংলা lives in values-bn/. Deep technical screens keep their
+         strings. Default locale = BENGALI on fresh installs (Lang.kt
+         DEFAULT_TAG="bn"); the Owner may switch language in Settings.
+         বাংলা lives in values-bn/, English here as the canonical source. Deep technical screens keep their
          bilingual inline "বাংলা · English" copy for now (follow-up 16b). ═══ -->
 
     <!-- Bottom navigation -->
@@ -969,4 +970,23 @@
     <string name="hist_empty_scope_hint">History only records while the sharer picks "Share + keep journey history" — that is on the Tracking tab.</string>
     <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
     <string name="cd_remote_surface">Remote control surface — works only while live</string>
+    <!-- v0.64 usability phase 6: extracted EN+BN engine/exception literals (en+bn keep the bilingual pair by design) -->
+    <string name="ss_ack_text">Text delivered ✓ · লেখা বসেছে</string>
+    <string name="ss_ack_qcap">Data saver applied ✓ · ছবির মান আপডেট হয়েছে</string>
+    <string name="ss_banner_text_nofield">No focused text field on their phone — first tap the field with remote touch, then send the text again.
+ওদের ফোনে কোনো লেখার ঘর ফোকাসড নেই — আগে রিমোট টাচ দিয়ে ঘরটিতে ট্যাপ করুন, তারপর আবার লেখা পাঠান।</string>
+    <string name="ss_banner_text_failed">Their phone refused the text — that field may be protected.
+ওদের ফোন লেখাটি নিতে রাজি হয়নি — ঘরটি সুরক্ষিত হতে পারে।</string>
+    <string name="ss_banner_qcap">Could not change video quality — try again while the stream is live.
+ছবি চালু অবস্থায় আবার চেষ্টা করুন — এখন মান বদলানো গেল না।</string>
+    <string name="ss_banner_assist_off">Remote assist is OFF on their phone — taps cannot land.
+ওদের ফোনে Remote assist বন্ধ — ট্যাপ কাজ করছে না। ওদের স্ক্রিনে “Turn on Remote assist · রিমোট টাচ চালু করুন” বাটনে ট্যাপ করতে বলুন (একবারই সেটআপ লাগবে)।</string>
+    <string name="err_rel_not_yours">This link does not belong to this account. (এই লিংকটি এই অ্যাকাউন্টের নয়।)</string>
+    <string name="err_guest_one_way">Guest links work one way only — the guest asks, the owner allows. (গেস্ট লিংক একমুখী — শুধু গেস্টই সেশন চাইতে পারে, মালিক অনুমতি দেন।)</string>
+    <string name="err_open_unreadable">An old session record is unreadable — please try again in a moment. (পুরনো সেশন রেকর্ড পড়া যাচ্ছে না — এক মুহূর্ত পরে আবার চেষ্টা করুন।)</string>
+    <string name="err_ask_waiting">A request is already waiting for %1$s — wait for the answer or cancel it from the card below. (অনুরোধ এখনও অপেক্ষমাণ — নিচের কার্ড থেকে বাতিল করা যায়।)</string>
+    <string name="err_session_active_end">A support session is already active with %1$s — end it from the card below. (সেশন চালু আছে — নিচের কার্ড থেকে শেষ করা যায়।)</string>
+    <string name="err_cleanup_retry">An old session is still being cleaned up — please try again in a moment. (পুরনো সেশন পরিষ্কার হচ্ছে — এক মুহূর্ত পরে আবার চেষ্টা করুন।)</string>
+    <!-- v0.64 usability phase 6: a11y glyph word -->
+    <string name="cd_done">Completed</string>
 </resources>

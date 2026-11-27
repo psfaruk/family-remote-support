@@ -174,7 +174,7 @@ fun IconStatusTile(
             modifier = Modifier
                 .weight(1f)
                 .clip(MaterialTheme.shapes.small)
-                .clickable(onClick = onClick),
+                .clickable(role = Role.Button, onClick = onClick),
         ) {
             Column(
                 modifier = Modifier.padding(12.dp),

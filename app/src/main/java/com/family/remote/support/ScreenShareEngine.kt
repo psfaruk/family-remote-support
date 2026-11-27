@@ -1705,8 +1705,10 @@ object ScreenShareEngine {
                 "swipe" -> loc(R.string.ss_ack_swipe)
                 "long" -> loc(R.string.ss_ack_long)
                 // v0.12.0 (Phase 8.3 completion) — the two new commands.
-                "text" -> "Text delivered ✓ · লেখা বসেছে"
-                "qcap" -> "Data saver applied ✓ · ছবির মান আপডেট হয়েছে"
+                // v0.64 (usability phase 6): the bilingual literals moved
+                // to resources x15 (en+bn keep the pair by design).
+                "text" -> loc(R.string.ss_ack_text)
+                "qcap" -> loc(R.string.ss_ack_qcap)
                 else -> loc(R.string.ss_ack_tap)
             }
             // Success clears itself shortly.
@@ -1725,23 +1727,18 @@ object ScreenShareEngine {
             // protected field refusal is distinguished from assist-off.
             val kind = obj.optString("kind")
             val reason = obj.optString("reason")
+            // v0.64 (usability phase 6): the four bilingual banners moved to
+            // resources x15 — 13 locales now read them in their own language
+            // (the bn+en pairs remain the deliberate bilingual surface).
             _assistStatus.value = when {
                 kind == "text" && reason == "no-field" ->
-                    "No focused text field on their phone — first tap the field with " +
-                        "remote touch, then send the text again.\n" +
-                        "ওদের ফোনে কোনো লেখার ঘর ফোকাসড নেই — আগে রিমোট টাচ দিয়ে ঘরটিতে ট্যাপ " +
-                        "করুন, তারপর আবার লেখা পাঠান।"
+                    loc(R.string.ss_banner_text_nofield)
                 kind == "text" && reason == "failed" ->
-                    "Their phone refused the text — that field may be protected.\n" +
-                        "ওদের ফোন লেখাটি নিতে রাজি হয়নি — ঘরটি সুরক্ষিত হতে পারে।"
+                    loc(R.string.ss_banner_text_failed)
                 kind == "qcap" ->
-                    "Could not change video quality — try again while the stream is live.\n" +
-                        "ছবি চালু অবস্থায় আবার চেষ্টা করুন — এখন মান বদলানো গেল না।"
+                    loc(R.string.ss_banner_qcap)
                 else ->
-                    "Remote assist is OFF on their phone — taps cannot land.\n" +
-                        "ওদের ফোনে Remote assist বন্ধ — ট্যাপ কাজ করছে না। " +
-                        "ওদের স্ক্রিনে “Turn on Remote assist · রিমোট টাচ চালু করুন” বাটনে " +
-                        "ট্যাপ করতে বলুন (একবারই সেটআপ লাগবে)।"
+                    loc(R.string.ss_banner_assist_off)
             }
             main.removeCallbacks(assistClear)
         }

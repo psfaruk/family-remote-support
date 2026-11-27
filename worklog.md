@@ -4091,3 +4091,16 @@ history → Everything → del_done 验证文案）。
 4. **ট্রে-রুট পুনরায়-যাচাই**: প্রতিটি ট্রে-নোটিফিকেশন টাইপ → `frs.route` → isResolvable ম্যাট্রিক্স-টেস্টে CI-প্রমাণিত (DeepLinkMatrixTest ২০টি কেস); অজানা টাইপ এখনো নিরাপদ home-ফলব্যাক। শেয়ার-FGS ডিপ-লিংক (ফেজ ১) + place-alert→আসল স্ক্রিন (ফেজ ৩) পরে সবশেষ ডেড-এন্ড মৃত্যু।
 
 **যাচাই:** grep-সেন্সাস — `SessionNotifier`-এর কোনো কোড-রেফারেন্স নেই (কেবল ইতিহাস-কমেন্ট); `probeSetup/PushSetup`-এর রেফারেন্স শূন্য; NotifCenterTest/DeepLinkMatrixTest অপরিবর্তিত-সবুজ প্রত্যাশিত। CI-গেট টিপে। **বাকি:** ফেজ ৬-৮।
+
+## §112 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৬ — l10n প্যারিটি + a11y (v0.64.0/85)
+
+**পূর্ব-রেকর্ড:** ফাইল — 14 values-*/strings.xml, ScreenShareEngine.kt, SessionRepo.kt, Cards/Badges/Buttons/SettingsTab/PermissionWizard (semantics), strings.xml:16 কমেন্ট। ঝুঁকি — LOW (ভলিউম-কাজ; কোনো আচরণ-পরিবর্তন ছাড়া ভাষা/সেমানটিক্স)।
+
+**পরবর্তী-রেকর্ড:**
+1. **৪৫-কি গ্যাপ বন্ধ** (অডিট §8 — রি-ভেরিফাইড সেট): ৩৪ নোটিফিকেশন-UX + ১১ বিবিধ কি ×১৩ লোকেল — ট্রে-নোটিফিকেশন (Allow/Deny/answers/results) এখন ১৩ ভাষায় সত্যিকারের লোকালাইজড। প্যারিটি: **৮৫২/৮৫৭ কি প্রতি লোকেলে (কেবল ৫টি translatable=false বাদ — ডিজাইন অনুযায়ী)**।
+2. **প্রায়োরিটি ব্যাকফিল** (অডিট-নির্দেশিত সেট: tracking/places/setup explainers): ১২৭ কি ×১৩ — loc_status_*, scope_*/ret_*, setup_explain_* (সম্পূর্ণ ব্যাখ্যা-বাক্য), hist_*/del_*/ins_*/place_*। প্রতি লোকেলে অবশিষ্ট ইংরেজি-কপি এখন ~৩০ (~৯১ থেকে নেমে), যার অর্ধেক বৈধ-অভিন্ন (units/format-only/ডেমো-ডেটা); বাকি long-tail (crash_*, cd_map_zoom_*, up_*) **নথিভুক্ত follow-up** — প্ল্যানের অনুমতি অনুযায়ী।
+3. **EN+BN literal extraction**: ইঞ্জিনের ৬টি দ্বিভাষিক লেবেল/ব্যানার → R.string ×১৫ (en+bn-এ জোড়া-শৈলী বাই-ডিজাইন; ১৩ লোকেলে নিজ-ভাষা); SessionRepo-র ৬টি request-blocked বার্তা এখন stable code বহন করে (rel_not_yours/guest_one_way/open_unreadable/ask_waiting[%1$s]/session_active_end[%1$s]/cleanup_retry) → localizedMessage ম্যাপিং — ১৩ লোকেলে আর কাঁচা ইংরেজি নয়।
+4. **a11y pass**: Cards-এর ২টি কাস্টম টাইল + TextActionButton + SettingsTab ভাষা-সারি Role.Button/RadioButton; ⏳ চিপ-টেক্সট এখন স্পোকেন-অল্টারনেটিভ; ✓ ব্যাজ cd_done শব্দ ×১৫; নোটিফ-সারির Role/stateDescription ফেজ ১-এই ছিল।
+5. **strings.xml:16 পুরনো কমেন্ট সংশোধন** — bn-ডিফল্ট সত্য (Lang.kt DEFAULT_TAG="bn")।
+
+**যাচাই:** কি-প্যারিটি স্ক্রিপ্ট-রি-রান (852/857 ×13); XML well-formed ×১৫; অ্যাপোস্ট্রফি-escape স্ক্যান ক্লিন; CI-গেট টিপে। **দাবি নয়:** TalkBack-র ফিজিক্যাল যাচাই (Owner-চেকলিস্ট)।

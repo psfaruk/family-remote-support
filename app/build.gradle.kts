@@ -328,12 +328,11 @@ android {
         // the SDK-free SessionModel.kt with a JVM suite, SessionStaleTest)
         // now falls back to the ask's own age: REQUESTED > 10 min or
         // ACTIVE > 25 min with no deadline/end is stale regardless.
-        // v0.63.0 (usability-completion wave, phase 5) — notification &
-        // navigation integrity: SessionNotifier deleted (dead listener,
-        // zero call sites), SessionPush setup/probe dead surface removed,
-        // full tray-route sweep re-verified.
-        versionCode = 84
-        versionName = "0.63.0"
+        // v0.64.0 (usability-completion wave, phase 6) — localization
+        // parity: 45-key gap closed x13, priority backfill (127 keys),
+        // EN+BN literal extraction, a11y semantics pass.
+        versionCode = 85
+        versionName = "0.64.0"
 
         // Phase 7 — WebRTC screen share ships native .so libraries for all four
         // ABIs; the family fleet is ARM-only, so drop x86/x86_64 to keep the

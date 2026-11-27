@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -127,10 +129,16 @@ fun KindChip(kind: String, guestExpiresAtMillis: Long, now: Long) {
                 style = MaterialTheme.typography.labelMedium,
                 color = fg,
             )
+            // v0.64 (usability phase 6, a11y): the ⏳ glyph alone announces
+            // nothing useful — the whole line reads as spoken time text.
+            val countdownText = "⏳ " + Fmt.hms(left, locale)
             Text(
-                text = "⏳ " + Fmt.hms(left, locale),
+                text = countdownText,
                 style = MaterialTheme.typography.labelMedium,
                 color = fg,
+                modifier = Modifier.semantics {
+                    contentDescription = countdownText
+                },
             )
         }
     }

@@ -44,6 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -441,6 +443,8 @@ private fun PermRow(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            // v0.64 (a11y): spoken word for the ✓ badge (hoisted once).
+            val doneWord = stringResource(R.string.cd_done)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Phase 11.6 — numbered step bubble; turns into a ✓ badge
                 // when that permission is done.
@@ -458,11 +462,16 @@ private fun PermRow(
                     contentAlignment = Alignment.Center
                 ) {
                     if (done) {
+                        // v0.64 (usability phase 6, a11y): the bare ✓ gets a
+                        // spoken word, not a glyph name.
                         Text(
                             text = "✓",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.semantics {
+                                contentDescription = doneWord
+                            }
                         )
                     } else {
                         Text(

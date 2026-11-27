@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.AskNotifier
@@ -454,11 +455,14 @@ private fun LanguageSection() {
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    LangPrefBus.persist(context, tag)
-                                    open = false
-                                    (context as? Activity)?.recreate()
-                                },
+                                .clickable(
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        LangPrefBus.persist(context, tag)
+                                        open = false
+                                        (context as? Activity)?.recreate()
+                                    },
+                                ),
                         ) {
                             RadioButton(selected = tag == currentTag, onClick = null)
                             Text(

@@ -44,8 +44,9 @@ class SessionException(
 /**
  * M8 (v0.34.0) — map a SessionException's stable code to the matching
  * values/strings.xml key (app language via the LangPrefBus-wrapped Activity
- * context the UI already holds). Unknown/no code (e.g. the bilingual
- * request-blocked messages) falls back to the raw English message.
+ * context the UI already holds). Unknown/no code falls back to the raw
+ * English message (v0.64: the request-blocked bilingual messages now carry
+ * codes of their own and resolve through the 15-locale resources).
  */
 fun SessionException.localizedMessage(context: android.content.Context): String {
     val res = when (code) {
@@ -58,6 +59,13 @@ fun SessionException.localizedMessage(context: android.content.Context): String 
         "already_answered" -> R.string.err_already_answered
         "already_answered_status" -> R.string.err_already_answered_status
         "session_expired_resend" -> R.string.err_session_expired_resend
+        // v0.64 (usability phase 6): the request-blocked bilingual texts.
+        "rel_not_yours" -> R.string.err_rel_not_yours
+        "guest_one_way" -> R.string.err_guest_one_way
+        "open_unreadable" -> R.string.err_open_unreadable
+        "ask_waiting" -> R.string.err_ask_waiting
+        "session_active_end" -> R.string.err_session_active_end
+        "cleanup_retry" -> R.string.err_cleanup_retry
         // Exception.message is nullable (String?) — the honest fallback for
         // code-less messages (bilingual request-blocked text) is safe here.
         else -> return message ?: ""
@@ -146,13 +154,15 @@ suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionVi
     if (user.uid != rel.helperUid && user.uid != rel.recipientUid) {
         throw SessionException(
             "This link does not belong to this account. " +
-                "(এই লিংকটি এই অ্যাকাউন্টের নয়।)"
+                "(এই লিংকটি এই অ্যাকাউন্টের নয়।)",
+            code = "rel_not_yours"
         )
     }
     if (reverse && rel.kind == REL_KIND_GUEST) {
         throw SessionException(
             "Guest links work one way only — the guest asks, the owner allows. " +
-                "(গেস্ট লিংক একমুখী — শুধু গেস্টই সেশন চাইতে পারে, মালিক অনুমতি দেন।)"
+                "(গেস্ট লিংক একমুখী — শুধু গেস্টই সেশন চাইতে পারে, মালিক অনুমতি দেন।)",
+            code = "guest_one_way"
         )
     }
     val counterpartEmail = if (reverse) rel.helperEmail else rel.recipientEmail
@@ -197,10 +207,14 @@ suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionVi
         val views = openDocs.mapNotNull { it.toSessionView() }
         if (views.isEmpty()) {
             // Docs exist but are unreadable — do NOT write a duplicate on top.
-            blockedMessage =
-                "An old session record is unreadable — please try again in a moment. " +
-                    "(পুরনো সেশন রেকর্ড পড়া যাচ্ছে না — এক মুহূর্ত পরে আবার চেষ্টা করুন।)"
-            break
+            blockedMessage = null
+            // v0.64 (usability phase 6): the bilingual request-blocked texts
+            // now carry stable codes so localizedMessage maps them to
+            // resources x15 (en+bn keep the pair by design).
+            throw SessionException(
+                "An old session record is unreadable — please try again in a moment.",
+                code = "open_unreadable"
+            )
         }
         // v0.56.0 (§103): SERVER time — the deadlines were written from a
         // server-corrected clock and the rules re-check them server-side;
@@ -212,17 +226,22 @@ suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionVi
             // Point the Owner at the escape hatch that always exists — the
             // session card's Cancel / End buttons.
             val existing = views.first()
-            blockedMessage =
-                if (existing.status == "REQUESTED") {
+            blockedMessage = null
+            if (existing.status == "REQUESTED") {
+                throw SessionException(
                     "A request is already waiting for $counterpartEmail — " +
-                        "wait for the answer or cancel it from the card below. " +
-                        "(অনুরোধ এখনও অপেক্ষমাণ — নিচের কার্ড থেকে বাতিল করা যায়।)"
-                } else {
+                        "wait for the answer or cancel it from the card below.",
+                    code = "ask_waiting",
+                    args = listOf(counterpartEmail),
+                )
+            } else {
+                throw SessionException(
                     "A support session is already active with $counterpartEmail — " +
-                        "end it from the card below. " +
-                        "(সেশন চালু আছে — নিচের কার্ড থেকে শেষ করা যায়।)"
-                }
-            break
+                        "end it from the card below.",
+                    code = "session_active_end",
+                    args = listOf(counterpartEmail),
+                )
+            }
         }
         // Clean every stale doc in this batch, then re-check (a cleanup can
         // fail silently when a real grant/deny raced it — the next round's
@@ -242,9 +261,11 @@ suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionVi
         if (round == STALE_CLEANUP_ROUNDS) {
             // Exhausted: cleanups kept failing (network/rules) — never write
             // a duplicate on top of a half-cleaned set; ask for a retry.
-            blockedMessage =
-                "An old session is still being cleaned up — please try again in a moment. " +
-                    "(পুরনো সেশন পরিষ্কার হচ্ছে — এক মুহূর্ত পরে আবার চেষ্টা করুন।)"
+            blockedMessage = null
+            throw SessionException(
+                "An old session is still being cleaned up — please try again in a moment.",
+                code = "cleanup_retry"
+            )
         }
     }
     blockedMessage?.let { throw SessionException(it) }
