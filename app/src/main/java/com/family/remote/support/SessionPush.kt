@@ -17,9 +17,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
@@ -58,12 +55,8 @@ import java.util.concurrent.TimeUnit
 // network-constrained WorkManager retry — persisted across process death,
 // exponential backoff, ≤3 attempts, well inside the ask's 4-minute TTL.
 // A feature-OFF verdict (config/notify absent without a valid URL) never
-// retries — the Owner has not set the Worker up (Settings shows that
-// state honestly now, see [PushSetup]).
+// retries — the Owner has not set the Worker up.
 // ═══════════════════════════════════════════════════════════════════════
-
-/** The honest dead-app-push posture, surfaced in Settings (audit BE5). */
-enum class PushSetup { UNKNOWN, ON, OFF }
 
 object SessionPush {
 
@@ -79,12 +72,6 @@ object SessionPush {
 
     @Volatile
     private var cachedUrlAt = 0L
-
-    /** v0.47.0 (audit BE5) — the setup state the Settings row reads. */
-    private val _setup = MutableStateFlow(PushSetup.UNKNOWN)
-
-    /** ON = config/notify carries a valid https URL; OFF = doc absent/invalid. */
-    val setup: StateFlow<PushSetup> = _setup.asStateFlow()
 
     /** v0.47.0 (audit B3) — the WorkManager enqueue needs an app context. */
     @Volatile
@@ -196,18 +183,10 @@ object SessionPush {
         }
     }
 
-    /**
-     * v0.47.0 (audit BE5) — Settings' honest state probe: one bounded read
-     * of config/notify (respecting the 10-minute cache). ON/OFF is a FACT
-     * about the Owner's setup, not a guess; UNKNOWN stays until the first
-     * successful read (offline = can't tell yet).
-     */
-    suspend fun probeSetup(): PushSetup {
-        workerUrl(forceConfigRefresh = true)
-        return setup.value
-    }
-
-    /** Cached read of `config/notify` { url } — null when off/missing. */
+    /** Cached read of `config/notify` { url } — null when off/missing.
+     * v0.62 (usability phase 5): the BE5 setup/probe surface is deleted —
+     * the Settings row that would read it never shipped (zero call
+     * sites), so its state flow was pure dead weight. */
     private suspend fun workerUrl(forceConfigRefresh: Boolean = false): String? {
         val now = System.currentTimeMillis()
         if (!forceConfigRefresh) {
@@ -227,14 +206,13 @@ object SessionPush {
                 ?.takeIf { it.startsWith("https://") }
             cachedUrl = url
             cachedUrlAt = now
-            _setup.value = if (url != null) PushSetup.ON else PushSetup.OFF
             url
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             // Offline / rules hiccup: treat as not-configured for 10 min.
-            // The setup state stays UNKNOWN — an offline read is not a
-            // verdict about the Owner's configuration (BE5 honesty).
+            // An offline read is not a verdict about the Owner's
+            // configuration — the next real read re-decides.
             cachedUrl = null
             cachedUrlAt = now
             null

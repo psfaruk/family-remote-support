@@ -885,4 +885,34 @@
     <string name="notif_mark">পড়া হয়েছে</string>
     <string name="notif_ev_unknown">নতুন ঘটনা</string>
     <string name="loc_updated_meta">%1$s · %2$s</string>
+    <!-- v0.59 usability phase 1: exit-flow label, ended-by labels, member view-location, notification-row semantics -->
+    <string name="cd_exit_flow">এই সেটআপ ফ্লো থেকে বেরিয়ে যান</string>
+    <string name="sess_ender_this_device">এই ডিভাইস</string>
+    <string name="sess_ender_other">অন্য একটি ডিভাইস</string>
+    <string name="md_view_location">লোকেশন দেখুন</string>
+    <string name="md_view_location_d">এই ব্যক্তি কোথায় আছেন এবং তথ্য কত নতুন — দেখুন</string>
+    <string name="cd_notif_open">নোটিফিকেশন খোলা</string>
+    <string name="cd_notif_unread">অপঠিত নোটিফিকেশন</string>
+    <string name="cd_notif_read">পঠিত নোটিফিকেশন</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">আপনি কীভাবে শেয়ার করতে চান?</string>
+    <string name="loc_scope_current">শেয়ারিং: %1$s</string>
+    <string name="retention_pick">ইতিহাস কত দিন রাখা হবে?</string>
+    <string name="retention_h24">২৪ ঘণ্টা</string>
+    <string name="retention_d7">৭ দিন</string>
+    <string name="retention_d30">৩০ দিন</string>
+    <string name="cd_map_recenter">ম্যাপ তাঁর অবস্থানে সরিয়ে আনুন</string>
+    <string name="map_offline_tiles">অফলাইন — ম্যাপের টাইলস লোড না-ও হতে পারে</string>
+    <!-- v0.59 usability phase 3: places screen + history screen strings -->
+    <string name="cmn_edit">সম্পাদনা</string>
+    <string name="place_pos_note">জায়গাটি এই ফোনের বর্তমান অবস্থানে সংরক্ষিত হবে।</string>
+    <string name="place_no_fix">এই ফোনের অবস্থান পাওয়া যায়নি — খোলা জায়গায় বা জানালার কাছে গিয়ে আবার চেষ্টা করুন।</string>
+    <string name="place_del_title">এই জায়গাটি সরাতে?</string>
+    <string name="place_del_body">এর অ্যালার্টগুলোও বন্ধ হবে। চাইলে যেকোনো সময় আবার যোগ করতে পারবেন।</string>
+    <string name="place_saved_ok">জায়গা সেভ হয়েছে ✓</string>
+    <string name="hist_empty_scope_hint">যতক্ষণ শেয়ারকারী "শেয়ার + জার্নি ইতিহাস রাখুন" না বেছে নেন, ততক্ষণ ইতিহাস রেকর্ড হয় না — ওটা ট্র্যাকিং ট্যাবে পাওয়া যায়।</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">রিমোট কন্ট্রোল সারফেস — কেবল লাইভ থাকাকালীন কাজ করে</string>
+    <!-- v0.64 usability phase 6: a11y glyph word -->
+    <string name="cd_done">সম্পন্ন</string>
 </resources>

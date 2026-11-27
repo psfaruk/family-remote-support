@@ -34,6 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.NotifCategory
@@ -201,6 +204,13 @@ private fun NotificationRow(
     val now = remember(event.id) { System.currentTimeMillis() }
     val category = notifCategoryOf(event.type)
     val isUnread = event.readAt == null
+    // v0.59 (usability audit §6) — TalkBack gets a real button role, the
+    // action name, and the read/unread STATE (the dot alone was color-
+    // only; the "New" chip carried the text but read rows said nothing).
+    val readState = stringResource(
+        if (isUnread) R.string.cd_notif_unread else R.string.cd_notif_read
+    )
+    val openLabel = stringResource(R.string.cd_notif_open)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -208,7 +218,12 @@ private fun NotificationRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .clickable(onClick = onTap),
+            .semantics { stateDescription = readState }
+            .clickable(
+                role = Role.Button,
+                onClickLabel = openLabel,
+                onClick = onTap,
+            ),
     ) {
         if (isUnread) {
             // Status is never color alone: the dot AND the localized

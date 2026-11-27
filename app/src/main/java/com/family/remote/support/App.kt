@@ -8,10 +8,9 @@ import org.osmdroid.config.Configuration
 /**
  * Application class (registered in AndroidManifest.xml).
  *
- * Its jobs: track whether any activity is currently visible, so the
- * session-request notifier (SessionNotifier) can stay quiet while the
- * in-app permission card is on screen and only speak up while the app is
- * backgrounded — and own the osmdroid global configuration.
+ * Its jobs: track whether any activity is currently visible (AskNotifier's
+ * tray asks stay quiet while the in-app consent card is on screen) — and
+ * own the osmdroid global configuration.
  *
  * Phase 22/M5 — osmdroid identifies itself to the OSM tile servers with
  * this app's own package id (tile policy compliance).
@@ -66,16 +65,13 @@ class App : Application() {
 
                 override fun onActivityStopped(activity: Activity) {
                     startedActivities = (startedActivities - 1).coerceAtLeast(0)
-                    // v0.47.0 (audit B4 — the background-transition hole):
-                    // the moment the LAST activity leaves the screen, a
-                    // pending support ask that the in-app consent card was
-                    // showing must become a TRAY notification — otherwise
-                    // (Firestore only re-fires on new writes) the ask sat
-                    // silently until it died. SessionNotifier re-delivers
-                    // from its CACHED snapshot: zero extra Firestore reads.
-                    if (startedActivities == 0) {
-                        SessionNotifier.onAppBackgrounded(this@App)
-                    }
+                    // v0.62 (usability phase 5): the old
+                    // SessionNotifier.onAppBackgrounded sweep is gone — its
+                    // REQUESTED listener was never started (zero call sites
+                    // since the v0.36 quota directive), so its "cached
+                    // pending asks" were always empty and the call was a
+                    // runtime no-op. Backgrounded/killed-app ask coverage
+                    // is the FCM /notify path (AskNotifier + the Worker).
                 }
 
                 override fun onActivityCreated(

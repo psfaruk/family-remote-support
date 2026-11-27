@@ -27,8 +27,10 @@ import androidx.compose.ui.unit.dp
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
 import com.family.remote.support.ScreenShareEngine
+import com.family.remote.support.EndedByWho
 import com.family.remote.support.SessionView
 import com.family.remote.support.ShareState
+import com.family.remote.support.classifyEndedBy
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.getSession
 import com.family.remote.support.localizedMessage
@@ -283,16 +285,30 @@ fun SessionDetailScreen(
                                 value = Fmt.clockTime(resolvedAt, locale) +
                                     " · " + relTime(resolvedAt, now),
                             )
+                            // v0.59 (usability audit §10.2) — the endedBy
+                            // value is a uid/timeout token, NEVER rendered
+                            // raw: classifyEndedBy maps it to a label (a
+                            // bare identifier used to leak through the old
+                            // else branch).
                             DetailRow(
                                 label = stringResource(R.string.sess_endedby),
-                                value = when (session.endedBy) {
-                                    null, "" -> "—"
-                                    "timeout" -> stringResource(R.string.sess_ender_timeout)
-                                    session.helperUid ->
+                                value = when (classifyEndedBy(
+                                    session.endedBy,
+                                    session.helperUid,
+                                    session.recipientUid,
+                                    user.uid,
+                                )) {
+                                    EndedByWho.NONE -> "—"
+                                    EndedByWho.TIMEOUT ->
+                                        stringResource(R.string.sess_ender_timeout)
+                                    EndedByWho.HELPER ->
                                         stringResource(R.string.sess_ender_helper)
-                                    session.recipientUid ->
+                                    EndedByWho.RECIPIENT ->
                                         stringResource(R.string.sess_ender_recipient)
-                                    else -> session.endedBy
+                                    EndedByWho.THIS_DEVICE ->
+                                        stringResource(R.string.sess_ender_this_device)
+                                    EndedByWho.OTHER ->
+                                        stringResource(R.string.sess_ender_other)
                                 },
                             )
                         }

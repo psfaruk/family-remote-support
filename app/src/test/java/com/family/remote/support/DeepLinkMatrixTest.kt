@@ -84,4 +84,28 @@ class DeepLinkMatrixTest {
             )
         }
     }
+
+    // v0.59 (usability phase 3) — the places & history routes became REAL
+    // screens (was WipTab placeholders; the history one was unreachable).
+    // Both must stay resolvable AND carry their argument shapes.
+
+    @Test
+    fun `places route resolves to the real places screen`() {
+        assertTrue(AppRoutes.isResolvable(AppRoutes.TRACKING_PLACES))
+        assertTrue(AppRoutes.isResolvable("tracking/places"))
+    }
+
+    @Test
+    fun `history route resolves with the relId argument`() {
+        val route = AppRoutes.trackingHistory("rel_7")
+        assertTrue(route == "tracking/rel_7/history")
+        assertTrue(AppRoutes.isResolvable(route))
+    }
+
+    @Test
+    fun `place alert notification tap lands on the real places route`() {
+        val route = notifRouteFor("place_alert", "uid_1")
+        assertTrue(route == AppRoutes.TRACKING_PLACES)
+        assertTrue(AppRoutes.isResolvable(route))
+    }
 }

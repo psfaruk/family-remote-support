@@ -24,9 +24,10 @@ import kotlinx.coroutines.sync.withLock
  * Fix: estimate `serverNow - localNow` once per process from any snapshot
  * the app ALREADY receives, and add it to every local "now" that is
  * compared against a server timestamp. The feeders are:
- *   • SessionNotifier — the ask doc's server-stamped createdAt vs the
- *     local clock at listener delivery;
- *   • PushTokenService — the FCM data message's server-stamped fields.
+ *   • PushTokenService — the FCM data message's server-stamped fields;
+ *   • the ask/grant path's explicit syncServerClockBestEffort ping
+ *     (the old SessionNotifier feeder never actually ran — its listener
+ *     had zero call sites; the object was deleted in v0.62 phase 5).
  *
  * v0.56.0 (worklog §103 — "সেশন আবার চালু করা যাচ্ছে না") — the feeders had
  * a bootstrap hole: at process start (before ANY snapshot arrived) the

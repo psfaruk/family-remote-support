@@ -4009,3 +4009,109 @@ history → Everything → del_done 验证文案）。
 **পরিচিত সীমাবদ্ধতা (Phase-8 রিপোর্টে বিস্তারিত):** ট্র্যাকিং-ম্যাপ সারফেস নেই (নতুন ওয়েভ লাগবে); রেসিপিয়েন্ট-LIVE এখনো pc-CONNECTED-গেটেড (হেল্পার-পাশ frame-গেটেড — ইঞ্জিন-ট্রুথ পরিবর্তন আলাদা ওয়েভ); ফিজিক্যাল-দুই-ফোন ম্যাট্রিক্স Owner-ম্যানুয়াল (আগের মতোই); ৪৫-কি লোকালাইজেশন-ল্যাগ ১৩ লোকেলে (v0.57-পূর্ব থেকে)।
 
 **Owner-করণীয়:** PR #4 রিভিউ → merge (রুলস-পরিবর্তন শূন্য, ডাটা-কন্ট্র্যাক্ট অকৃত); main-এ গেলে android-build.yml debug+release APK artifact দেবে; দুই ফোনে J1-J7 জার্নি-চেক।
+
+## §106 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ০ — বর্তমান-অবস্থা রি-অডিট (নতুন মাস্টার-প্রম্পট: "Usability, Feature Completion & Reliability Upgrade")
+
+**শাখা:** `feature/usability-completion-wave` (main `d414c7f` থেকে — PR #4 মার্জের পরে; পুরনো রিমোট রিডিজাইন-শাখা ওনার merge-এর সময় ডিলিট করেছেন)। মিশন: **নতুন ভিজ্যুয়াল রিডিজাইন নয়** — Clear Skies অকৃত রেখে সাধারণ-পরিবার/প্রবীণ-ব্যবহারকারীর জন্য ফিচার-সম্পূর্ণতা ও নির্ভরযোগ্যতা।
+
+**ফেজ ০ — অডিট:** `docs/USABILITY_COMPLETION_AUDIT.md` — ৩টি প্যারালাল রিড-অনলি এক্সপ্লোর-এজেন্ট (UI/নেভিগেশন; ডাটা/সার্ভিস/সিকিউরিটি/টেস্ট; লোকালাইজেশন/অ্যাক্সেসিবিলিটি) + ৭ ডকুমেন্ট সরাসরি পাঠ + ড্রিফট-দাবি নিজ-হাতে grep-যাচাই (সোর্স = একমাত্র কর্তৃত্ব)। **মূল সত্য:** (১) থ্রি-সাব-সিস্টেমের ব্যাকএন্ড সম্পূর্ণ কিন্তু ইউজার-সারফেস শূন্য — **Places** (ইঞ্জিন+রেপো+রুলস+নোটিফায়ার আছে, CRUD-এর কলার নেই; `tracking/places` = WipTab), **লোকেশন-হিস্ট্রি** (writeHistory/readHistoryDay/retention-ব্যাকএন্ড পুরো, UI-কনসিউমার শূন্য, রুট WipTab ও *আনরিচেবল* — trackingHistory() হেল্পারের কলার শূন্য), **ম্যাপ** (osmdroid ডিপ+App-কনফিগ সাজানো, কোনো কম্পোজেবলে MapView নেই — NAVIGATION_MAP-এর "✅ M5 ম্যাপ" দাবি বাস্তবতার বিপরীত)। (২) **স্কোপ/রিটেনশন-মেশিন UI-আনরিচেবল** — setScopeKind/setRetentionKind/grantLocationAuthorizations-এর কল-সাইট শূন্য → শিপড আচরণ কার্যত UNTIL_STOP + retention NONE (হিস্ট্রি রেকর্ডই হয় না, অথরাইজেশন-ডক তৈরিই হয় না — কাউন্টারপার্ট-পড়া লিগ্যাসি পেয়ারিং-ব্রাঞ্চে চলে) — "শেয়ার একবার/সাময়িক" বাছাই করার রাস্তাই UI-তে নেই। (৩) **নতুন ফাইন্ডিং** — সাইন-আউট টিয়ারডাউন-গ্যাপ (AppNav.kt:830-837 শুধু NotificationsLog+DeepLinks ক্লিয়ার করে; deleteOwnPresenceAndToken/revokeLocationAuthorizationsOnStop/clearSavedPlacesLocalCache/শেয়ার-স্টপ কখনো ডাকা হয় না — presence-doc+FCM-token সাইন-আউটের পরেও থেকে যায়), স্ক্রিন-শেয়ার FGS নোটিফিকেশনে ডিপ-লিংক নেই (একমাত্র যে নোটিফ রুট করে না), endedBy-সারিতে র-uid দেখা সম্ভব (SessionScreens.kt:295), প্লেস-অ্যালার্টের নোটিফ-সেন্টার-সারি WipTab-এ যায় অথচ ট্রে-নোটিফ ট্র্যাকিং-রুটে (এক ইভেন্ট, দুই গন্তব্য, একটি ডেড-এন্ড)। (৪) **লোকালাইজেশন-প্যারিটি রি-চেক (গ্যাপ আগের মতোই):** ৪৫-কি গ্যাপ ১৩ লোকেলে অকৃত (সব নোটিফ-ট্রে ১৩ লোকেলে ইংরেজি) + ~৯১ লম্বা আনট্রান্সলেটেড ভ্যালু/লোকেল → কার্যকর প্যারিটি ~৮৩% (bn ~100%); ui/-তে ২৩৯ Text()-কলে হার্ডকোড-লিটারাল শূন্য (ডিসিপ্লিন চমৎকার); শুধু ScreenShareEngine.kt:1700-1736 + SessionRepo.kt:147-250-এর EN+BN লিটারেল, AskNotifier-এর ৩টি র-লোকেল লুকআপ, আর strings.xml:16-এর পুরনো "Default locale = ENGLISH" মন্তব্য। (৫) **ড্রিফট-মার্কিং:** পুরনো NEW_UI_ARCHITECTURE_AUDIT-এর সব ফাইন্ডিং Fixed/Still-present/Partial/No-longer-relevant/Needs-device-verify হিসেবে চিহ্নিত (শেল-ফিক্সগুলো সত্যিই Fixed — ব্যাজ/চিপ/ব্যানার/টাইটেল/টাইল-ভাষা); CHANGE_REPORT-এর ৫ লিমিটেশন পুনঃনিশ্চিত; NAVIGATION_MAP-এর ম্যাপ+সিলেক্টর+স্কোপ+প্রি-ক্যাটাগরি-টগল দাবি সব ড্রিফ্ট। (৬) **লিসেনার-সেন্সাস:** ৯টি addSnapshotListener-সাইট, চলমান ডুপ্লিকেট শূন্য — এক-শেয়ার্ড-সেট কথা সত্য (SessionNotifier-এর রিকোয়েস্টেড-ওয়াচার ডেড-ই, তাই ওভারল্যাপ আসেনি)। (৭) **a11y:** 48dp/1.3×-ফন্ট ডিসিপ্লিন ভালো (ক্লিপ-রিস্ক LOW), কিন্তু Role/semantics ব্যবহার পুরো ui/-তে শূন্য — নোটিফ-সারি/টাইল-ক্লিকে অ্যাকশন-লেবেল নেই, রিমোট-টাচ-ওভারলে TalkBack-অচল।
+
+**ফেজ-প্ল্যান:** `docs/USABILITY_IMPROVEMENT_PLAN.md` — ফেজ ১-৮: (১) hygiene+UX (সাইন-আউট-টিয়ারডাউন, FGS-ডিপ-লিংক, ট্র্যাকিং-এরর-ব্রাঞ্চ, endedBy-গার্ড, নোটিফ-সেমানটিক্স, মেম্বার-ডিটেইলে "লোকেশন দেখুন"); (২) **ম্যাপ-সারফেস** (osmdroid, অথরাইজড-সিলেক্টর+ফ্রেশনেস+অ্যাট্রিবিউশন+অফলাইন-স্টেট) + **স্কোপ-পিকার** প্লেইন-ভাষায়; (৩) **Places+History আসল স্ক্রিন** (ডেড-এন্ড মৃত্যু, দুই রুট ঠিক); (৪) রিমোট-সাপোর্ট পলিশ + **রেসিপিয়েন্ট-LIVE ফ্রেম-ইভিডেন্স প্রোপোজাল-ডক** (ইঞ্জিন-চেঞ্জ এ ওয়েভে নয়); (৫) নোটিফ/নেভ-ইন্টিগ্রিটি + ডেড-কোড অপসারণ (SessionNotifier, SessionPush-প্রোব — কোটা-নোটসহ); (৬) l10n-প্যারিটি (৪৫ কি ×১৩ + ব্যাকফিল) + a11y; (৭) রিলায়েবিলিটি (watchRelationships limit, ম্যাপ-লাইফসাইকেল); (৮) চেঞ্জ-রিপোর্ট+টেস্ট-ইনভেন্টরি+Owner-চেকলিস্ট। প্রতি ফেজ: files/behavior/risk/tests + CI-গেট; **রুলস-ডেল্টা শূন্য, নতুন লিসেনার/পোলিং নিষিদ্ধ, ১৫-লোকেল স্ট্রিং-ডিসিপ্লিন।**
+
+**গেট:** ডক-অনলি কমিট (কোড-পরিবর্তন শূন্য) — অডিটে নথিভুক্ত সত্যতা অনুযায়ী CI PR-চেকই গেট (এ সেশনের স্যান্ডবক্সে Android SDK নেই — পুরনো §89 ইনস্টল রিসাইকেল হয়ে গেছে; TEST_PLAN-ড্রিফ্ট হিসেবে অডিটে টুকেছি)।
+
+**Owner-করণীয়:** অডিট+প্ল্যান রিভিউ; পরের মেসেজে "ফেজ ১ চালিয়ে যাও" বললেই বাস্তবায়ন-ওয়েভ শুরু হবে (ছোট কমিট, প্রতি ধাপে CI-সবুজ); PR-এ auto-merge নয়।
+
+## §107 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ১ — hygiene + UX integrity (v0.59.0/80)
+
+**পূর্ব-রেকর্ড (কমিটের আগে):** ফাইল — AppNav.kt, TrackingTab.kt, SessionScreens.kt, SessionFlowScreen.kt, NotificationsScreen.kt, FamilyScreens.kt, AskNotifier.kt, ScreenShareService.kt, ScreenShareEngine.kt (read-only getter), SessionModel.kt (pure classifier), strings ×15, নতুন JVM টেস্ট EndedByClassifyTest। প্রত্যাশিত আচরণ — সাইন-আউটে full teardown; শেয়ার-FGS নোটিফিকেশন ডিপ-লিংক; Tracking-এ এরর-রিট্রাই ব্রাঞ্চ; endedBy আর কখনোও raw uid দেখায় না; নোটিফ-সারিতে Role.Button+onClickLabel+unread-state; মেম্বার-ডিটেইল থেকে লোকেশন দেখা। ঝুঁকি — LOW (কোনো রুলস/ইঞ্জিন-লজিক পরিবর্তন নেই; ইঞ্জিনে শুধু read-only `activeSessionId` getter)। টেস্ট — EndedByClassifyTest (নতুন, ৬ কেস) + NotifCenterTest/DeepLinkMatrixTest অপরিবর্তিত থাকতে হবে (NotifCenter-এর কোনো literal বদলাইনি)।
+
+**পরবর্তী-রেকর্ড (কী হলো):**
+1. **সাইন-আউট টিয়ারডাউন** (অডিট §4.8): `stopLocationSharing` (pref-flip+authz-revoke+FGS-stop+doc-delete — সেই ফাংশনের নিজের কনট্র্যাক্টে "sign-out teardown" লেখা ছিল, কল-সাইট ছিল না) + `stopService(ScreenShareService)` + `clearSavedPlacesLocalCache` + best-effort `deleteOwnPresenceAndToken` (সেই হেল্পারের নথিভুক্ত চুক্তি: signOut অগ্রাহ্য করে চলে; ব্যর্থতা নিজে-নিজে সারে) + আগের NotificationsLog/DeepLinks clear। **শূন্য নতুন ব্যাকএন্ড সারফেস।**
+2. **শেয়ার-FGS ডিপ-লিংক** (§4.9): নোটিফিকেশনের tap-intent এখন `home/sessions/{id}` রুট বহন করে (অন্য সব ট্রে-নোটিফিকেশনের মতো); ইঞ্জিনের read-only `activeSessionId` getter (ইঞ্জিন-সত্যে শূন্য পরিবর্তন); fallback `home`।
+3. **TrackingTab এরর-ব্রাঞ্চ**: প্রথম-লোড ব্যর্থতায় ErrorPanel+retry (Home/Family-সমতুল্য) + non-fatal inline ErrorPanel।
+4. **endedBy-গার্ড** (§10.2): `classifyEndedBy` pure ফাংশন SessionModel.kt-এ → NONE/TIMEOUT/HELPER/RECIPIENT/THIS_DEVICE/OTHER; UI এখন কেবল লেবেল রেন্ডার করে — raw uid আর সম্ভব নয়। SessionModel-এর পুরনো (ভুল) "email" কমেন্টও সংশোধন (rules :580 যাচাইকৃত: uid|timeout)।
+5. **AskNotifier locale-wrap** (§5): `notif_result_open_app`-এর ৩টি লুকআপ এখন `LangPrefBus.wrap(appContext)` দিয়ে।
+6. **ফ্লো ✕** — `cd_exit_flow` contentDescription ("Cancel" নয়); **নোটিফ-সারি** — Role.Button + onClickLabel + stateDescription(unread/read)।
+7. **মেম্বার-ডিটেইল "লোকেশন দেখুন" টাইল** (§5 Family gap): usable লিংকে `tracking/{relId}`-এ যায়।
+8. **স্ট্রিং**: ৮ নতুন কি ×১৫ লোকেল একই কমিটে (bn+en author করা, ১৩টি অনুবাদ করা — fallback শূন্য); XML well-formed ×15 যাচাইকৃত।
+9. **Version**: 0.59.0/80 (রিডিজাইন §105 0.58.0/80 দাবি করেছিল কিন্তু gradle ছুঁয়েছিল না — অডিটের সন্ধান; এখান থেকে পরিষ্কার বাম্প)।
+
+**যাচাই:** EndedByClassifyTest — JVM-শুদ্ধ (SessionModel SDK-free); CI-গেট ব্রাঞ্চ-টিপে। **বাকি আছে:** ফেজ ২ (ম্যাপ+স্কোপ-পিকার), ৩ (Places/History), ৪-৮। Device-ভেরিফিকেশন: দাবি করা হয়নি।
+
+## §108 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ২ — আসল ম্যাপ + স্কোপ-পিকার (v0.60.0/81)
+
+**পূর্ব-রেকর্ড:** ফাইল — নতুন `ui/tracking/TrackingMap.kt` (osmdroid), নতুন `LocFreshness.kt` + `LocationScopePlan.kt` (SDK-free pure), `TrackingTab.kt` (ম্যাপ-ফার্স্ট পুনর্গঠন), `LocationSharingControls.kt` (স্কোপ-পিকার), `TrackingDetailScreen.kt` (শেয়ার্ড ফ্রেশনেস), strings ×15, নতুন টেস্ট `LocFreshnessScopePlanTest`। ঝুঁকি — MEDIUM (UI-ভারী; কোনো রুলস-পরিবর্তন নেই; কোটা: ম্যাপ ঠিক একটি single-doc ওয়াচার — TrackingDetailScreen-প্যাটার্ন, সিলেকশন বদলালে আগেরটি dispose)। টেস্ট — LocFreshnessScopePlanTest (নতুন ১১ কেস) + সব আগের স্যুট।
+
+**পরবর্তী-রেকর্ড:**
+1. **ম্যাপ-সারফেস** (অডিট §4.3 — "map none" মৃত্যু): TrackingTab-এর রুট এখন ম্যাপ; MAPNIK টাইল, App-লেভেল osmdroid কনফিগ (user-agent=প্যাকেজ, ক্যাশ-ক্যাপ — OSMF পলিসি), মার্কার কেবল fix বদলালে রিবিল্ড (recomposition-churn নেই), জুম/রিসেন্টার ৪৮dp (cd_map_zoom_in/out মৃত-কি পুনর্ব্যবহার + cd_map_recenter), অফলাইন-টাইল সৎ ওভারলে (map_offline_tiles), **অ্যাট্রিবিউশন সর্বদা দৃশ্যমান** (© OpenStreetMap contributors — translatable=false আইনি নোটিশ)। ম্যাপ View-এর lifecycle হোস্টের সাথে (onPause/onResume; dispose-এ pause — ব্যাকগ্রাউন্ডে টাইল-ট্রাফিক নেই)।
+2. **মেম্বার-সিলেক্টর + তথ্য-প্যানেল**: চিপস HomeViewModel rel-set থেকে (শূন্য নতুন লিসেনার); নির্বাচিত জনের LIVE/STALE/OFFLINE (শেয়ার্ড classifier — পুরনো কোঅর্ডিনেট কখনো LIVE নয়), last-updated, accuracy, "Details" (cmn_details) → tracking/{relId}; sharing-off/never-shared সৎ লাইন।
+3. **স্কোপ-পিকার** (অডিট §4.4 — unreachable setScopeKind/setRetentionKind এখন প্রথম কলার): শেয়ার ON-এর আগে প্লেইন-ভাষা ডায়ালগ — once/temporary(1h/8h/midnight)/until-stop/with-history(24h/7d/30d retention) — scope_*/retention_* কি আগে থেকেই ১৫ লোকেলে অনুবাদিত ছিল (মৃত-স্ট্রিং পুনর্জীবন); লেখা যায় কেবল বিদ্যমান setScopeKind/setScopeExpiryAt/setRetentionKind দিয়ে; সার্ভিস সব kind পূর্বেই সম্মান করে (ONCE প্রথম রাইটের পরে auto-stop; TEMPORARY expiry-alarm)। ON অবস্থায় scope-সারসাইজ + TEMPORARY মেয়াদ; **Stop Sharing সর্বদা দৃশ্যমান**।
+4. **শেয়ার্ড ফ্রেশনেস হেল্পার**: TrackingDetailScreen-এর প্রাইভেট কপি LocFreshness.kt-এ — ম্যাপ/ট্যাব/ডিটেইল এক সংজ্ঞা ব্যবহার করে; থ্রেশহোল্ড অপরিবর্তিত (≤90s/≤10min)।
+5. **স্ট্রিং**: ৭ নতুন কি ×১৫ + map_attribution_osm (translatable=false, baseline-only) — XML ok ×15।
+6. **টেস্ট**: LocFreshnessTest ৫ + ScopePlanTest ৬ — দুটোই pure (const-val ব্যবহারে Firebase ক্লাস-লোড নেই)।
+
+**যাচাই:** CI-গেট এ ফেজের টিপে; ম্যাপ-গেসচার/টাইল/মার্কার দৃশ্যমানতা **device-verification দাবি করা হয়নি** (Owner-চেকলিস্টে)। **বাকি:** ফেজ ৩ Places/History স্ক্রিন।
+
+## §109 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৩ — Places ও History-র আসল স্ক্রিন + ফেজ-২ গেট-ফিক্স (v0.61.0/82)
+
+**পূর্ব-রেকর্ড:** ফাইল — নতুন `ui/tracking/PlacesScreen.kt` (+editor dialog), নতুন `ui/tracking/HistoryScreen.kt`, `AppNav.kt` (দুই WipTab-র জায়গায় আসল স্ক্রিন + titles + WipTab মুছে ফেলা), `TrackingDetailScreen.kt` (hist_open টাইল), `TrackingTab.kt` (Places এন্ট্রি), `DeepLinkMatrixTest.kt` (+৩ কেস), strings ×15। ঝুঁকি — MEDIUM (নতুন স্ক্রিন, কিন্তু CRUD ঠিক PlaceAlertRepo-র বিদ্যমান API দিয়ে; রুলস-ডেল্টা শূন্য; কোটা: প্রতি স্ক্রিন-খোলা/দিন-বদলে এক bounded query — শূন্য লিসেনার)।
+
+**পরবর্তী-রেকর্ড:**
+1. **PlacesScreen** (route `tracking/places` — place-alert নোটিফিকেশন-সেন্টার রো-র ডেড-এন্ড মৃত্যু): লিস্ট (নাম/রেডিয়াস/কুলডাউন/arrive-depart/`place_status` সৎ-অ্যাক্টিভ-লাইন), add/edit (নাম+রেডিয়াস-slider 50–1000m+টগল+কুলডাউন-চিপ 5–120 মি.) — পজিশন = ফোনের lastKnownLocation (`place_pos_note` সৎ ব্যাখ্যা; no-fix হলে `place_no_fix`), delete confirm (`place_del_*`), 20-cap সৎ (বাটন disabled + place_limit)। CRUD: createSavedPlace/updateSavedPlace/deleteSavedPlace — ইঞ্জিন/রুলস অপরিবর্তিত।
+2. **HistoryScreen** (route `tracking/{relId}/history` — আগে অগম্য ছিল, `trackingHistory()`-র প্রথম কলার): দিন-চিপ (আজ/গতকাল/+৫ দিন locale-ফরম্যাটে), bounded day-query, রেকর্ড-লাইন (সময়+নির্ভুলতা), জার্নি-সামারি (পয়েন্ট/দূরত্ব-আনুমানিক/সময়সীমা/MovementClassifier kind যদি প্রমাণ থাকে/সততা-নোট), **empty = সৎ** (`hist_empty_scope_hint` — ইতিহাস রেকর্ড হয় না যতক্ষণ WITH_HISTORY না বাছাই), delete-today/delete-all **কেবল নিজের ডেটায়** (trackedUid == user.uid; রুলসের owner-only delete পথের সৎ মানচিত্র) + confirm+del_done/del_progress।
+3. **WipTab কম্পোনেন্ট মুছে গেছে** (শূন্য কল-সাইট — দুই রুটই এখন আসল স্ক্রিন); টাইটেল: places→place_my_title, history→hist_title।
+4. **এন্ট্রি-পয়েন্ট**: Tracking ট্যাবের নিচের স্ট্যাকে "My places & alerts" বাটন; Tracking ডিটেইলে "View journey history" টাইল (hist_open)।
+5. **স্ট্রিং**: ৭ নতুন কি ×১৫ (cmn_edit, place_pos_note, place_no_fix, place_del_title/body, place_saved_ok, hist_empty_scope_hint) — সব অ্যাপোস্ট্রফি escaped (ফেজ-২-এর fr-শিক্ষা এই বার স্ক্রিপ্টেই)।
+6. **টেস্ট**: DeepLinkMatrixTest +৩ কেস (places রুট resolvable, trackingHistory(relId) শেপ+resolvable, place_alert ট্যাপ→আসল রুট)।
+7. **ফেজ-২ গেট-ফিক্স** (CI-ধরা ৪টি কম্পাইল-এরর): fr retention_pick অ্যাপোস্ট্রফি; material-icons-core-এ Add/Remove/MyLocation নেই → টেক্সট-গ্লিফ জুম-বাটন + core LocationOn রিসেন্টার; `setScopeExpiresAt` নাম; material3 1.3 RadioButton-এ onClick (onCheckedChange নয়); AndroidView update-ল্যাম্বডায় @Composable relTime — কম্পোজেবল-বডিতে হোisted।
+
+**যাচাই:** CI-গেট এ কমিটের টিপে; place-alert ফায়ারিং+নোটিফিকেশন-ট্যাপ+ম্যাপ-গেসচার = **device-verification দাবি করা হয়নি** (Owner-চেকলিস্ট)। **বাকি:** ফেজ ৪-৮।
+
+## §110 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৪ — রিমোট-সাপোর্ট পলিশ + রেসিপিয়েন্ট-LIVE প্রস্তাবনা (v0.62.0/83)
+
+**পূর্ব-রেকর্ড:** ফাইল — নতুন `docs/RECIPIENT_LIVE_FRAME_EVIDENCE_PROPOSAL.md`, `ui/home/SessionViewer.kt` (nav-injection row + overlay semantics), strings ×15। ঝুঁকি — LOW-MEDIUM (ডক-অনলি ইঞ্জিন-ছাড়া; UI-পলিশ)।
+
+**পরবর্তী-রেকর্ড:**
+1. **প্রস্তাবনা-ডক** (মাস্টার-প্রম্পট §7-নিয়ম: ইঞ্জিন-সত্য পরিবর্তন এ ওয়েভে নয়): রেসিপিয়েন্ট-LIVE বর্তমানে `PeerConnectionState.CONNECTED` থেকে আসে (~:1187) — ফ্রেম-প্রমাণ নয়; হেল্পার-পাশে watchdog (:527–535) ফ্রেম-গেটেড। প্রস্তাব: রেসিপিয়েন্ট-পাশে ডিকোডেড-ফ্রেম কাউন্টার + প্রথম ফ্রেমের আগে সৎ ডিগ্রেডেড লেবেল; DISCONNECTED-কালীন LIVE+interrupted রাখা (reconnect interplay — §4); কল-সাইট ইনভেন্টরি + JVM স্টেট-মেশিন টেস্ট + রুলস-প্রোব ব্যাটারি + দুই-ফোন QA; **Owner-সিদ্ধান্তের অপেক্ষা; স্বতন্ত্র PR-এ।**
+2. **Nav-injection row** (অডিট §5.20): maxLines=2 + softWrap + ৮dp contentPadding — 360dp/1.3×-এ bn/en লেবেল আর ক্লিপ করে না।
+3. **Remote-touch overlay**: `cd_remote_surface` contentDescription ×15 — TalkBack এখন শোনে সারফেসটা কী ও কখন কাজ করে; সীমাবদ্ধতা (রিমোট-ট্যাপ TalkBack-চালায় না; Stop/End টেক্সট-লেবেলড বিকল্প) প্রস্তাবনা-ডক + অডিটে সৎভাবে নথিভুক্ত।
+4. **গেট-ফিক্স ৩**: PlacesScreen-এ material3 TextButton import-বিস্মৃত (CI-ধরা)।
+
+**যাচাই:** CI-গেট টিপে; SessionStaleTest অপরিবর্তিত-সবুজ প্রত্যাশা। **বাকি:** ফেজ ৫-৮।
+
+## §111 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৫ — নোটিফিকেশন/নেভ-ইন্টিগ্রিটি + ডেড-কোড অপসারণ (v0.63.0/84)
+
+**পূর্ব-রেকর্ড:** ফাইল — `SessionNotifier.kt` (পুরো ফাইল মুছে ফেলা), `SessionPush.kt` (setup/probeSetup ডেড-সারফেস অপসারণ), `App.kt` (নো-অপ কল + কমেন্ট), `AskNotifier.kt`/`PlaceAlertRepo.kt`/`ScreenShareEngine.kt`/`ScreenShareService.kt`/`ServerClock.kt`/`AndroidManifest.xml` (কমেন্ট-সততা), টেস্ট-ফাইল অপরিবর্তিত। ঝুঁকি — LOW (অপসারণ; আচরণ-ডেল্টা: রানটাইমে শূন্য — নিচে প্রমাণসহ)।
+
+**পরবর্তী-রেকর্ড:**
+1. **SessionNotifier মুছে গেছে** (175 লাইন; অডিট §3.1/§4.5): এর REQUESTED লিসেনারের `start()`-এর কল-সাইট ছিল শূন্য — কোটা-নিয়মে (§75) কেউ কখনো চালু করেনি। ফলে `cachedPendingAsks` সবসময় খালি ছিল এবং App-এর `onAppBackgrounded` কলটি **রানটাইম নো-অপ** ছিল — আচরণ পরিবর্তন শূন্য। ব্যাকগ্রাউন্ডড/নিহত-অ্যাপের আসল কভারেজ = FCM `/notify` ডেটা-পাথ (AskNotifier + Worker) — সেটি অপরিবর্তিত। **কোটা-নোট:** একটি REQUESTED ওয়াচার চালু করা মানে সেশন×২ লিসেনারের সাথে ডুপ্লিকেট — অপসারণই ডিজাইনকৃত-ওভারল্যাপ-ঝুঁকি মেটায়।
+2. **SessionPush ডেড-সারফেস অপসারণ** (অডিট §4.7): `PushSetup` enum + `setup` StateFlow + `probeSetup()` — যে Settings-রো এগুলো পড়ত সেটি কখনো তৈরি হয়নি (কল-সাইট শূন্য); notify/notifyBlocking/retry-worker অপরিবর্তিত।
+3. **কমেন্ট-সততা**: App/AskNotifier/PlaceAlertRepo/ScreenShareEngine/ScreenShareService/ServerClock/Manifest-এর সব পুরনো "SessionNotifier" উল্লেখ বাস্তব কনজিউমার-নামে সংশোধন; manifest-এর ডিফল্ট-চ্যানেল কমেন্ট এখন AskNotifier.ensureChannel-কে নামে (আসল নির্মাতা)। চ্যানেল-তৈরির এজ-কেস (সদ্য-ইনস্টল+শুধু-নোটিফিকেশন-মেসেজ) **পূর্ব-অবস্থাতেও অপরিবর্তিত** — সৎভাবে নথিভুক্ত, এ ওয়েভে নতুন আচরণ যোগ হয়নি।
+4. **ট্রে-রুট পুনরায়-যাচাই**: প্রতিটি ট্রে-নোটিফিকেশন টাইপ → `frs.route` → isResolvable ম্যাট্রিক্স-টেস্টে CI-প্রমাণিত (DeepLinkMatrixTest ২০টি কেস); অজানা টাইপ এখনো নিরাপদ home-ফলব্যাক। শেয়ার-FGS ডিপ-লিংক (ফেজ ১) + place-alert→আসল স্ক্রিন (ফেজ ৩) পরে সবশেষ ডেড-এন্ড মৃত্যু।
+
+**যাচাই:** grep-সেন্সাস — `SessionNotifier`-এর কোনো কোড-রেফারেন্স নেই (কেবল ইতিহাস-কমেন্ট); `probeSetup/PushSetup`-এর রেফারেন্স শূন্য; NotifCenterTest/DeepLinkMatrixTest অপরিবর্তিত-সবুজ প্রত্যাশিত। CI-গেট টিপে। **বাকি:** ফেজ ৬-৮।
+
+## §112 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৬ — l10n প্যারিটি + a11y (v0.64.0/85)
+
+**পূর্ব-রেকর্ড:** ফাইল — 14 values-*/strings.xml, ScreenShareEngine.kt, SessionRepo.kt, Cards/Badges/Buttons/SettingsTab/PermissionWizard (semantics), strings.xml:16 কমেন্ট। ঝুঁকি — LOW (ভলিউম-কাজ; কোনো আচরণ-পরিবর্তন ছাড়া ভাষা/সেমানটিক্স)।
+
+**পরবর্তী-রেকর্ড:**
+1. **৪৫-কি গ্যাপ বন্ধ** (অডিট §8 — রি-ভেরিফাইড সেট): ৩৪ নোটিফিকেশন-UX + ১১ বিবিধ কি ×১৩ লোকেল — ট্রে-নোটিফিকেশন (Allow/Deny/answers/results) এখন ১৩ ভাষায় সত্যিকারের লোকালাইজড। প্যারিটি: **৮৫২/৮৫৭ কি প্রতি লোকেলে (কেবল ৫টি translatable=false বাদ — ডিজাইন অনুযায়ী)**।
+2. **প্রায়োরিটি ব্যাকফিল** (অডিট-নির্দেশিত সেট: tracking/places/setup explainers): ১২৭ কি ×১৩ — loc_status_*, scope_*/ret_*, setup_explain_* (সম্পূর্ণ ব্যাখ্যা-বাক্য), hist_*/del_*/ins_*/place_*। প্রতি লোকেলে অবশিষ্ট ইংরেজি-কপি এখন ~৩০ (~৯১ থেকে নেমে), যার অর্ধেক বৈধ-অভিন্ন (units/format-only/ডেমো-ডেটা); বাকি long-tail (crash_*, cd_map_zoom_*, up_*) **নথিভুক্ত follow-up** — প্ল্যানের অনুমতি অনুযায়ী।
+3. **EN+BN literal extraction**: ইঞ্জিনের ৬টি দ্বিভাষিক লেবেল/ব্যানার → R.string ×১৫ (en+bn-এ জোড়া-শৈলী বাই-ডিজাইন; ১৩ লোকেলে নিজ-ভাষা); SessionRepo-র ৬টি request-blocked বার্তা এখন stable code বহন করে (rel_not_yours/guest_one_way/open_unreadable/ask_waiting[%1$s]/session_active_end[%1$s]/cleanup_retry) → localizedMessage ম্যাপিং — ১৩ লোকেলে আর কাঁচা ইংরেজি নয়।
+4. **a11y pass**: Cards-এর ২টি কাস্টম টাইল + TextActionButton + SettingsTab ভাষা-সারি Role.Button/RadioButton; ⏳ চিপ-টেক্সট এখন স্পোকেন-অল্টারনেটিভ; ✓ ব্যাজ cd_done শব্দ ×১৫; নোটিফ-সারির Role/stateDescription ফেজ ১-এই ছিল।
+5. **strings.xml:16 পুরনো কমেন্ট সংশোধন** — bn-ডিফল্ট সত্য (Lang.kt DEFAULT_TAG="bn")।
+
+**যাচাই:** কি-প্যারিটি স্ক্রিপ্ট-রি-রান (852/857 ×13); XML well-formed ×১৫; অ্যাপোস্ট্রফি-escape স্ক্যান ক্লিন; CI-গেট টিপে। **দাবি নয়:** TalkBack-র ফিজিক্যাল যাচাই (Owner-চেকলিস্ট)।
+
+## §113 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৭ — রিলায়েবিলিটি ক্যাপ (v0.65.0/86)
+
+**পূর্ব-রেকর্ড:** ফাইল — PairingRepo.kt (watchRelationships-এর দুই ওয়াচারে .limit(50))। ঝুঁকি — LOW।
+**পরবর্তী-রেকর্ড:** (১) দুই relationship-ওয়াচারে limit(50) (অডিট §9 — সেশন-ওয়াচারের ১০-সীমার সমান নিরাপত্তা-ক্যাপ; ফ্যামিলি-স্কেলে অকৃশ প্রভাব); (২) ম্যাপ-লাইফসাইকেল/অফলাইন/রিকম্পোজিশন-হার্ডনিং ফেজ ২-এই ল্যান্ড হয়েছিল (নথিভুক্ত সেখানেই); TrackingTab এরর-ব্রাঞ্চ ফেজ ১-এ; history/places-এর লোডিং/রিট্রাই ফেজ ৩-এ; (৩) **লিসেনার সেন্সাস (grep)**: `addSnapshotListener` সাইট = ৫ ফাইলের প্রাক-বিদ্যমান ক্লাসেই; **ফেজ ১–৬ শূন্য নতুন লিসেনার যোগ করেছে** — ম্যাপ/history/places-এর পড়া কি বা one-shot query বা স্যাংশনড screen-scoped single-doc ওয়াচার; (৪) পোলিং: শূন্য (grep-যাচাই, কোনো Timer/while-loop রিড-পাথ নেই)।
+
+## §114 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৮ — চূড়ান্ত ডেলিভারেবল (v0.65.0/86)
+
+**বিতরণ:** `docs/USABILITY_COMPLETION_CHANGE_REPORT.md` — কমিট-ল্যাডার (গেট-ফিক্স ৫টি স্পষ্ট), ফেজ-ভিত্তিক পরিবর্তন+প্রমাণ, টেস্ট-ইনভেন্টরি (৯৪→১১৩ কেস), লোকালাইজেশন-প্যারিটি প্রতিবেদন (৮৫২/৮৫৭ ×১৩ + বিশদ অবশিষ্ট-তালিকা), claims-ladder (Implemented/Unit-tested/CI-verified — **Visually/Physically দাবি করা হয়নি**), **Owner-র দুই-ফোন ম্যানুয়াল চেকলিস্ট (১২ ধাপ)**, জানা সীমাবদ্ধতা (৭টি সৎ নথি), কোটা/নিরাপত্তা অবস্থান (রুলস-ডেল্টা শূন্য — git diff যাচাই)। স্ক্রিনশট: Owner-ক্যাপচারড (স্যান্ডবক্স রেন্ডার করতে পারে না — অডিট-ল্যাডার §15 অনুযায়ী সৎ)। **স্বয়ংক্রিয় মার্জ নয়** — PR #5 Owner-র রিভিউয়ে অপেক্ষায়।
+
+**§114-পরিশিষ্ট:** গেট-ফিক্স ৬ — Buttons.kt-এ phase-৬-এর Role-import anchor-লাইন ফাইলে না-থাকায় ইনসার্ট হয়নি (CI-ধরা); 87cfe10-এ সংশোধিত। রিপোর্টের কমিট-ল্যাডার হালনাগাদ।

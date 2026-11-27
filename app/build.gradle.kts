@@ -328,8 +328,11 @@ android {
         // the SDK-free SessionModel.kt with a JVM suite, SessionStaleTest)
         // now falls back to the ask's own age: REQUESTED > 10 min or
         // ACTIVE > 25 min with no deadline/end is stale regardless.
-        versionCode = 79
-        versionName = "0.57.0"
+        // v0.65.0 (usability-completion wave, phases 7+8) — reliability
+        // cap (watchRelationships limit 50) + the final change report;
+        // wave complete: audit/plan/report + parity delivered.
+        versionCode = 86
+        versionName = "0.65.0"
 
         // Phase 7 — WebRTC screen share ships native .so libraries for all four
         // ABIs; the family fleet is ARM-only, so drop x86/x86_64 to keep the

@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +51,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -203,19 +206,46 @@ fun HelperViewerSection(
                 }
 
                 // ── nav injection: the three global actions ──
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // v0.59 (usability phase 4): labels WRAP (maxLines=2) and
+                // the row carries the reduced contentPadding — the old
+                // single-line clip broke bn/en at 360dp + 1.3× font scale.
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     OutlinedButton(
                         onClick = { ScreenShareEngine.sendAssistNav("back") },
                         modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.sk_back)) }
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sk_back),
+                            maxLines = 2,
+                            softWrap = true,
+                        )
+                    }
                     OutlinedButton(
                         onClick = { ScreenShareEngine.sendAssistNav("home") },
                         modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.sk_home)) }
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sk_home),
+                            maxLines = 2,
+                            softWrap = true,
+                        )
+                    }
                     OutlinedButton(
                         onClick = { ScreenShareEngine.sendAssistNav("recents") },
                         modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.sk_recents)) }
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sk_recents),
+                            maxLines = 2,
+                            softWrap = true,
+                        )
+                    }
                 }
 
                 // ── the type box (500-char engine budget, honest hint) ──
@@ -418,9 +448,15 @@ private fun VideoSurfaceWithTouch(frameSize: Pair<Int, Int>?) {
         // The gesture overlay — ABOVE the SurfaceView, transparent, and the
         // only thing that consumes touches (per-command acks come from the
         // engine's assistStatus line rendered by the section above).
+        // v0.59 (usability phase 4): TalkBack now hears WHAT this surface is
+        // and WHEN it works (cd_remote_surface) — the honest limitation
+        // (remote taps are not TalkBack-operable; Stop/End remain the fully
+        // labeled alternatives) is recorded in the proposal doc + audit.
+        val remoteSurfaceDesc = stringResource(R.string.cd_remote_surface)
         Box(
             modifier = Modifier
                 .matchParentSize()
+                .semantics { contentDescription = remoteSurfaceDesc }
                 .pointerInput(live, frameSize) {
                     if (!live) return@pointerInput
                     detectTapGestures(
