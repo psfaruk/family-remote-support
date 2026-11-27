@@ -894,4 +894,13 @@
     <string name="cd_notif_open">নোটিফিকেশন খোলা</string>
     <string name="cd_notif_unread">অপঠিত নোটিফিকেশন</string>
     <string name="cd_notif_read">পঠিত নোটিফিকেশন</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">আপনি কীভাবে শেয়ার করতে চান?</string>
+    <string name="loc_scope_current">শেয়ারিং: %1$s</string>
+    <string name="retention_pick">ইতিহাস কত দিন রাখা হবে?</string>
+    <string name="retention_h24">২৪ ঘণ্টা</string>
+    <string name="retention_d7">৭ দিন</string>
+    <string name="retention_d30">৩০ দিন</string>
+    <string name="cd_map_recenter">ম্যাপ তাঁর অবস্থানে সরিয়ে আনুন</string>
+    <string name="map_offline_tiles">অফলাইন — ম্যাপের টাইলস লোড না-ও হতে পারে</string>
 </resources>

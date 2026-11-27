@@ -840,4 +840,13 @@
     <string name="cd_notif_open">Bildirimi aç</string>
     <string name="cd_notif_unread">Okunmamış bildirim</string>
     <string name="cd_notif_read">Okunmuş bildirim</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">Nasıl paylaşmak istersiniz?</string>
+    <string name="loc_scope_current">Paylaşım: %1$s</string>
+    <string name="retention_pick">Geçmiş ne kadar saklansın?</string>
+    <string name="retention_h24">24 saat</string>
+    <string name="retention_d7">7 gün</string>
+    <string name="retention_d30">30 gün</string>
+    <string name="cd_map_recenter">Haritayı konumlarına ortala</string>
+    <string name="map_offline_tiles">Çevrimdışı — harita karoları yüklenmeyebilir</string>
 </resources>

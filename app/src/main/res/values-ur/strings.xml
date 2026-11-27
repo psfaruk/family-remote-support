@@ -840,4 +840,13 @@
     <string name="cd_notif_open">نوٹیفکیشن کھولیں</string>
     <string name="cd_notif_unread">ناقریئہ نوٹیفکیشن</string>
     <string name="cd_notif_read">پڑی ہوئی نوٹیفکیشن</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">آپ کیسے شیئر کرنا چاہتے ہیں؟</string>
+    <string name="loc_scope_current">شیئرنگ: %1$s</string>
+    <string name="retention_pick">تاریخ کتنی دیر رکھی جائے؟</string>
+    <string name="retention_h24">24 گھنٹے</string>
+    <string name="retention_d7">7 دن</string>
+    <string name="retention_d30">30 دن</string>
+    <string name="cd_map_recenter">نقشے کو ان کے مقام پر مرکز کریں</string>
+    <string name="map_offline_tiles">آف لائن — نقشے کی ٹائلیں لوڈ نہ ہو سکیں</string>
 </resources>

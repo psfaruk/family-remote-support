@@ -949,4 +949,14 @@
     <string name="cd_notif_open">Open notification</string>
     <string name="cd_notif_unread">Unread notification</string>
     <string name="cd_notif_read">Read notification</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">How do you want to share?</string>
+    <string name="loc_scope_current">Sharing: %1$s</string>
+    <string name="retention_pick">How long should history be kept?</string>
+    <string name="retention_h24">24 hours</string>
+    <string name="retention_d7">7 days</string>
+    <string name="retention_d30">30 days</string>
+    <string name="cd_map_recenter">Center the map on their location</string>
+    <string name="map_offline_tiles">Offline — map tiles may not load</string>
+    <string name="map_attribution_osm" translatable="false">© OpenStreetMap contributors</string>
 </resources>

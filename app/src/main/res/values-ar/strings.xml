@@ -840,4 +840,13 @@
     <string name="cd_notif_open">فتح الإشعار</string>
     <string name="cd_notif_unread">إشعار غير مقروء</string>
     <string name="cd_notif_read">إشعار مقروء</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">كيف تريد المشاركة؟</string>
+    <string name="loc_scope_current">المشاركة: %1$s</string>
+    <string name="retention_pick">ل كم يجب الاحتفاظ بالسجل؟</string>
+    <string name="retention_h24">٢٤ ساعة</string>
+    <string name="retention_d7">٧ أيام</string>
+    <string name="retention_d30">٣٠ يومًا</string>
+    <string name="cd_map_recenter">قم بتوسيط الخريطة على موقعهم</string>
+    <string name="map_offline_tiles">دون اتصال — قد لا تُحمّل بلاطات الخريطة</string>
 </resources>

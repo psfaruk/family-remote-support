@@ -1,7 +1,9 @@
 package com.family.remote.support.ui.tracking
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
@@ -18,56 +19,61 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.family.remote.support.LiveLocationView
+import com.family.remote.support.LocFreshness
 import com.family.remote.support.Nicknames
 import com.family.remote.support.PermChecklist
-import com.family.remote.support.PresenceView
 import com.family.remote.support.R
-import com.family.remote.support.RelationshipView
 import com.family.remote.support.describeFirestoreError
+import com.family.remote.support.locationFreshnessKind
 import com.family.remote.support.readPermChecklist
+import com.family.remote.support.watchLiveLocation
+import com.family.remote.support.ui.components.AppChip
+import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.ErrorPanel
+import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LocationSharingControls
-import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.LoadingSkeleton
-import com.family.remote.support.ui.components.PresenceBadge
-import com.family.remote.support.ui.components.presenceMeta
+import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.appLocale
+import com.family.remote.support.ui.components.relTime
 import com.family.remote.support.ui.components.tickingNow
 import com.family.remote.support.ui.home.HomeViewModel
 import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
 
 /**
- * ui/tracking/TrackingTab.kt — the Live Location tab (W5; v0.52.0 per-tab
- * sequence wave). Two sections:
- *   1) OwnSharingCard — the owner's own sharing state, interval picker,
- *      permission checklist and the start/stop flow (stop asks first) —
- *      now through the ONE shared [LocationSharingControls] (the same
- *      sequence Settings hosts: status → start/stop → interval → the
- *      IN-FLOW location permission ask; never a jump into another tab's
- *      permission screen — the Owner's report);
- *   2) PartnerMarkers — one row per linked partner with their presence
- *      freshness (LIVE / SEEN / OFFLINE through the canonical
- *      [PresenceBadge]); each row opens tracking/{relId} — the REAL
- *      Location Details screen since v0.52.0 (was a WIP placeholder).
+ * ui/tracking/TrackingTab.kt — the Live Location tab. v0.59 (usability
+ * phase 2) — the REAL MAP EXPERIENCE (the redesign's #1 deferred item):
+ *   1) the map owns the main space — [TrackingMap] with the selected
+ *      member's marker (freshness-honest), zoom/recenter, OSM attribution;
+ *   2) a member selector (chips from the shared rel set) + the selected
+ *      member's facts (freshness, last-updated, accuracy, Details link);
+ *   3) OwnSharingCard — the owner's own sharing: the scope picker (share
+ *      once / for a set time / until stopped / with history), start/stop,
+ *      interval, the in-flow permission ask and setup checklist.
  *
- * Quota discipline (§75): the tab renders from the ONE shared
- * [HomeViewModel] listener set (rels + presence) exactly like the home
- * subtree's screens — it never opens a listener of its own. The sharing
- * toggle/interval write only when the user acts (v0.36 directive).
+ * Quota discipline (§75): renders from the ONE shared [HomeViewModel]
+ * listener set and opens EXACTLY ONE screen-scoped single-doc watcher —
+ * the SELECTED member's liveLocations doc (the TrackingDetailScreen
+ * pattern), disposed on selection change/leave. The sharing toggle/scope/
+ * interval write only when the user acts. An old coordinate is never
+ * labeled LIVE (shared [locationFreshnessKind]).
  */
 @Composable
 fun TrackingTab(
@@ -78,6 +84,7 @@ fun TrackingTab(
 ) {
     val context = LocalContext.current
     val ui by vm.ui.collectAsState()
+    val locale = appLocale()
 
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
     // Local device facts — refreshed on every ON_RESUME (audit P12, same
@@ -117,25 +124,205 @@ fun TrackingTab(
         return
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        // non-fatal listener error (data still on screen) — same as Home
-        ui.error?.let {
-            ErrorPanel(
-                message = describeFirestoreError(context, it),
-                onRetry = vm::retry,
-            )
+    Column(modifier = modifier.fillMaxSize()) {
+        if (ui.rels.isEmpty()) {
+            // ── empty family: calm honest state + the pairing CTA; own
+            // sharing stays usable (map needs a paired member to show).
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ui.error?.let {
+                    ErrorPanel(
+                        message = describeFirestoreError(context, it),
+                        onRetry = vm::retry,
+                    )
+                }
+                EmptyState(
+                    icon = Icons.Filled.Person,
+                    title = stringResource(R.string.loc_empty_title),
+                    body = stringResource(R.string.loc_empty_body),
+                )
+                BigButton(
+                    text = stringResource(R.string.nav_add_device),
+                    onClick = { onOpenRoute(AppRoutes.ADD) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OwnSharingCard(
+                    perms = perms,
+                    onOpenWizard = { wizardOpen = true },
+                )
+            }
+        } else {
+            // ── the map surface (v0.59 phase 2): the map owns the main
+            // space; selector chips + the selected member's info panel +
+            // the owner's own-sharing controls live in the bottom stack.
+            // Selection state survives rotation; watcher is scoped to the
+            // SELECTED member only (quota: one single-doc listener).
+            var selectedRelId by rememberSaveable { mutableStateOf<String?>(null) }
+            val selected = ui.rels.firstOrNull { it.id == selectedRelId }
+                ?: ui.rels.first()
+
+            var live by remember(selected.id) { mutableStateOf<LiveLocationView?>(null) }
+            var watchError by remember(selected.id) { mutableStateOf<Exception?>(null) }
+            // Keyed restart on failure — the TrackingDetailScreen pattern.
+            var watchRetry by remember(selected.id) { mutableStateOf(0) }
+            val trackedUid = selected.recipientUid
+            val trackedDeviceId = selected.recipientDeviceId
+            DisposableEffect(trackedUid, trackedDeviceId, watchRetry) {
+                var stop: (() -> Unit)? = null
+                if (!trackedUid.isNullOrBlank() && !trackedDeviceId.isNullOrBlank()) {
+                    stop = watchLiveLocation(
+                        uid = trackedUid,
+                        deviceId = trackedDeviceId,
+                        onChange = { view ->
+                            live = view
+                            watchError = null
+                        },
+                        onError = { e -> watchError = e },
+                    )
+                }
+                onDispose { stop?.invoke() }
+            }
+
+            val now = tickingNow(30_000L)
+            val counterpart = if (selected.helperUid == user.uid) {
+                selected.recipientEmail
+            } else {
+                selected.helperEmail
+            }
+            val name = Nicknames.displayName(context, selected.id, counterpart, counterpart)
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                if (watchError != null) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RetryRow(
+                            message = describeFirestoreError(context, watchError!!),
+                            onRetry = { watchRetry++ },
+                        )
+                    }
+                } else {
+                    TrackingMap(
+                        memberName = name,
+                        live = live,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ui.error?.let {
+                    ErrorPanel(
+                        message = describeFirestoreError(context, it),
+                        onRetry = vm::retry,
+                    )
+                }
+
+                // ── the member selector (chips, ≥48dp, from the shared
+                // HomeViewModel rel set — no new listeners) ──
+                Text(
+                    text = stringResource(R.string.loc_list_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                ) {
+                    ui.rels.forEach { rel ->
+                        val relName = Nicknames.displayName(
+                            context, rel.id,
+                            if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail,
+                            if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail,
+                        )
+                        AppChip(
+                            selected = rel.id == selected.id,
+                            onClick = { selectedRelId = rel.id },
+                            label = relName,
+                        )
+                    }
+                }
+
+                // ── the selected member's facts (freshness-honest) ──
+                SectionCard(title = name, icon = Icons.Filled.LocationOn) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        when {
+                            live != null -> {
+                                val view = live!!
+                                val freshness = locationFreshnessKind(view.updatedAtMillis, now)
+                                Text(
+                                    text = stringResource(
+                                        when (freshness) {
+                                            LocFreshness.LIVE -> R.string.loc_fresh_live
+                                            LocFreshness.STALE -> R.string.loc_fresh_stale
+                                            LocFreshness.OFFLINE -> R.string.loc_fresh_offline
+                                        }
+                                    ),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (freshness == LocFreshness.LIVE) {
+                                        MaterialTheme.colorScheme.tertiary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.loc_updated,
+                                        stringResource(
+                                            R.string.loc_updated_meta,
+                                            Fmt.clockTime(view.updatedAtMillis, locale),
+                                            relTime(view.updatedAtMillis, now),
+                                        ),
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.loc_acc_m, view.accuracyMeters),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                            selected.status == "ACTIVE" && selected.guestLive ->
+                                Text(
+                                    text = stringResource(R.string.loc_never),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            else -> Text(
+                                text = stringResource(R.string.loc_status_unavailable),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(onClick = { onOpenRoute(AppRoutes.trackingDetail(selected.id)) }) {
+                            Text(stringResource(R.string.cmn_details))
+                        }
+                    }
+                }
+
+                // ── the owner's own sharing (scope picker lives inside) ──
+                OwnSharingCard(
+                    perms = perms,
+                    onOpenWizard = { wizardOpen = true },
+                )
+            }
         }
-        OwnSharingCard(
-            perms = perms,
-            onOpenWizard = { wizardOpen = true },
-        )
-        PartnerMarkers(user = user, ui = ui, onOpenRoute = onOpenRoute)
     }
 
     // The permission wizard, MODAL in this tab (NAVIGATION_MAP §3: Back
@@ -199,61 +386,4 @@ private fun OwnSharingCard(
             }
         }
     }
-}
-
-@Composable
-private fun PartnerMarkers(
-    user: FirebaseUser,
-    ui: HomeViewModel.UiState,
-    onOpenRoute: (String) -> Unit,
-) {
-    val now = tickingNow(30_000L)
-
-    SectionCard(title = stringResource(R.string.loc_list_title)) {
-        if (ui.rels.isEmpty()) {
-            EmptyState(
-                icon = Icons.Filled.Person,
-                title = stringResource(R.string.loc_empty_title),
-                body = stringResource(R.string.loc_empty_body),
-            )
-        } else {
-            Column {
-                ui.rels.forEach { rel ->
-                    MemberMarkerRow(
-                        rel = rel,
-                        presence = ui.presence[rel.id],
-                        myUid = user.uid,
-                        now = now,
-                        onOpenRoute = onOpenRoute,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MemberMarkerRow(
-    rel: RelationshipView,
-    presence: PresenceView?,
-    myUid: String,
-    now: Long,
-    onOpenRoute: (String) -> Unit,
-) {
-    val context = LocalContext.current
-    val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
-    val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
-
-    // v0.58 (audit 5.13): the ONE list-tile language — this was a raw
-    // material3 Card row, the only card in the app outside SectionCard's
-    // system.
-    AppListTile(
-        avatarText = name,
-        title = name,
-        subtitle = presenceMeta(presence, now).second,
-        onClick = { onOpenRoute(AppRoutes.trackingDetail(rel.id)) },
-        trailing = {
-            PresenceBadge(presence = presence, now = now)
-        },
-    )
 }

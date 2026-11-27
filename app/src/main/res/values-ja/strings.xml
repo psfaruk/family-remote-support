@@ -839,4 +839,13 @@
     <string name="cd_notif_open">通知を開く</string>
     <string name="cd_notif_unread">未読の通知</string>
     <string name="cd_notif_read">既読の通知</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">どのように共有しますか？</string>
+    <string name="loc_scope_current">共有: %1$s</string>
+    <string name="retention_pick">履歴をどのくらい保持しますか？</string>
+    <string name="retention_h24">24時間</string>
+    <string name="retention_d7">7日</string>
+    <string name="retention_d30">30日</string>
+    <string name="cd_map_recenter">地図をその人の位置に合わせる</string>
+    <string name="map_offline_tiles">オフライン — 地図タイルが読み込まれない場合があります</string>
 </resources>

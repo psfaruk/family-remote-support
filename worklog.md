@@ -4038,3 +4038,17 @@ history → Everything → del_done 验证文案）。
 9. **Version**: 0.59.0/80 (রিডিজাইন §105 0.58.0/80 দাবি করেছিল কিন্তু gradle ছুঁয়েছিল না — অডিটের সন্ধান; এখান থেকে পরিষ্কার বাম্প)।
 
 **যাচাই:** EndedByClassifyTest — JVM-শুদ্ধ (SessionModel SDK-free); CI-গেট ব্রাঞ্চ-টিপে। **বাকি আছে:** ফেজ ২ (ম্যাপ+স্কোপ-পিকার), ৩ (Places/History), ৪-৮। Device-ভেরিফিকেশন: দাবি করা হয়নি।
+
+## §108 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ২ — আসল ম্যাপ + স্কোপ-পিকার (v0.60.0/81)
+
+**পূর্ব-রেকর্ড:** ফাইল — নতুন `ui/tracking/TrackingMap.kt` (osmdroid), নতুন `LocFreshness.kt` + `LocationScopePlan.kt` (SDK-free pure), `TrackingTab.kt` (ম্যাপ-ফার্স্ট পুনর্গঠন), `LocationSharingControls.kt` (স্কোপ-পিকার), `TrackingDetailScreen.kt` (শেয়ার্ড ফ্রেশনেস), strings ×15, নতুন টেস্ট `LocFreshnessScopePlanTest`। ঝুঁকি — MEDIUM (UI-ভারী; কোনো রুলস-পরিবর্তন নেই; কোটা: ম্যাপ ঠিক একটি single-doc ওয়াচার — TrackingDetailScreen-প্যাটার্ন, সিলেকশন বদলালে আগেরটি dispose)। টেস্ট — LocFreshnessScopePlanTest (নতুন ১১ কেস) + সব আগের স্যুট।
+
+**পরবর্তী-রেকর্ড:**
+1. **ম্যাপ-সারফেস** (অডিট §4.3 — "map none" মৃত্যু): TrackingTab-এর রুট এখন ম্যাপ; MAPNIK টাইল, App-লেভেল osmdroid কনফিগ (user-agent=প্যাকেজ, ক্যাশ-ক্যাপ — OSMF পলিসি), মার্কার কেবল fix বদলালে রিবিল্ড (recomposition-churn নেই), জুম/রিসেন্টার ৪৮dp (cd_map_zoom_in/out মৃত-কি পুনর্ব্যবহার + cd_map_recenter), অফলাইন-টাইল সৎ ওভারলে (map_offline_tiles), **অ্যাট্রিবিউশন সর্বদা দৃশ্যমান** (© OpenStreetMap contributors — translatable=false আইনি নোটিশ)। ম্যাপ View-এর lifecycle হোস্টের সাথে (onPause/onResume; dispose-এ pause — ব্যাকগ্রাউন্ডে টাইল-ট্রাফিক নেই)।
+2. **মেম্বার-সিলেক্টর + তথ্য-প্যানেল**: চিপস HomeViewModel rel-set থেকে (শূন্য নতুন লিসেনার); নির্বাচিত জনের LIVE/STALE/OFFLINE (শেয়ার্ড classifier — পুরনো কোঅর্ডিনেট কখনো LIVE নয়), last-updated, accuracy, "Details" (cmn_details) → tracking/{relId}; sharing-off/never-shared সৎ লাইন।
+3. **স্কোপ-পিকার** (অডিট §4.4 — unreachable setScopeKind/setRetentionKind এখন প্রথম কলার): শেয়ার ON-এর আগে প্লেইন-ভাষা ডায়ালগ — once/temporary(1h/8h/midnight)/until-stop/with-history(24h/7d/30d retention) — scope_*/retention_* কি আগে থেকেই ১৫ লোকেলে অনুবাদিত ছিল (মৃত-স্ট্রিং পুনর্জীবন); লেখা যায় কেবল বিদ্যমান setScopeKind/setScopeExpiryAt/setRetentionKind দিয়ে; সার্ভিস সব kind পূর্বেই সম্মান করে (ONCE প্রথম রাইটের পরে auto-stop; TEMPORARY expiry-alarm)। ON অবস্থায় scope-সারসাইজ + TEMPORARY মেয়াদ; **Stop Sharing সর্বদা দৃশ্যমান**।
+4. **শেয়ার্ড ফ্রেশনেস হেল্পার**: TrackingDetailScreen-এর প্রাইভেট কপি LocFreshness.kt-এ — ম্যাপ/ট্যাব/ডিটেইল এক সংজ্ঞা ব্যবহার করে; থ্রেশহোল্ড অপরিবর্তিত (≤90s/≤10min)।
+5. **স্ট্রিং**: ৭ নতুন কি ×১৫ + map_attribution_osm (translatable=false, baseline-only) — XML ok ×15।
+6. **টেস্ট**: LocFreshnessTest ৫ + ScopePlanTest ৬ — দুটোই pure (const-val ব্যবহারে Firebase ক্লাস-লোড নেই)।
+
+**যাচাই:** CI-গেট এ ফেজের টিপে; ম্যাপ-গেসচার/টাইল/মার্কার দৃশ্যমানতা **device-verification দাবি করা হয়নি** (Owner-চেকলিস্টে)। **বাকি:** ফেজ ৩ Places/History স্ক্রিন।

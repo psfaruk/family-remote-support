@@ -840,4 +840,13 @@
     <string name="cd_notif_open">Открыть уведомление</string>
     <string name="cd_notif_unread">Непрочитанное уведомление</string>
     <string name="cd_notif_read">Прочитанное уведомление</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">Как вы хотите делиться?</string>
+    <string name="loc_scope_current">Передача: %1$s</string>
+    <string name="retention_pick">Сколько хранить историю?</string>
+    <string name="retention_h24">24 часа</string>
+    <string name="retention_d7">7 дней</string>
+    <string name="retention_d30">30 дней</string>
+    <string name="cd_map_recenter">Центрировать карту на их местоположении</string>
+    <string name="map_offline_tiles">Не в сети — фрагменты карты могут не загрузиться</string>
 </resources>

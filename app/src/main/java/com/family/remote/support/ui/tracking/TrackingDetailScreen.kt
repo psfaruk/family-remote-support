@@ -27,9 +27,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.LiveLocationView
+import com.family.remote.support.LocFreshness
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
 import com.family.remote.support.describeFirestoreError
+import com.family.remote.support.locationFreshnessKind
 import com.family.remote.support.watchLiveLocation
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.DetailRow
@@ -171,14 +173,23 @@ fun TrackingDetailScreen(
                             )
                         else -> {
                             val view = live!!
-                            // Freshness first (LIVE / STALE / OFFLINE from the
-                            // doc's server-stamped updatedAt — §3), then the
-                            // position facts as full sentences (existing keys,
-                            // zero new strings), then the coordinates row.
+                            // Freshness first (LIVE / STALE / OFFLINE from
+                            // the shared classifier — v0.59 phase 2: the
+                            // SAME thresholds the map surface uses; an old
+                            // coordinate is never LIVE), then the position
+                            // facts as full sentences, then the coordinates.
+                            val freshness =
+                                locationFreshnessKind(view.updatedAtMillis, now)
                             Text(
-                                text = locationFreshness(view.updatedAtMillis, now),
+                                text = stringResource(
+                                    when (freshness) {
+                                        LocFreshness.LIVE -> R.string.loc_fresh_live
+                                        LocFreshness.STALE -> R.string.loc_fresh_stale
+                                        LocFreshness.OFFLINE -> R.string.loc_fresh_offline
+                                    }
+                                ),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = if (now - view.updatedAtMillis <= 90_000L) {
+                                color = if (freshness == LocFreshness.LIVE) {
                                     MaterialTheme.colorScheme.tertiary
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -245,18 +256,4 @@ fun TrackingDetailScreen(
             )
         }
     }
-}
-
-/** LIVE / STALE / OFFLINE from the doc's server-stamped updatedAt (§3). */
-@Composable
-private fun locationFreshness(updatedAtMillis: Long, now: Long): String {
-    val age = now - updatedAtMillis
-    return stringResource(
-        when {
-            updatedAtMillis <= 0L -> R.string.loc_fresh_offline
-            age <= 90_000L -> R.string.loc_fresh_live
-            age <= 10 * 60_000L -> R.string.loc_fresh_stale
-            else -> R.string.loc_fresh_offline
-        }
-    )
 }

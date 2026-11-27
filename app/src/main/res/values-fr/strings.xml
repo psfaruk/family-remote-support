@@ -839,4 +839,13 @@
     <string name="cd_notif_open">Ouvrir la notification</string>
     <string name="cd_notif_unread">Notification non lue</string>
     <string name="cd_notif_read">Notification lue</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">Comment souhaitez-vous partager ?</string>
+    <string name="loc_scope_current">Partage : %1$s</string>
+    <string name="retention_pick">Combien de temps conserver l'historique ?</string>
+    <string name="retention_h24">24 heures</string>
+    <string name="retention_d7">7 jours</string>
+    <string name="retention_d30">30 jours</string>
+    <string name="cd_map_recenter">Centrer la carte sur leur position</string>
+    <string name="map_offline_tiles">Hors ligne — les tuiles de carte peuvent ne pas se charger</string>
 </resources>

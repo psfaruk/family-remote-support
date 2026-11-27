@@ -839,4 +839,13 @@
     <string name="cd_notif_open">Benachrichtigung öffnen</string>
     <string name="cd_notif_unread">Ungelesene Benachrichtigung</string>
     <string name="cd_notif_read">Gelesene Benachrichtigung</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">Wie möchten Sie teilen?</string>
+    <string name="loc_scope_current">Freigabe: %1$s</string>
+    <string name="retention_pick">Wie lange soll der Verlauf gespeichert?</string>
+    <string name="retention_h24">24 Stunden</string>
+    <string name="retention_d7">7 Tage</string>
+    <string name="retention_d30">30 Tage</string>
+    <string name="cd_map_recenter">Karte auf deren Standort zentrieren</string>
+    <string name="map_offline_tiles">Offline — Kartenkacheln laden möglicherweise nicht</string>
 </resources>

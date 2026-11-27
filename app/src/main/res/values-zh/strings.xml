@@ -838,4 +838,13 @@
     <string name="cd_notif_open">打开通知</string>
     <string name="cd_notif_unread">未读通知</string>
     <string name="cd_notif_read">已读通知</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">您想如何共享？</string>
+    <string name="loc_scope_current">共享方式：%1$s</string>
+    <string name="retention_pick">历史记录应保留多久？</string>
+    <string name="retention_h24">24 小时</string>
+    <string name="retention_d7">7 天</string>
+    <string name="retention_d30">30 天</string>
+    <string name="cd_map_recenter">将地图居中到对方的位置</string>
+    <string name="map_offline_tiles">离线 — 地图图块可能无法加载</string>
 </resources>

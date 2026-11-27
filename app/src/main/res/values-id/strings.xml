@@ -839,4 +839,13 @@
     <string name="cd_notif_open">Buka notifikasi</string>
     <string name="cd_notif_unread">Notifikasi belum dibaca</string>
     <string name="cd_notif_read">Notifikasi sudah dibaca</string>
+    <!-- v0.59 usability phase 2: scope picker + map surface strings -->
+    <string name="loc_scope_pick">Bagaimana Anda ingin berbagi?</string>
+    <string name="loc_scope_current">Berbagi: %1$s</string>
+    <string name="retention_pick">Riwayat disimpan selama berapa lama?</string>
+    <string name="retention_h24">24 jam</string>
+    <string name="retention_d7">7 hari</string>
+    <string name="retention_d30">30 hari</string>
+    <string name="cd_map_recenter">Pusatkan peta ke lokasi mereka</string>
+    <string name="map_offline_tiles">Offline — petak peta mungkin tidak dimuat</string>
 </resources>
