@@ -541,6 +541,7 @@ fun watchRelationships(
 
     val regHelper = db.collection(RELATIONSHIP_COLLECTION)
         .whereEqualTo("helperUid", user.uid)
+        .limit(50) // v0.65 (usability phase 7): safety cap — audit 9; harmless at family scale
         .addSnapshotListener { snap, error ->
             if (error != null) {
                 onError(error)
@@ -551,6 +552,7 @@ fun watchRelationships(
         }
     val regRecipient = db.collection(RELATIONSHIP_COLLECTION)
         .whereEqualTo("recipientUid", user.uid)
+        .limit(50) // v0.65 (usability phase 7): safety cap — audit 9; harmless at family scale
         .addSnapshotListener { snap, error ->
             if (error != null) {
                 onError(error)
