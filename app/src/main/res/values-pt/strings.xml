@@ -856,4 +856,6 @@
     <string name="place_del_body">Seus alertas também param. Você pode adicionar o local novamente a qualquer momento.</string>
     <string name="place_saved_ok">Local salvo ✓</string>
     <string name="hist_empty_scope_hint">O histórico só é registrado enquanto quem compartilha escolhe "Compartilhar + manter histórico do trajeto" — na aba Rastreamento.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">Superfície de controle remoto — funciona apenas ao vivo</string>
 </resources>

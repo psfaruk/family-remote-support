@@ -857,4 +857,6 @@
     <string name="place_del_body">تتوقف تنبيهاته أيضًا. يمكنك إضافة الموقع مجددًا في أي وقت.</string>
     <string name="place_saved_ok">تم حفظ الموقع ✓</string>
     <string name="hist_empty_scope_hint">لا يُسجل السجل إلا عندما يختار من يشارك "المشاركة + الاحتفاظ بسجل الرحلة" — وهو في تبويب التتبع.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">سطح التحكم عن بُعد — يعمل فقط أثناء البث المباشر</string>
 </resources>

@@ -857,4 +857,6 @@
     <string name="place_del_body">اس کے الرٹس بھی بند ہو جائیں گے۔ آپ کسی بھی وقت جگہ دوبارہ شامل کر سکتے ہیں۔</string>
     <string name="place_saved_ok">جگہ محفوظ ہوگئی ✓</string>
     <string name="hist_empty_scope_hint">تاریخ صرف اُس وقت ریکارڈ ہوتی ہے جب شیئر کرنے والا "شیئر + سفر کی تاریخ رکھیں" چنے — یہ ٹریکنگ ٹیب میں ہے۔</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">ریموٹ کنٹرول سطح — صرف لائیو ہونے پر کام کرتی ہے</string>
 </resources>

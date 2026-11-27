@@ -857,4 +857,6 @@
     <string name="place_del_body">यसका अलर्टहरू पनि रोकिनेछन्। चाहेमा कुनै पनि बेला फेरि थप्न सक्नुहुन्छ।</string>
     <string name="place_saved_ok">स्थान सुरक्षित भयो ✓</string>
     <string name="hist_empty_scope_hint">इतिहास केवल साझेदारले "साझा + यात्रा इतिहास राख्नुहोस्" छानेको बेला मात्र रेकर्ड हुन्छ — ट्र्याकिङ ट्याबमा छ।</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">रिमोट नियन्त्रण सतह — लाइव रहेको बेला मात्र काम गर्छ</string>
 </resources>

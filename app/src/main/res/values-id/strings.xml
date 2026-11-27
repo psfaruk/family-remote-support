@@ -856,4 +856,6 @@
     <string name="place_del_body">Peringatannya juga berhenti. Anda dapat menambahkan tempat ini kembali kapan saja.</string>
     <string name="place_saved_ok">Tempat disimpan ✓</string>
     <string name="hist_empty_scope_hint">Riwayat hanya dicatat saat si pembagi memilih "Bagikan + simpan riwayat perjalanan" — ada di tab Pelacakan.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">Permukaan kontrol jarak jauh — hanya bekerja saat live</string>
 </resources>

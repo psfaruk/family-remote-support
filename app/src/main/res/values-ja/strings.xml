@@ -856,4 +856,6 @@
     <string name="place_del_body">通知も停止します。場所はいつでも再度追加できます。</string>
     <string name="place_saved_ok">場所を保存しました ✓</string>
     <string name="hist_empty_scope_hint">履歴は、共有者が「共有+履歴を保持」を選択している間のみ記録されます — トラッキングタブにあります。</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">リモート操作面 — ライブ中のみ機能します</string>
 </resources>

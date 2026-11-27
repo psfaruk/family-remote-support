@@ -856,4 +856,6 @@
     <string name="place_del_body">Sus alertas también se detienen. Puedes volver a añadir el lugar en cualquier momento.</string>
     <string name="place_saved_ok">Lugar guardado ✓</string>
     <string name="hist_empty_scope_hint">El historial solo se registra cuando quien comparte elige "Compartir + conservar historial de trayecto" — en la pestaña Seguimiento.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">Superficie de control remoto — funciona solo en vivo</string>
 </resources>

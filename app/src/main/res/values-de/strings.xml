@@ -856,4 +856,6 @@
     <string name="place_del_body">Dessen Hinweise enden ebenfalls. Sie können den Ort jederzeit erneut hinzufügen.</string>
     <string name="place_saved_ok">Ort gespeichert ✓</string>
     <string name="hist_empty_scope_hint">Verlauf wird nur aufgezeichnet, wenn der Teiler "Teilen + Reisetagebuch behalten" wählt — im Tracking-Tab.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">Fernsteuerungsfläche — funktioniert nur während der Übertragung</string>
 </resources>

@@ -967,4 +967,6 @@
     <string name="place_del_body">Its alerts stop too. You can add the place again anytime.</string>
     <string name="place_saved_ok">Place saved ✓</string>
     <string name="hist_empty_scope_hint">History only records while the sharer picks "Share + keep journey history" — that is on the Tracking tab.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">Remote control surface — works only while live</string>
 </resources>

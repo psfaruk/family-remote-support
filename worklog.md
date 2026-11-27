@@ -4067,3 +4067,15 @@ history → Everything → del_done 验证文案）。
 7. **ফেজ-২ গেট-ফিক্স** (CI-ধরা ৪টি কম্পাইল-এরর): fr retention_pick অ্যাপোস্ট্রফি; material-icons-core-এ Add/Remove/MyLocation নেই → টেক্সট-গ্লিফ জুম-বাটন + core LocationOn রিসেন্টার; `setScopeExpiresAt` নাম; material3 1.3 RadioButton-এ onClick (onCheckedChange নয়); AndroidView update-ল্যাম্বডায় @Composable relTime — কম্পোজেবল-বডিতে হোisted।
 
 **যাচাই:** CI-গেট এ কমিটের টিপে; place-alert ফায়ারিং+নোটিফিকেশন-ট্যাপ+ম্যাপ-গেসচার = **device-verification দাবি করা হয়নি** (Owner-চেকলিস্ট)। **বাকি:** ফেজ ৪-৮।
+
+## §110 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৪ — রিমোট-সাপোর্ট পলিশ + রেসিপিয়েন্ট-LIVE প্রস্তাবনা (v0.62.0/83)
+
+**পূর্ব-রেকর্ড:** ফাইল — নতুন `docs/RECIPIENT_LIVE_FRAME_EVIDENCE_PROPOSAL.md`, `ui/home/SessionViewer.kt` (nav-injection row + overlay semantics), strings ×15। ঝুঁকি — LOW-MEDIUM (ডক-অনলি ইঞ্জিন-ছাড়া; UI-পলিশ)।
+
+**পরবর্তী-রেকর্ড:**
+1. **প্রস্তাবনা-ডক** (মাস্টার-প্রম্পট §7-নিয়ম: ইঞ্জিন-সত্য পরিবর্তন এ ওয়েভে নয়): রেসিপিয়েন্ট-LIVE বর্তমানে `PeerConnectionState.CONNECTED` থেকে আসে (~:1187) — ফ্রেম-প্রমাণ নয়; হেল্পার-পাশে watchdog (:527–535) ফ্রেম-গেটেড। প্রস্তাব: রেসিপিয়েন্ট-পাশে ডিকোডেড-ফ্রেম কাউন্টার + প্রথম ফ্রেমের আগে সৎ ডিগ্রেডেড লেবেল; DISCONNECTED-কালীন LIVE+interrupted রাখা (reconnect interplay — §4); কল-সাইট ইনভেন্টরি + JVM স্টেট-মেশিন টেস্ট + রুলস-প্রোব ব্যাটারি + দুই-ফোন QA; **Owner-সিদ্ধান্তের অপেক্ষা; স্বতন্ত্র PR-এ।**
+2. **Nav-injection row** (অডিট §5.20): maxLines=2 + softWrap + ৮dp contentPadding — 360dp/1.3×-এ bn/en লেবেল আর ক্লিপ করে না।
+3. **Remote-touch overlay**: `cd_remote_surface` contentDescription ×15 — TalkBack এখন শোনে সারফেসটা কী ও কখন কাজ করে; সীমাবদ্ধতা (রিমোট-ট্যাপ TalkBack-চালায় না; Stop/End টেক্সট-লেবেলড বিকল্প) প্রস্তাবনা-ডক + অডিটে সৎভাবে নথিভুক্ত।
+4. **গেট-ফিক্স ৩**: PlacesScreen-এ material3 TextButton import-বিস্মৃত (CI-ধরা)।
+
+**যাচাই:** CI-গেট টিপে; SessionStaleTest অপরিবর্তিত-সবুজ প্রত্যাশা। **বাকি:** ফেজ ৫-৮।

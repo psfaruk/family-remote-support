@@ -855,4 +855,6 @@
     <string name="place_del_body">其提醒也会停止。您可以随时重新添加该地点。</string>
     <string name="place_saved_ok">地点已保存 ✓</string>
     <string name="hist_empty_scope_hint">只有当共享者选择“共享 + 保留行程历史”时才会记录历史——该选项在追踪标签页中。</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">远程控制界面——仅在直播时可用</string>
 </resources>

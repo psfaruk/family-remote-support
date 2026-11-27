@@ -911,4 +911,6 @@
     <string name="place_del_body">এর অ্যালার্টগুলোও বন্ধ হবে। চাইলে যেকোনো সময় আবার যোগ করতে পারবেন।</string>
     <string name="place_saved_ok">জায়গা সেভ হয়েছে ✓</string>
     <string name="hist_empty_scope_hint">যতক্ষণ শেয়ারকারী "শেয়ার + জার্নি ইতিহাস রাখুন" না বেছে নেন, ততক্ষণ ইতিহাস রেকর্ড হয় না — ওটা ট্র্যাকিং ট্যাবে পাওয়া যায়।</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">রিমোট কন্ট্রোল সারফেস — কেবল লাইভ থাকাকালীন কাজ করে</string>
 </resources>

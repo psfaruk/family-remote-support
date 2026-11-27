@@ -856,4 +856,6 @@
     <string name="place_del_body">Ses alertes s\'arrêtent aussi. Vous pouvez ajouter le lieu à tout moment.</string>
     <string name="place_saved_ok">Lieu enregistré ✓</string>
     <string name="hist_empty_scope_hint">L\'historique n\'est enregistré que si le partageur choisit « Partager + conserver l\'historique » — dans l\'onglet Suivi.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">Surface de contrôle à distance — fonctionne uniquement en direct</string>
 </resources>

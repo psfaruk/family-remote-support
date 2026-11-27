@@ -857,4 +857,6 @@
     <string name="place_del_body">Uyarıları da durur. Yeri istediğiniz zaman yeniden ekleyebilirsiniz.</string>
     <string name="place_saved_ok">Yer kaydedildi ✓</string>
     <string name="hist_empty_scope_hint">Geçmiş yalnızca paylaşan kişi "Paylaş + seyahat geçmişini sakla" seçtiği sürece kaydedilir — Takip sekmesindedir.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">Uzaktan kum yüzeyi — yalnızca canlıyken çalışır</string>
 </resources>

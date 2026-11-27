@@ -857,4 +857,6 @@
     <string name="place_del_body">Его оповещения тоже прекратятся. Место можно добавить снова в любой момент.</string>
     <string name="place_saved_ok">Место сохранено ✓</string>
     <string name="hist_empty_scope_hint">История записывается, только пока делящийся выбрал «Делиться + хранить историю поездки» — это на вкладке Отслеживания.</string>
+    <!-- v0.59 usability phase 4: remote-touch overlay semantics -->
+    <string name="cd_remote_surface">Поверхность удалённого управления — работает только в прямом эфире</string>
 </resources>
