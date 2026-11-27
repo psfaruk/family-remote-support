@@ -17,13 +17,15 @@ class LocFreshnessTest {
     }
 
     @Test fun `90s boundary is LIVE, 90s+1ms is not`() {
-        assertEquals(LocFreshness.LIVE, locationFreshnessKind(0L, 90_000L))
-        assertEquals(LocFreshness.STALE, locationFreshnessKind(0L, 90_001L))
+        // updatedAt=0 is the NO-DATA sentinel (OFFLINE by design), so the
+        // boundary math runs on a real (non-zero) timestamp.
+        assertEquals(LocFreshness.LIVE, locationFreshnessKind(1_000_000L, 1_090_000L))
+        assertEquals(LocFreshness.STALE, locationFreshnessKind(1_000_000L, 1_090_001L))
     }
 
     @Test fun `90s to 10min is STALE`() {
-        assertEquals(LocFreshness.STALE, locationFreshnessKind(0L, 10 * 60_000L))
-        assertEquals(LocFreshness.STALE, locationFreshnessKind(0L, 5 * 60_000L))
+        assertEquals(LocFreshness.STALE, locationFreshnessKind(1_000_000L, 1_600_000L))
+        assertEquals(LocFreshness.STALE, locationFreshnessKind(1_000_000L, 1_300_000L))
     }
 
     @Test fun `past 10min is OFFLINE`() {

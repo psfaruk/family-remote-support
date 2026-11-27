@@ -84,7 +84,6 @@ class DeepLinkMatrixTest {
             )
         }
     }
-}
 
     // v0.59 (usability phase 3) — the places & history routes became REAL
     // screens (was WipTab placeholders; the history one was unreachable).
@@ -109,3 +108,4 @@ class DeepLinkMatrixTest {
         assertTrue(route == AppRoutes.TRACKING_PLACES)
         assertTrue(AppRoutes.isResolvable(route))
     }
+}
