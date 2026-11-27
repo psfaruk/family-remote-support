@@ -22,10 +22,11 @@
 | d2df93f | 4 | remote-support polish + LIVE proposal (v0.62.0/83) | test fixes in cf22580 |
 | 7c474ad | 5 | SessionNotifier deleted + SessionPush dead surface (v0.63.0/84) | (superseded) |
 | cf22580 | fix | tests inside class + boundary timestamps | ✅ green |
-| 07e6803 | 6 | localization parity + a11y (v0.64.0/85) | ✅ green |
-| (final) | 7+8 | reliability cap + this report (v0.65.0/86) | see §10 |
+| 07e6803 | 6 | localization parity + a11y (v0.64.0/85) | fixed in 87cfe10 |
+| 5d2e5af | 7+8 | reliability cap + this report (v0.65.0/86) | fixed in 87cfe10 |
+| 87cfe10 | fix | Buttons.kt Role import (wave tip) | see §10 |
 
-Gate-fixes total: 5 (a fr-apostrophe AAPT error, an icons-core compile error, a missing import, a JUnit InvalidTestClassError from tests appended outside the class body, and two boundary test cases using the no-data sentinel timestamp). **No auto-merge performed — PR #5 stays open for the Owner's review.**
+Gate-fixes total: 6 (a fr-apostrophe AAPT error, an icons-core compile error, a missing import in PlacesScreen, a JUnit InvalidTestClassError from tests appended outside the class body, two boundary test cases using the no-data sentinel timestamp, and a missing Role import in Buttons.kt). **No auto-merge performed — PR #5 stays open for the Owner's review.**
 
 ---
 
