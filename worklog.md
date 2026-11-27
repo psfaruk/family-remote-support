@@ -4115,3 +4115,13 @@ history → Everything → del_done 验证文案）。
 **বিতরণ:** `docs/USABILITY_COMPLETION_CHANGE_REPORT.md` — কমিট-ল্যাডার (গেট-ফিক্স ৫টি স্পষ্ট), ফেজ-ভিত্তিক পরিবর্তন+প্রমাণ, টেস্ট-ইনভেন্টরি (৯৪→১১৩ কেস), লোকালাইজেশন-প্যারিটি প্রতিবেদন (৮৫২/৮৫৭ ×১৩ + বিশদ অবশিষ্ট-তালিকা), claims-ladder (Implemented/Unit-tested/CI-verified — **Visually/Physically দাবি করা হয়নি**), **Owner-র দুই-ফোন ম্যানুয়াল চেকলিস্ট (১২ ধাপ)**, জানা সীমাবদ্ধতা (৭টি সৎ নথি), কোটা/নিরাপত্তা অবস্থান (রুলস-ডেল্টা শূন্য — git diff যাচাই)। স্ক্রিনশট: Owner-ক্যাপচারড (স্যান্ডবক্স রেন্ডার করতে পারে না — অডিট-ল্যাডার §15 অনুযায়ী সৎ)। **স্বয়ংক্রিয় মার্জ নয়** — PR #5 Owner-র রিভিউয়ে অপেক্ষায়।
 
 **§114-পরিশিষ্ট:** গেট-ফিক্স ৬ — Buttons.kt-এ phase-৬-এর Role-import anchor-লাইন ফাইলে না-থাকায় ইনসার্ট হয়নি (CI-ধরা); 87cfe10-এ সংশোধিত। রিপোর্টের কমিট-ল্যাডার হালনাগাদ।
+
+## §115 — আর্কিটেকচার-রিডেফিনিশন মাস্টার-প্রম্পট, স্টেজ-০ — পূর্ণ প্ল্যানিং প্যাকেজ (কোনো কোড/রুলস/ইনফ্রা স্পর্শ নয়)
+
+**নির্দেশ:** নতুন মাস্টার-প্রম্পট (Complete Product Architecture, Backend Redesign & Frontend Workflow Rebuild) — "Do not start coding yet" + FINAL APPROVAL GATE। **অডিট-ল্যাডার:** main HEAD d414c7f (PR #4 মার্জড) + লোকাল-unpushed ওয়েভ a6a54cf (v0.65.0/86); স্যান্ডবক্সে `.secrets/` নেই → push অক্ষক্ষম (পুরনো PAT প্রকাশিত — revoke আবশ্যক; নতুন PAT ছাড়া §114-এর "PR #5" দূরে থাকবে)।
+
+**পদ্ধতি:** হাতে-করা পাঠ (AppNav.kt 903 লাইন + firestore.rules 972 লাইন) + ৩টি সমান্তরাল Explore-অডিট (frontend / backend+rules+worker / tests+CI+docs) — সব ফাইল-লাইন-উদ্ধৃত।
+
+**ডেলিভারেবল (নতুন ব্রাঞ্চ `feature/new-architecture-plan`, ডকস-অনলি কমিট):** (১) `CURRENT_STATE_AUDIT.md` — যাচাইকৃত 22-সারি ফিচার→ব্যাকএন্ড ট্রেসেবিলিটি + 30টি যাচাইকৃত সমস্যা (F1–F12 / B1–B13 / Q1–Q5); (২) ১১টি বাধ্যতামূলক আর্কিটেকচার-ডক (NEW_PRODUCT / NEW_BACKEND / NEW_DATABASE_SCHEMA / WORKFLOW_STATE_MACHINES / MASTER_USER_JOURNEYS / NEW_FRONTEND_INFORMATION_ARCHITECTURE / FRONTEND_BACKEND_MAPPING / NEW_UI_DESIGN_SYSTEM / MIGRATION_AND_COMPATIBILITY / IMPLEMENTATION_ROADMAP / ARCHITECTURE_DECISIONS); (৩) ১৩টি Mermaid ব্লুপ্রিন্ট-ডায়াগ্রাম।
+
+**সিদ্ধান্ত-সারাংশ (Owner-অনুমোদনের অপেক্ষায়):** Option C (Firestore+rules+Transition Worker — "Worker = যা rules প্রকাশ করতে পারে না": claim/sweep/purge/deleteAccount); ৪-ট্যাব IA অপরিবর্তিত + onboarding-স্তর যোগ; Morning Light (Concept B + density tiers) ভিজ্যুয়াল; pairing-claim Worker-এ দুই-উইন্ডো কটওভার; cron সক্রিয়করণ; 15টি ADR + devil's-advocate প্রতিটির সঙ্গে। **কোড-ফাইল/রুলস/Worker/wrangler — শূন্য পরিবর্তন** (git diff যাচাইযোগ্য)। ফাইনাল-অ্যাপ্রুভাল-গেট সম্মানিত।
