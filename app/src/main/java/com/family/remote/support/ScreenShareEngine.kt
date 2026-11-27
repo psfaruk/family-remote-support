@@ -321,7 +321,7 @@ object ScreenShareEngine {
 
     /**
      * M8 (v0.34.0) — user-visible status/error lines resolve through the app
-     * language (LangPrefBus.wrap — the same pattern SessionNotifier uses for
+     * language (LangPrefBus.wrap — the same pattern AskNotifier uses for
      * the request notifications) instead of hardcoded English. appContext is
      * captured by startCommon BEFORE the first state write, so the empty
      * fallback only guards a message emitted before any start (not a real

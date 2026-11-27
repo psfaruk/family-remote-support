@@ -34,9 +34,8 @@ import kotlinx.coroutines.launch
 //   • Allow / Deny ACTION buttons on the ask (SessionActionReceiver),
 //   • setTimeoutAfter so a dead ask removes itself,
 //   • NotificationsLog recording at the REAL event time.
-// SessionNotifier (listener path) and PushTokenService (FCM data path)
-// both delegate here, so the killed-app notification and the
-// backgrounded-app notification are byte-identical.
+// PushTokenService (the FCM data path) delegates here, so the killed-app
+// notification and the alive-app cards stay one builder — one language.
 // ═══════════════════════════════════════════════════════════════════════
 
 /**
@@ -69,8 +68,8 @@ object DeepLinks {
 /**
  * The ONE builder/poster for support-session notifications. Notification
  * IDs are stable per (kind, sessionId) so a re-post REPLACES instead of
- * stacking — the ask keeps `sessionId.hashCode()` (the id SessionNotifier
- * already used, so old and new paths dedupe against each other).
+ * stacking — the ask keeps `sessionId.hashCode()` (the historical stable
+ * tray id; every path dedupes against each other).
  */
 object AskNotifier {
 
@@ -144,8 +143,8 @@ object AskNotifier {
         logEvent: Boolean
     ) {
         if (!isNotifGranted(context)) return // honest absence, never a crash
-        // Same rule as SessionNotifier: while the app is visible the
-        // in-app consent card owns the UX; no tray noise on top of it.
+        // While the app is visible the in-app consent card owns the UX;
+        // no tray noise on top of it.
         val app = context.applicationContext as? App
         if (app != null && app.startedActivities > 0) return
         ensureChannel(context)

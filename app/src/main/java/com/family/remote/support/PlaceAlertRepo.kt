@@ -354,7 +354,7 @@ fun clearSavedPlacesLocalCache(context: Context) {
  * importance) so the user can tune place alerts separately from the
  * sharing tray notification (LOW) and the support-session asks (HIGH) in
  * system settings. No POST_NOTIFICATIONS grant (Android 13+) → silently
- * nothing, same contract as SessionNotifier.
+ * nothing — the same honest-absence contract every notifier here uses.
  */
 object PlaceAlertNotifier {
     private const val CHANNEL_ID = "place_alerts"

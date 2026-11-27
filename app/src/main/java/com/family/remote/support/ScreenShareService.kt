@@ -95,7 +95,7 @@ class ScreenShareService : Service() {
     private fun startInForeground() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         // M8 (v0.34.0) — channel name/description + title/body resolve through
-        // LangPrefBus (the SessionNotifier pattern), so a non-English user
+        // LangPrefBus (the AskNotifier pattern), so a non-English user
         // reads the ongoing share notification in their app language.
         val lc = LangPrefBus.wrap(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

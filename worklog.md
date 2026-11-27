@@ -4079,3 +4079,15 @@ history → Everything → del_done 验证文案）。
 4. **গেট-ফিক্স ৩**: PlacesScreen-এ material3 TextButton import-বিস্মৃত (CI-ধরা)।
 
 **যাচাই:** CI-গেট টিপে; SessionStaleTest অপরিবর্তিত-সবুজ প্রত্যাশা। **বাকি:** ফেজ ৫-৮।
+
+## §111 — ইউজেবিলিটি-কমপ্লিশন ওয়েভ, ফেজ ৫ — নোটিফিকেশন/নেভ-ইন্টিগ্রিটি + ডেড-কোড অপসারণ (v0.63.0/84)
+
+**পূর্ব-রেকর্ড:** ফাইল — `SessionNotifier.kt` (পুরো ফাইল মুছে ফেলা), `SessionPush.kt` (setup/probeSetup ডেড-সারফেস অপসারণ), `App.kt` (নো-অপ কল + কমেন্ট), `AskNotifier.kt`/`PlaceAlertRepo.kt`/`ScreenShareEngine.kt`/`ScreenShareService.kt`/`ServerClock.kt`/`AndroidManifest.xml` (কমেন্ট-সততা), টেস্ট-ফাইল অপরিবর্তিত। ঝুঁকি — LOW (অপসারণ; আচরণ-ডেল্টা: রানটাইমে শূন্য — নিচে প্রমাণসহ)।
+
+**পরবর্তী-রেকর্ড:**
+1. **SessionNotifier মুছে গেছে** (175 লাইন; অডিট §3.1/§4.5): এর REQUESTED লিসেনারের `start()`-এর কল-সাইট ছিল শূন্য — কোটা-নিয়মে (§75) কেউ কখনো চালু করেনি। ফলে `cachedPendingAsks` সবসময় খালি ছিল এবং App-এর `onAppBackgrounded` কলটি **রানটাইম নো-অপ** ছিল — আচরণ পরিবর্তন শূন্য। ব্যাকগ্রাউন্ডড/নিহত-অ্যাপের আসল কভারেজ = FCM `/notify` ডেটা-পাথ (AskNotifier + Worker) — সেটি অপরিবর্তিত। **কোটা-নোট:** একটি REQUESTED ওয়াচার চালু করা মানে সেশন×২ লিসেনারের সাথে ডুপ্লিকেট — অপসারণই ডিজাইনকৃত-ওভারল্যাপ-ঝুঁকি মেটায়।
+2. **SessionPush ডেড-সারফেস অপসারণ** (অডিট §4.7): `PushSetup` enum + `setup` StateFlow + `probeSetup()` — যে Settings-রো এগুলো পড়ত সেটি কখনো তৈরি হয়নি (কল-সাইট শূন্য); notify/notifyBlocking/retry-worker অপরিবর্তিত।
+3. **কমেন্ট-সততা**: App/AskNotifier/PlaceAlertRepo/ScreenShareEngine/ScreenShareService/ServerClock/Manifest-এর সব পুরনো "SessionNotifier" উল্লেখ বাস্তব কনজিউমার-নামে সংশোধন; manifest-এর ডিফল্ট-চ্যানেল কমেন্ট এখন AskNotifier.ensureChannel-কে নামে (আসল নির্মাতা)। চ্যানেল-তৈরির এজ-কেস (সদ্য-ইনস্টল+শুধু-নোটিফিকেশন-মেসেজ) **পূর্ব-অবস্থাতেও অপরিবর্তিত** — সৎভাবে নথিভুক্ত, এ ওয়েভে নতুন আচরণ যোগ হয়নি।
+4. **ট্রে-রুট পুনরায়-যাচাই**: প্রতিটি ট্রে-নোটিফিকেশন টাইপ → `frs.route` → isResolvable ম্যাট্রিক্স-টেস্টে CI-প্রমাণিত (DeepLinkMatrixTest ২০টি কেস); অজানা টাইপ এখনো নিরাপদ home-ফলব্যাক। শেয়ার-FGS ডিপ-লিংক (ফেজ ১) + place-alert→আসল স্ক্রিন (ফেজ ৩) পরে সবশেষ ডেড-এন্ড মৃত্যু।
+
+**যাচাই:** grep-সেন্সাস — `SessionNotifier`-এর কোনো কোড-রেফারেন্স নেই (কেবল ইতিহাস-কমেন্ট); `probeSetup/PushSetup`-এর রেফারেন্স শূন্য; NotifCenterTest/DeepLinkMatrixTest অপরিবর্তিত-সবুজ প্রত্যাশিত। CI-গেট টিপে। **বাকি:** ফেজ ৬-৮।
