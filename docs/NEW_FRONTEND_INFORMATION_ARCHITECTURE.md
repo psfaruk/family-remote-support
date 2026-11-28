@@ -1,6 +1,6 @@
 # NEW FRONTEND INFORMATION ARCHITECTURE — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** Audit fact: v0.65 already has a disciplined 4-tab shell with route ownership and no dead ends. This document **keeps the sound skeleton, fixes the duplications (F2/F3/F7), adds the onboarding layer, and defines one canonical home per feature**.
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** Audit fact: v0.65 already has a disciplined 4-tab shell with route ownership and no dead ends. This document **keeps the sound skeleton, fixes the duplications (F2/F3/F7), adds the onboarding layer, and defines one canonical home per feature**.
 
 ## 1. Navigation structure (bottom navigation decision)
 

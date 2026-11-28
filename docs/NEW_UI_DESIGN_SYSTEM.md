@@ -1,6 +1,6 @@
 # NEW UI DESIGN SYSTEM — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** The Owner directed a fresh visual concept ("do not blindly reuse the previous Clear Skies appearance"). Three directions are specified; one is recommended with a density-tier mechanism. Tokens replace (not extend) the Clear Skies token set; component APIs and a11y contracts carry over — the redesign is a reskin + density layer on a proven component library (`Buttons/Cards/States/Badges/Chips`), not a rewrite.
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** The Owner directed a fresh visual concept ("do not blindly reuse the previous Clear Skies appearance"). Three directions are specified; one is recommended with a density-tier mechanism. Tokens replace (not extend) the Clear Skies token set; component APIs and a11y contracts carry over — the redesign is a reskin + density layer on a proven component library (`Buttons/Cards/States/Badges/Chips`), not a rewrite.
 
 ## 1. Concept A — "Premium Family Hub"
 

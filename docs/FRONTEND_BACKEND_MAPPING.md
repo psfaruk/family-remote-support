@@ -1,6 +1,6 @@
 # FRONTEND–BACKEND MAPPING — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** The as-is traceability matrix is `CURRENT_STATE_AUDIT.md` §3; this document is the TARGET contract for every UI action that changes or gates state. Doctrine: **the frontend renders backend state; it never fabricates a success that Firestore did not write.**
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** The as-is traceability matrix is `CURRENT_STATE_AUDIT.md` §3; this document is the TARGET contract for every UI action that changes or gates state. Doctrine: **the frontend renders backend state; it never fabricates a success that Firestore did not write.**
 
 ## 1. Action contract table (target)
 

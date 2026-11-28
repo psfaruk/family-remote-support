@@ -1,6 +1,6 @@
 # NEW PRODUCT ARCHITECTURE — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval. No code, rules, or infrastructure changes have been made.**
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook). No code, rules, or infrastructure changes have been made.**
 > Companion docs: `CURRENT_STATE_AUDIT.md` (verified baseline), `NEW_BACKEND_ARCHITECTURE.md`, `NEW_DATABASE_SCHEMA.md`, `WORKFLOW_STATE_MACHINES.md`, `MASTER_USER_JOURNEYS.md`, `NEW_FRONTEND_INFORMATION_ARCHITECTURE.md`, `NEW_UI_DESIGN_SYSTEM.md`.
 
 ## 1. Product vision

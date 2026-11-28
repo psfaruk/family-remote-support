@@ -1,6 +1,6 @@
 # ARCHITECTURE DECISIONS — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** ADR format: Decision · Context · Alternatives · Devil's-advocate counter · What would reverse it. Each ADR is numbered for reference across the doc set.
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** ADR format: Decision · Context · Alternatives · Devil's-advocate counter · What would reverse it. Each ADR is numbered for reference across the doc set.
 
 **ADR-01 — Backend: Option C (Firestore + rules + authoritative Transition Worker).**
 Context: 10-criteria comparison (`NEW_BACKEND_ARCHITECTURE.md` §1); audit found gaps rules cannot express (B1, B3–B6, B11, B13). Alternatives: A (pure Firebase — leaves B1/B13 unfixable), B (modular backend — destroys realtime/quota substrate, fixed hosting cost, 1/10 on migration). Devil's advocate: every Worker endpoint is new attack surface; worker outage now blocks pairing claims (mitigated: pairing needs network anyway; health check + client retry). Reverses if: the family-scale assumptions break (thousands of members per user) or Cloudflare pricing changes — then a dedicated service tier reopens.

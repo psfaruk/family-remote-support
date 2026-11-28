@@ -1,6 +1,6 @@
 # MIGRATION AND COMPATIBILITY PLAN — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** Existing users and data are assumed (never a blank database). No change below deletes user-visible data; every change is additive except one field (`pairingInvitations.token`), which has TTL-based natural expiry and a two-window cutover.
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** Existing users and data are assumed (never a blank database). No change below deletes user-visible data; every change is additive except one field (`pairingInvitations.token`), which has TTL-based natural expiry and a two-window cutover.
 
 ## 1. Old → new schema summary (full per-collection specs in `NEW_DATABASE_SCHEMA.md`)
 

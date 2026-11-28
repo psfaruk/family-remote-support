@@ -1,6 +1,6 @@
 # NEW BACKEND ARCHITECTURE — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** Nothing in this document has been deployed.
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** Nothing in this document has been deployed.
 
 ## 1. Decision: target backend architecture (Options A / B / C)
 

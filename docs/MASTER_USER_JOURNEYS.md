@@ -1,6 +1,6 @@
 # MASTER USER JOURNEYS — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** Every journey is written A→B→C→D with mandatory steps (M), optional steps (O), permission timing (Android permissions requested ONLY at the step that needs them), interruption/resume, and failure/alternative destinations. Deep-link destinations are the tested `notifRouteFor` map (19 event types) plus the onboarding additions.
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** Every journey is written A→B→C→D with mandatory steps (M), optional steps (O), permission timing (Android permissions requested ONLY at the step that needs them), interruption/resume, and failure/alternative destinations. Deep-link destinations are the tested `notifRouteFor` map (19 event types) plus the onboarding additions.
 
 ## 1. First installation journey (NEW)
 

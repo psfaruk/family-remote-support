@@ -1,6 +1,6 @@
 # WORKFLOW STATE MACHINES — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** Machines marked **[as-is]** document verified v0.65 behavior (rules + repos); machines with **[target]** rows include the v2 deltas. Constants table at §8 is the single source for every timeout in the system.
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** Machines marked **[as-is]** document verified v0.65 behavior (rules + repos); machines with **[target]** rows include the v2 deltas. Constants table at §8 is the single source for every timeout in the system.
 
 ## 1. Pairing state machine
 

@@ -1,6 +1,6 @@
 # IMPLEMENTATION ROADMAP — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval. Nothing below has been started.** Phases follow the Master Prompt's dependency order, adjusted by the audit. Every phase carries: scope, files, dependencies, security risk, migration impact, test cases, acceptance criteria, rollback. Rule for every phase: **tests before and after; CI green is necessary but never sufficient; two-device manual checklist items are named per phase** (the Owner's phones — the same doctrine as `TEST_PLAN.md`).
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook). Nothing below has been started.** Phases follow the Master Prompt's dependency order, adjusted by the audit. Every phase carries: scope, files, dependencies, security risk, migration impact, test cases, acceptance criteria, rollback. Rule for every phase: **tests before and after; CI green is necessary but never sufficient; two-device manual checklist items are named per phase** (the Owner's phones — the same doctrine as `TEST_PLAN.md`).
 
 ## Pre-flight (before Phase 1)
 P0.1 Push the unpushed `feature/usability-completion-wave` (needs a fresh PAT; the old one is treated as exposed/revoked) and merge it to main as the v2 baseline. P0.2 Commit the Gradle wrapper (audit Q3). P0.3 Add `android-pr-checks.yml` trigger for the new branch pattern.

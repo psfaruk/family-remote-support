@@ -1,6 +1,6 @@
 # NEW DATABASE SCHEMA — Family Remote Support v2
 
-> Status: **PROPOSAL — awaiting Owner approval.** Current schema verified in `CURRENT_STATE_AUDIT.md` §3; only deltas from the audited v0.65 schema are design changes.
+> Status: **AS-BUILT v2.0.0 (Owner-approved D1–D7, worklog §117; phases 1–13 implemented on feature/v2-implementation — W1 pairing window and the 30-day W2 clock are the only dated items outstanding; deploy/probe/two-device checklist are the Owner's runbook).** Current schema verified in `CURRENT_STATE_AUDIT.md` §3; only deltas from the audited v0.65 schema are design changes.
 > Principle: **no collection is renamed, no document is deleted for convenience, and every change is additive** except the single `pairingInvitations.token` field, which has a two-window cutover plan (`MIGRATION_AND_COMPATIBILITY_PLAN.md` §3).
 
 ## 1. Entity relationship overview
