@@ -41,6 +41,7 @@ import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.StatusBadge
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
@@ -80,6 +81,11 @@ fun SessionsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.sess_open_title),
+            subtitle = stringResource(R.string.sess_recent_title),
+            icon = Icons.Filled.List,
+        )
 
         SectionCard(
             title = stringResource(R.string.sess_open_title),
