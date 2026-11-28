@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.family.remote.support.R
 import com.family.remote.support.ui.LangPrefBus
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.WideOutlinedButton
 
 /**
@@ -78,19 +79,10 @@ fun OnboardingWelcomeScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = stringResource(slide.first),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(slide.second),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+        PremiumPageHeader(
+            title = stringResource(slide.first),
+            subtitle = stringResource(slide.second),
+            icon = Icons.Filled.Favorite,
         )
         Spacer(Modifier.height(24.dp))
         Row(
@@ -217,9 +209,10 @@ fun OnboardingRoleScreen(
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
     ) {
-        Text(
-            text = stringResource(R.string.ob_role_title),
-            style = MaterialTheme.typography.titleLarge,
+        PremiumPageHeader(
+            title = stringResource(R.string.ob_role_title),
+            subtitle = stringResource(R.string.ob_role_both),
+            icon = Icons.Filled.Person,
         )
         Spacer(Modifier.height(16.dp))
 
