@@ -70,6 +70,7 @@ import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.localizedMessage
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.InfoSheet
+import androidx.compose.ui.text.style.TextAlign
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.TextActionButton
 import com.family.remote.support.ui.components.WideOutlinedButton
@@ -601,18 +602,27 @@ private fun TypeBox() {
  * self-preview, assist truth, the dropped-taps banner, and Stop sharing.
  * Auto-stops when the session stops being ACTIVE.
  */
+
+// ── v2 (Phase 8, F3): the ONE live-recipient stack ──────────────────────────
+
+/**
+ * The ONE implementation of the live recipient share stack — info line, the
+ * honest self-preview ("this is what they see"), frame stats, assist truth,
+ * and (optionally) the one-tap assist guide. Consumed by [RecipientShareCard]
+ * (Home + session detail) AND the session flow's LIVE window — the third
+ * copy-pasted stack is gone (audit F3).
+ *
+ * @return whether assist is enabled right now (callers render their own
+ *         dropped-taps banner on it — the flow's window has no banner).
+ */
 @Composable
-fun RecipientShareCard(session: SessionView, user: FirebaseUser) {
+fun LiveRecipientStack(
+    info: String?,
+    frameStats: String?,
+    showAssistGuide: Boolean,
+    centered: Boolean = false,
+): Boolean {
     val context = LocalContext.current
-
-    val engineState by ScreenShareEngine.state.collectAsState()
-    val info by ScreenShareEngine.info.collectAsState()
-    val frameStats by ScreenShareEngine.frameStats.collectAsState()
-    val assistDropped by ScreenShareEngine.assistDropped.collectAsState()
-
-    val sharing = engineState !in setOf(ShareState.IDLE, ShareState.ENDED)
-
-    // Assist truth refreshes the moment the user returns from Settings.
     var assistReady by remember { mutableStateOf(AssistSetup.isAssistEnabled(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -624,6 +634,72 @@ fun RecipientShareCard(session: SessionView, user: FirebaseUser) {
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    var guideOpen by remember { mutableStateOf(false) }
+
+    Text(
+        text = info ?: stringResource(R.string.ss_info_live_share),
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = if (centered) TextAlign.Center else null,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Text(
+        text = stringResource(R.string.ss_preview_label),
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    SelfPreview()
+    if (frameStats != null) {
+        Text(
+            text = frameStats,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = if (centered) TextAlign.Center else null,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    Text(
+        text = stringResource(if (assistReady) R.string.ss_assist_on else R.string.ss_assist_off),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (assistReady) {
+            MaterialTheme.colorScheme.tertiary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        textAlign = if (centered) TextAlign.Center else null,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (showAssistGuide && !assistReady) {
+        WideOutlinedButton(
+            text = stringResource(R.string.btn_turn_on_assist),
+            onClick = { guideOpen = true },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (guideOpen) {
+            com.family.remote.support.AssistSetupGuide(
+                onDismiss = {
+                    guideOpen = false
+                    assistReady = AssistSetup.isAssistEnabled(context)
+                },
+            )
+        }
+    }
+    return assistReady
+}
+
+@Composable
+fun RecipientShareCard(session: SessionView, user: FirebaseUser) {
+    val context = LocalContext.current
+
+    val engineState by ScreenShareEngine.state.collectAsState()
+    val info by ScreenShareEngine.info.collectAsState()
+    val frameStats by ScreenShareEngine.frameStats.collectAsState()
+    val assistDropped by ScreenShareEngine.assistDropped.collectAsState()
+
+    val sharing = engineState !in setOf(ShareState.IDLE, ShareState.ENDED)
+
+    // (The assist truth + its ON_RESUME refresh live inside
+    // LiveRecipientStack — v2 Phase 8, F3.)
 
     // The ONE gate: the system projection consent, launched from the
     // button (user-initiated, exactly as Android requires).
@@ -674,41 +750,15 @@ fun RecipientShareCard(session: SessionView, user: FirebaseUser) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
-                // ── live sharing status ──
-                Text(
-                    text = info ?: stringResource(R.string.ss_info_live_share),
-                    style = MaterialTheme.typography.bodyMedium,
+                // v2 (Phase 8, F3): the ONE live-recipient stack — the same
+                // composable the session flow's LIVE window renders (the
+                // triplicated stack is gone; audit F3).
+                val assistNow = LiveRecipientStack(
+                    info = info,
+                    frameStats = frameStats,
+                    showAssistGuide = false,
                 )
-
-                // ── the honest self-preview ("this is what they see") ──
-                Text(
-                    text = stringResource(R.string.ss_preview_label),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                SelfPreview()
-
-                if (frameStats != null) {
-                    Text(
-                        text = frameStats!!,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                // ── assist truth + the one-tap escape ──
-                Text(
-                    text = stringResource(
-                        if (assistReady) R.string.ss_assist_on else R.string.ss_assist_off
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (assistReady) {
-                        MaterialTheme.colorScheme.tertiary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-                if (!assistReady && assistDropped > 0) {
+                if (!assistNow && assistDropped > 0) {
                     AssistOffBanner()
                 }
 

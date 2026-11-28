@@ -37,6 +37,7 @@ import com.family.remote.support.watchLiveLocation
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
+import com.family.remote.support.ui.components.rememberLiveLocationWatcher
 import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.KindChip
@@ -86,30 +87,13 @@ fun TrackingDetailScreen(
     val name = Nicknames.displayName(context, relId, counterpart, counterpart)
 
     // ── the ONE screen-scoped live-location listener ──
-    var live by remember(rel?.id, rel?.recipientDeviceId) {
-        mutableStateOf<LiveLocationView?>(null)
-    }
-    var watchError by remember(rel?.id) { mutableStateOf<Exception?>(null) }
-    // v0.58 (audit 5.14): a watch failure is retryable — this key restarts
-    // the live-location listener (the DisposableEffect re-runs on change).
-    var watchRetry by remember(rel?.id) { mutableStateOf(0) }
+    // v2 (Phase 8, F2): the ONE shared watcher composable (this block was
+    // the TrackingTab copy's twin — audit F2; keyed retry stays identical).
     val trackedUid = rel?.recipientUid
     val trackedDeviceId = rel?.recipientDeviceId
-    DisposableEffect(trackedUid, trackedDeviceId, watchRetry) {
-        var stop: (() -> Unit)? = null
-        if (!trackedUid.isNullOrBlank() && !trackedDeviceId.isNullOrBlank()) {
-            stop = watchLiveLocation(
-                uid = trackedUid,
-                deviceId = trackedDeviceId,
-                onChange = { view ->
-                    live = view
-                    watchError = null
-                },
-                onError = { e -> watchError = e },
-            )
-        }
-        onDispose { stop?.invoke() }
-    }
+    val watch = rememberLiveLocationWatcher(trackedUid, trackedDeviceId)
+    val live = watch.live
+    val watchError = watch.error
 
     // Rows with a live freshness label tick at 30 s (M8 ticking isolation).
     val now = tickingNow(30_000L)
@@ -162,7 +146,7 @@ fun TrackingDetailScreen(
                     when {
                         watchError != null -> RetryRow(
                             message = describeFirestoreError(context, watchError!!),
-                            onRetry = { watchRetry++ },
+                            onRetry = { watch.retry() },
                         )
                         live == null ->
                             Text(
