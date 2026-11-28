@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.dp
 import com.family.remote.support.PermissionWizard
 import com.family.remote.support.R
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.PremiumPageHeader
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 
 /**
  * ui/add/PermissionsScreen.kt — the post-pairing permission shortcut (W3;
@@ -42,6 +45,11 @@ fun PermissionsScreen(onBack: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.btn_setup),
+            subtitle = stringResource(R.string.perm_route_intro),
+            icon = Icons.Filled.Lock,
+        )
         Text(
             text = stringResource(R.string.perm_route_intro),
             style = MaterialTheme.typography.bodyMedium,

@@ -45,6 +45,7 @@ import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.KindChip
 import com.family.remote.support.ui.components.PresenceBadge
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.StatusBadge
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.relTime
@@ -122,6 +123,11 @@ fun TrackingDetailScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.loc_title),
+            subtitle = name,
+            icon = Icons.Filled.LocationOn,
+        )
 
         if (rel == null) {
             // Honest not-found: revoked/expired/removed links disappear

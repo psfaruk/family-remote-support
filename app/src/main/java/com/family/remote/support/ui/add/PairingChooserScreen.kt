@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.R
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.FeatureCard
 import com.family.remote.support.ui.components.FeatureTone
@@ -73,6 +74,11 @@ fun PairingChooserScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.ph_two_ways_title),
+            subtitle = stringResource(R.string.ph_role_hint),
+            icon = Icons.Filled.Call,
+        )
 
         // ── the two-ways explainer (ⓘ carries the full text) ──
         SectionCard(

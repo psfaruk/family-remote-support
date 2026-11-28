@@ -336,8 +336,8 @@ android {
         // tiers, onboarding layer, account deletion UI, live-surface
         // consolidation, history IFF WITH_HISTORY, notification/privacy
         // integrity. 123 JVM tests.
-        versionCode = 87
-        versionName = "2.0.0"
+        versionCode = 88
+        versionName = "2.0.1"
 
         // Phase 7 — WebRTC screen share ships native .so libraries for all four
         // ABIs; the family fleet is ARM-only, so drop x86/x86_64 to keep the

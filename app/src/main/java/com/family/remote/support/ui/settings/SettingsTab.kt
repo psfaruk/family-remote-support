@@ -67,6 +67,7 @@ import com.family.remote.support.ui.ThemePrefBus
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.LocationSharingControls
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.SettingsTile
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.nav.AppRoutes
@@ -121,6 +122,12 @@ fun SettingsTab(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.nav_settings),
+            subtitle = stringResource(R.string.set_section_prefs),
+            icon = Icons.Filled.Settings,
+        )
+
         // ── 1. Account ──
         SectionCard(title = stringResource(R.string.set_section_account), icon = Icons.Filled.AccountCircle) {
             if (user == null) {

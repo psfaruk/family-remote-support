@@ -47,6 +47,7 @@ import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.home.HomeViewModel
 import com.google.firebase.auth.FirebaseUser
@@ -134,6 +135,11 @@ fun HistoryScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.hist_title),
+            subtitle = stringResource(R.string.hist_ret, name),
+            icon = Icons.Filled.LocationOn,
+        )
         if (rel == null) {
             EmptyState(
                 icon = Icons.Filled.LocationOn,

@@ -50,6 +50,7 @@ import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.FeatureCard
 import com.family.remote.support.ui.components.FeatureTone
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.TextActionButton
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
@@ -137,6 +138,11 @@ fun TrackingTab(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                PremiumPageHeader(
+                    title = stringResource(R.string.nav_tracking),
+                    subtitle = stringResource(R.string.loc_empty_body),
+                    icon = Icons.Filled.LocationOn,
+                )
                 ui.error?.let {
                     ErrorPanel(
                         message = describeFirestoreError(context, it),
@@ -219,6 +225,11 @@ fun TrackingTab(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                PremiumPageHeader(
+                    title = stringResource(R.string.nav_tracking),
+                    subtitle = stringResource(R.string.loc_title),
+                    icon = Icons.Filled.LocationOn,
+                )
                 ui.error?.let {
                     ErrorPanel(
                         message = describeFirestoreError(context, it),

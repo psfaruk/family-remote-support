@@ -48,6 +48,7 @@ import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import kotlinx.coroutines.launch
 
 /**
@@ -99,6 +100,11 @@ fun PlacesScreen(onBack: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.place_my_title),
+            subtitle = stringResource(R.string.place_future_note),
+            icon = Icons.Filled.Place,
+        )
         when {
             loadError != null -> RetryRow(
                 message = describeFirestoreError(context, loadError!!),

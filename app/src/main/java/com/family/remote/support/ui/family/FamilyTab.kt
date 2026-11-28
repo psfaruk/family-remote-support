@@ -29,6 +29,7 @@ import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.home.HomeViewModel
 import com.family.remote.support.ui.home.RelRow
 import com.family.remote.support.ui.nav.AppRoutes
@@ -89,9 +90,10 @@ fun FamilyTab(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // A tab root has no back row (NAVIGATION_MAP §3).
-            Text(
-                text = stringResource(R.string.fam_title),
-                style = MaterialTheme.typography.titleLarge,
+            PremiumPageHeader(
+                title = stringResource(R.string.fam_title),
+                subtitle = stringResource(R.string.devices_info),
+                icon = Icons.Filled.Person,
             )
 
             // ── the family list: this tab's primary content ──

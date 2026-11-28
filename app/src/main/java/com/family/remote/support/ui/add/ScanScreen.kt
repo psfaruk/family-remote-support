@@ -47,6 +47,7 @@ import com.family.remote.support.REL_KIND_GUEST
 import com.family.remote.support.RedemptionException
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.WideOutlinedButton
@@ -91,6 +92,11 @@ fun ScanScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.btn_scan_short),
+            subtitle = stringResource(R.string.ph_role_hint),
+            icon = Icons.Filled.Phone,
+        )
 
         if (redeemed == null) {
             Text(

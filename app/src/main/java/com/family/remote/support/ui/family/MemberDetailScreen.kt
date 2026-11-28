@@ -50,6 +50,7 @@ import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.KindChip
 import com.family.remote.support.ui.components.PresenceBadge
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.SettingsTile
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.presenceMeta
@@ -132,6 +133,11 @@ fun MemberDetailScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.md_conn_title),
+            subtitle = counterpart,
+            icon = Icons.Filled.Person,
+        )
 
         if (rel == null) {
             // Honest not-found: revoked/expired/removed links disappear
