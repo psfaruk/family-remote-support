@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
@@ -67,6 +68,7 @@ import com.family.remote.support.ui.components.IconStatusTile
 import com.family.remote.support.ui.components.KindChip
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.PresenceBadge
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.StatusBadge
 import com.family.remote.support.ui.components.StatusTone
@@ -166,14 +168,10 @@ fun HomeTab(
             val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
             val who = user.displayName?.takeIf { it.isNotBlank() }
                 ?: user.email ?: stringResource(R.string.home_not_signed_in)
-            Text(
-                text = stringResource(R.string.home_greeting, stringResource(timeGreetingRes(hour)), who),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                text = stringResource(R.string.home_signed_in_as, user.email ?: ""),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            PremiumPageHeader(
+                title = stringResource(R.string.home_greeting, stringResource(timeGreetingRes(hour)), who),
+                subtitle = stringResource(R.string.home_signed_in_as, user.email ?: ""),
+                icon = Icons.Filled.Home,
             )
 
             // ── non-fatal listener error (data still on screen) ──
