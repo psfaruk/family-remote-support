@@ -71,7 +71,6 @@ import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.tickingNow
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
