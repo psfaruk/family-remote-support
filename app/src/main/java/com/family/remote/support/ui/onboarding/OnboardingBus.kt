@@ -34,11 +34,13 @@ object Onboarding {
     /**
      * The role's ONLY effect: the default density tier (B+'s two-tier
      * system). "Supported person" → the senior tier (18 sp body / 64 dp
-     * targets); "Supporting family" → the standard tier. Both remain a
-     * Settings toggle away — nothing is locked.
+     * targets); "Supporting family" → the standard tier; skip/null/unknown
+     * keeps the SENIOR default (the product's binding constraint — the
+     * elder persona is who the app defaults to, never silently downgraded).
+     * Both remain a Settings toggle away — nothing is locked.
      */
     fun roleToDefaultTier(role: String?): DensityPrefBus.Tier =
-        if (role == ROLE_SUPPORTED) DensityPrefBus.Tier.SENIOR else DensityPrefBus.Tier.STANDARD
+        if (role == ROLE_SUPPORTING) DensityPrefBus.Tier.STANDARD else DensityPrefBus.Tier.SENIOR
 
     const val ROLE_SUPPORTED = "supported"
     const val ROLE_SUPPORTING = "supporting"
