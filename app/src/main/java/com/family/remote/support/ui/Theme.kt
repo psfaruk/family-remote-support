@@ -23,17 +23,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * ui/Theme.kt — the v2 master palette ("Morning Light", Concept B+ —
- * NEW_UI_DESIGN_SYSTEM.md §2/§4/§5, ADR-05, Owner-approved).
+ * ui/Theme.kt — Premium Blue visual identity.
  *
- * The identity swap the Owner directed ("do not blindly reuse the previous
- * Clear Skies appearance"): a WARM paper-and-ink family surface with a calm
- * teal primary — senior-first, night-shift-safe (no blue-rich dark surfaces),
- * and distinct from the retired blue identity. Component APIs are UNCHANGED
- * (the redesign is a reskin + density layer on the proven component library,
- * not a rewrite): every screen still draws through
- * `MaterialTheme.colorScheme.*` ONLY — hardcoded colors on screens stay
- * forbidden (the ONE sanctioned exception: SecureQrPlate's black-on-white).
+ * The approved redesign uses a restrained navy-blue primary, cool neutral
+ * surfaces, muted green secondary states, and a warm gold attention accent.
+ * Component APIs, navigation, persistence, and feature logic remain unchanged:
+ * every screen continues to consume MaterialTheme.colorScheme roles, so this
+ * single token update consistently reskins the complete app without touching
+ * Firebase, pairing, location, notification, or WebRTC behavior.
  *
  * The DENSITY TIER (B+'s two-tier system) is the second axis:
  *   • SENIOR (default): body 18/26, label 15/20, 64 dp primary targets —
@@ -50,91 +47,85 @@ import kotlinx.coroutines.flow.asStateFlow
  * CompositionLocals — neither is a Material3 role.
  */
 
-// ── Palette — "Morning Light" (Concept B) ─────────────────────────────────
+// ── Palette — Premium Blue ────────────────────────────────────────────────
 
 private val LightColors = lightColorScheme(
-    // primary: the calm teal (non-clinical, professional-warm)
-    primary = Color(0xFF0E6E5C),
+    primary = Color(0xFF2F4A6E),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFC7EBDF),
-    onPrimaryContainer = Color(0xFF07271F),
-    // secondary: the muted sage companion (presence / secondary chips)
-    secondary = Color(0xFF4E7A6B),
+    primaryContainer = Color(0xFFE5ECF5),
+    onPrimaryContainer = Color(0xFF182B45),
+    secondary = Color(0xFF5E8B7E),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD9EDE5),
-    onSecondaryContainer = Color(0xFF1B362E),
-    // tertiary: the amber attention accent (countdowns, unread, warm accents)
-    tertiary = Color(0xFFC97B12),
+    secondaryContainer = Color(0xFFDDEBE5),
+    onSecondaryContainer = Color(0xFF203A33),
+    tertiary = Color(0xFFB98A2F),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFF5E1C0),
-    onTertiaryContainer = Color(0xFF3A2603),
-    // alert (spec token `alert`)
-    error = Color(0xFFB3424E),
+    tertiaryContainer = Color(0xFFF3E8CE),
+    onTertiaryContainer = Color(0xFF3D2B0C),
+    error = Color(0xFFC04444),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFF6DBDE),
-    onErrorContainer = Color(0xFF4A0F14),
-    // warm paper surfaces
-    background = Color(0xFFFAF6EF),
-    onBackground = Color(0xFF23211C),
+    errorContainer = Color(0xFFF8DEDE),
+    onErrorContainer = Color(0xFF541919),
+    background = Color(0xFFF7F8FA),
+    onBackground = Color(0xFF182230),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF23211C),
-    surfaceVariant = Color(0xFFEFE9DE),
-    onSurfaceVariant = Color(0xFF6B6455),
+    onSurface = Color(0xFF182230),
+    surfaceVariant = Color(0xFFF0F3F7),
+    onSurfaceVariant = Color(0xFF667085),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8F3EA),
-    surfaceContainer = Color(0xFFF2EDE2),
-    surfaceContainerHigh = Color(0xFFECE6DA),
-    surfaceContainerHighest = Color(0xFFE6E0D2),
-    outline = Color(0xFF8A8272),
-    outlineVariant = Color(0xFFE5DFD3),
-    inverseSurface = Color(0xFF2A2620),
-    inverseOnSurface = Color(0xFFEDE7DC),
-    inversePrimary = Color(0xFF34D6BC),
+    surfaceContainerLow = Color(0xFFFAFBFC),
+    surfaceContainer = Color(0xFFF3F5F8),
+    surfaceContainerHigh = Color(0xFFEBEFF4),
+    surfaceContainerHighest = Color(0xFFE3E8EF),
+    outline = Color(0xFF8B96A6),
+    outlineVariant = Color(0xFFDCE2EA),
+    inverseSurface = Color(0xFF263548),
+    inverseOnSurface = Color(0xFFF1F4F8),
+    inversePrimary = Color(0xFFB8CBE3),
     scrim = Color(0xFF000000),
 )
 
 private val DarkColors = darkColorScheme(
-    // warm charcoal dark (night-shift-safe: no blue-rich surfaces)
-    primary = Color(0xFF34D6BC), // text-safe lift of the teal
-    onPrimary = Color(0xFF0B241F),
-    primaryContainer = Color(0xFF0F4A3E),
-    onPrimaryContainer = Color(0xFFB7EBDD),
-    secondary = Color(0xFFA3C4B6),
-    onSecondary = Color(0xFF12281F),
-    secondaryContainer = Color(0xFF27473D),
-    onSecondaryContainer = Color(0xFFCFE7DC),
-    tertiary = Color(0xFFE0A94E),
-    onTertiary = Color(0xFF2A1B04),
-    tertiaryContainer = Color(0xFF6B4E14),
-    onTertiaryContainer = Color(0xFFF5DFB8),
-    error = Color(0xFFE58A93),
-    onError = Color(0xFF3B0A10),
-    errorContainer = Color(0xFF6E2228),
-    onErrorContainer = Color(0xFFF8D8DC),
-    background = Color(0xFF1E1B17), // warm charcoal
-    onBackground = Color(0xFFEDE7DC), // paper text lifted
-    surface = Color(0xFF2A2620), // dark paper
-    onSurface = Color(0xFFEDE7DC),
-    surfaceVariant = Color(0xFF33302A),
-    onSurfaceVariant = Color(0xFFB0A897),
-    surfaceContainerLowest = Color(0xFF191713),
-    surfaceContainerLow = Color(0xFF23201B),
-    surfaceContainer = Color(0xFF2A2620),
-    surfaceContainerHigh = Color(0xFF33302A),
-    surfaceContainerHighest = Color(0xFF3B372F),
-    outline = Color(0xFF8A8272),
-    outlineVariant = Color(0xFF4A443A),
-    inverseSurface = Color(0xFFEDE7DC),
-    inverseOnSurface = Color(0xFF2A2620),
-    inversePrimary = Color(0xFF0E6E5C),
+    primary = Color(0xFFB8CBE3),
+    onPrimary = Color(0xFF1B304A),
+    primaryContainer = Color(0xFF304967),
+    onPrimaryContainer = Color(0xFFE5ECF5),
+    secondary = Color(0xFFA8C9BC),
+    onSecondary = Color(0xFF18372E),
+    secondaryContainer = Color(0xFF31594D),
+    onSecondaryContainer = Color(0xFFDDEBE5),
+    tertiary = Color(0xFFE2BE72),
+    onTertiary = Color(0xFF3A2A0D),
+    tertiaryContainer = Color(0xFF5A451D),
+    onTertiaryContainer = Color(0xFFF3E8CE),
+    error = Color(0xFFF09A9A),
+    onError = Color(0xFF4A1717),
+    errorContainer = Color(0xFF6B2B2B),
+    onErrorContainer = Color(0xFFFFDEDE),
+    background = Color(0xFF101923),
+    onBackground = Color(0xFFE7EDF5),
+    surface = Color(0xFF172330),
+    onSurface = Color(0xFFE7EDF5),
+    surfaceVariant = Color(0xFF263545),
+    onSurfaceVariant = Color(0xFFB1BECE),
+    surfaceContainerLowest = Color(0xFF0C141D),
+    surfaceContainerLow = Color(0xFF131F2B),
+    surfaceContainer = Color(0xFF172330),
+    surfaceContainerHigh = Color(0xFF202F3F),
+    surfaceContainerHighest = Color(0xFF2A3A4B),
+    outline = Color(0xFF8493A5),
+    outlineVariant = Color(0xFF3B4B5D),
+    inverseSurface = Color(0xFFE7EDF5),
+    inverseOnSurface = Color(0xFF172330),
+    inversePrimary = Color(0xFF2F4A6E),
     scrim = Color(0xFF000000),
 )
 
-/** Amber attention color (permission panels, countdowns) — light variant. */
-private val LightWarning = Color(0xFFC97B12)
+/** Gold attention color (permission panels, countdowns) — light variant. */
+private val LightWarning = Color(0xFFB98A2F)
 
-/** Amber attention color — dark variant. */
-private val DarkWarning = Color(0xFFE0A94E)
+/** Gold attention color — dark variant. */
+private val DarkWarning = Color(0xFFE2BE72)
 
 /**
  * The warning tone, provided by [AppTheme]. Screens read it as
@@ -270,7 +261,7 @@ val LocalDensityTier = staticCompositionLocalOf { DensityPrefBus.Tier.SENIOR }
 /**
  * The one theme every screen composes inside. Resolves the persisted theme
  * mode and density tier against live flows (a Settings change applies
- * immediately — no restart), then installs the Morning Light palette, the
+ * immediately — no restart), then installs the Premium Blue palette, the
  * tier's type scale, the shape ladder, and the warning/clay tones. Explicit
  * [mode]/[tier] callers (previews) still win.
  */
