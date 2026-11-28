@@ -942,4 +942,15 @@
     <string name="home_first_body">एक फ़ोन जोड़ें — स्क्रीन और लोकेशन में एक-दूसरे की मदद करें, हमेशा अनुमति लेकर।</string>
     <string name="home_first_cta">परिवार जोड़ें</string>
     <string name="ob_done_note">इसे कभी भी सेटिंग से बदल सकते हैं।</string>
+    <string name="del_desc">24 घंटे के इंतज़ार के बाद आपकी प्रोफ़ाइल, स्थान और लिंक हट जाएँगे। परिवार को ईमानदारी से सूचित किया जाएगा।</string>
+    <string name="del_typed_hint">पुष्टि के लिए DELETE लिखें</string>
+    <string name="del_pending_t">हटाना निर्धारित</string>
+    <string name="del_pending_b">%1$s के बाद आपका खाता हट जाएगा। तब तक आप नीचे से रद्द कर सकते हैं — बाद में यह स्थायी होगा।</string>
+    <string name="del_cancel_cta">हटाना रद्द करें</string>
+    <string name="del_cancelled_ok">हटाना रद्द — कुछ भी हटाया नहीं गया।</string>
+    <string name="del_failed_offline">हटाने सेवा से संपर्क नहीं हुआ। कनेक्शन जाँचकर पुनः प्रयास करें।</string>
+    <string name="md_grant_loc_t">इस सदस्य के साथ मेरा लोकेशन साझा करें</string>
+    <string name="md_grant_loc_d">चुनें कि वे कितनी देर तक आपका स्थान देख सकते हैं।</string>
+    <string name="md_grant_done">इस सदस्य के लिए लोकेशन साझा सेट हो गया।</string>
+    <string name="md_revoke_typed_b">पुष्टि के लिए %1$s लिखें। यह परिवार लिंक स्थायी रूप से समाप्त कर देता है; सदस्य चुपचाप हटाया नहीं जाता।</string>
 </resources>

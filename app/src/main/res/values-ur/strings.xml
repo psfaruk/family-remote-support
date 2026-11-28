@@ -942,4 +942,15 @@
     <string name="home_first_body">ایک فون جوڑیں — اسکرین اور لوکیشن میں ایک دوسرے کی مدد کریں، ہمیشہ اجازت لے کر۔</string>
     <string name="home_first_cta">اپنا خاندان جوڑیں</string>
     <string name="ob_done_note">اسے کسی بھی وقت سیٹنگز میں بدل سکتے ہیں۔</string>
+    <string name="del_desc">24 گھنٹے کے انتظار کے بعد آپ کی پروفائل، مقامات اور لنکس حذف ہو جائیں گے۔ خاندان کو دیانتداری سے بتایا جائے گا۔</string>
+    <string name="del_typed_hint">تصدیق کے لیے DELETE لکھیں</string>
+    <string name="del_pending_t">حذف شیڈول ہو گیا</string>
+    <string name="del_pending_b">%1$s کے بعد آپ کا اکاؤنٹ حذف ہو جائے گا۔ اس سے پہلے آپ نیچے سے منسوخ کر سکتے ہیں — بعد میں یہ مستقل ہوگا۔</string>
+    <string name="del_cancel_cta">حذف منسوخ کریں</string>
+    <string name="del_cancelled_ok">حذف منسوخ — کچھ بھی ہٹایا نہیں گیا۔</string>
+    <string name="del_failed_offline">حذف کی سروس تک رسائی نہ ہو سکی۔ کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="md_grant_loc_t">اس ممبر کے ساتھ اپنی لوکیشن شیئر کریں</string>
+    <string name="md_grant_loc_d">چنئیں کہ وہ آپ کہاں ہیں کتنی دیر دیکھ سکتے ہیں۔</string>
+    <string name="md_grant_done">اس ممبر کے لیے لوکیشن شیئرنگ سیٹ ہو گئی۔</string>
+    <string name="md_revoke_typed_b">تصدیق کے لیے %1$s لکھیں۔ یہ فیملی لنک مستقل طور پر ختم کرتا ہے؛ ممبر خاموشی سے ہٹایا نہیں جاتا۔</string>
 </resources>

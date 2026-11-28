@@ -941,4 +941,15 @@
     <string name="home_first_body">Vincula un teléfono — ayudaos con pantalla y ubicación, siempre con permiso.</string>
     <string name="home_first_cta">Conecta tu familia</string>
     <string name="ob_done_note">Puedes cambiarlo cuando quieras en Ajustes.</string>
+    <string name="del_desc">Borra tu perfil, ubicaciones y enlaces tras 24 horas. Tu familia es informada con honestidad.</string>
+    <string name="del_typed_hint">Escribe ELIMINAR para confirmar</string>
+    <string name="del_pending_t">Eliminación programada</string>
+    <string name="del_pending_b">Tu cuenta se eliminará después de %1$s. Puedes cancelar abajo hasta entonces — después será permanente.</string>
+    <string name="del_cancel_cta">Cancelar eliminación</string>
+    <string name="del_cancelled_ok">Eliminación cancelada — no se borró nada.</string>
+    <string name="del_failed_offline">No se pudo contactar al servicio. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="md_grant_loc_t">Compartir mi ubicación con este miembro</string>
+    <string name="md_grant_loc_d">Elige cuánto tiempo pueden ver dónde estás.</string>
+    <string name="md_grant_done">Compartir ubicación configurado para este miembro.</string>
+    <string name="md_revoke_typed_b">Escribe %1$s para confirmar. Esto termina el vínculo familiar de forma permanente; el miembro no se elimina en silencio.</string>
 </resources>

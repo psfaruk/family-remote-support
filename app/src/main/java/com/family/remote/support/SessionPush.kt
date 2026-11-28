@@ -187,7 +187,7 @@ object SessionPush {
      * v0.62 (usability phase 5): the BE5 setup/probe surface is deleted —
      * the Settings row that would read it never shipped (zero call
      * sites), so its state flow was pure dead weight. */
-    private suspend fun workerUrl(forceConfigRefresh: Boolean = false): String? {
+    internal suspend fun workerUrl(forceConfigRefresh: Boolean = false): String? {
         val now = System.currentTimeMillis()
         if (!forceConfigRefresh) {
             val cached = cachedUrl

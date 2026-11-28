@@ -1011,4 +1011,15 @@
     <string name="home_first_body">Pair one phone to help each other with screens and location — always with permission.</string>
     <string name="home_first_cta">Connect your family</string>
     <string name="ob_done_note">You can change this anytime in Settings.</string>
+    <string name="del_desc">Deletes your profile, locations and links after a 24-hour wait. Your family is notified honestly (links show as revoked).</string>
+    <string name="del_typed_hint">Type DELETE to confirm</string>
+    <string name="del_pending_t">Deletion scheduled</string>
+    <string name="del_pending_b">Your account will be deleted after %1$s. You can cancel below until then — after that, deletion is permanent.</string>
+    <string name="del_cancel_cta">Cancel deletion</string>
+    <string name="del_cancelled_ok">Deletion cancelled — nothing was removed.</string>
+    <string name="del_failed_offline">Couldn\'t reach the deletion service. Check your connection and try again.</string>
+    <string name="md_grant_loc_t">Share my location with this member</string>
+    <string name="md_grant_loc_d">Pick how long they may see where you are.</string>
+    <string name="md_grant_done">Location sharing set up for this member.</string>
+    <string name="md_revoke_typed_b">Type %1$s to confirm. This permanently ends the family link; the member is not silently removed.</string>
 </resources>

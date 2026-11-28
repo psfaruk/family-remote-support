@@ -941,4 +941,15 @@
     <string name="home_first_body">Pasangkan satu telepon — saling membantu dengan layar dan lokasi, selalu dengan izin.</string>
     <string name="home_first_cta">Hubungkan keluarga Anda</string>
     <string name="ob_done_note">Ubah kapan saja di Pengaturan.</string>
+    <string name="del_desc">Profil, lokasi, dan tautan Anda dihapus setelah jeda 24 jam. Keluarga diberi tahu dengan jujur.</string>
+    <string name="del_typed_hint">Ketik DELETE untuk konfirmasi</string>
+    <string name="del_pending_t">Penghapusan terjadwal</string>
+    <string name="del_pending_b">Akun Anda akan dihapus setelah %1$s. Anda dapat membatalkannya di bawah hingga saat itu — setelahnya permanen.</string>
+    <string name="del_cancel_cta">Batalkan penghapusan</string>
+    <string name="del_cancelled_ok">Penghapusan dibatalkan — tidak ada yang dihapus.</string>
+    <string name="del_failed_offline">Tidak dapat menghubungi layanan penghapusan. Periksa koneksi dan coba lagi.</string>
+    <string name="md_grant_loc_t">Bagikan lokasi saya dengan anggota ini</string>
+    <string name="md_grant_loc_d">Pilih berapa lama mereka boleh melihat lokasi Anda.</string>
+    <string name="md_grant_done">Berbagi lokasi diatur untuk anggota ini.</string>
+    <string name="md_revoke_typed_b">Ketik %1$s untuk konfirmasi. Ini mengakhiri tautan keluarga secara permanen; anggota tidak dihapus diam-diam.</string>
 </resources>

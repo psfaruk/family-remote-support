@@ -942,4 +942,15 @@
     <string name="home_first_body">एक फोन जोड्नुहोस् — स्क्रिन र स्थानमा एक-अर्कालाई सहयोग गर्नुहोस्, सधैं अनुमति लिई।</string>
     <string name="home_first_cta">परिवार जोड्नुहोस्</string>
     <string name="ob_done_note">यसलाई कुनै पनि बेला सेटिङबाट बदल्न सकिन्छ।</string>
+    <string name="del_desc">२४ घण्टा प्रतीक्षापछि तपाईंको प्रोफाइल, स्थान र लिंक मेटिनेछ। परिवारलाई इमान्दारिताका साथ जानकारी दिइनेछ।</string>
+    <string name="del_typed_hint">पुष्टि गर्न DELETE लेख्नुहोस्</string>
+    <string name="del_pending_t">मेटाउने कार्यक्रम राखियो</string>
+    <string name="del_pending_b">तपाईंको खाता %1$s पछि मेटिनेछ। त्यसअघि तल रद्द गर्न सक्नुहुन्छ — पछि यो स्थायी हुन्छ।</string>
+    <string name="del_cancel_cta">मेटाउने रद्द गर्नुहोस्</string>
+    <string name="del_cancelled_ok">मेटाउने रद्द भयो — केही पनि हटाइएन।</string>
+    <string name="del_failed_offline">मेटाउने सेवामा पुग्न सकिएन। कनेक्सन जाँची फेरि प्रयास गर्नुहोस्।</string>
+    <string name="md_grant_loc_t">यो सदस्यसँग मेरो स्थान साझा गर्नुहोस्</string>
+    <string name="md_grant_loc_d">उनीहरूले तपाईंको स्थान कति समय हेर्न सक्छन् छान्नुहोस्।</string>
+    <string name="md_grant_done">यो सदस्यका लागि स्थान साझेदारी सेट गरियो।</string>
+    <string name="md_revoke_typed_b">पुष्टि गर्न %1$s लेख्नुहोस्। यसले परिवारको लिंक स्थायी रूपमा अन्त्य गर्छ; सदस्य चुपचाप हटाइँदैन।</string>
 </resources>

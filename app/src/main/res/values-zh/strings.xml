@@ -940,4 +940,15 @@
     <string name="home_first_body">连接一部手机——在屏幕和位置上互相帮助，且始终需要许可。</string>
     <string name="home_first_cta">连接家人</string>
     <string name="ob_done_note">可随时在设置中更改。</string>
+    <string name="del_desc">24小时等待后删除您的资料、位置与连接。家人将收到如实通知。</string>
+    <string name="del_typed_hint">输入 DELETE 以确认</string>
+    <string name="del_pending_t">已计划删除</string>
+    <string name="del_pending_b">您的账号将于 %1$s 后删除。在此之前可在下方取消——之后将不可撤销。</string>
+    <string name="del_cancel_cta">取消删除</string>
+    <string name="del_cancelled_ok">删除已取消——未移除任何内容。</string>
+    <string name="del_failed_offline">无法连接删除服务。请检查网络后重试。</string>
+    <string name="md_grant_loc_t">与这位成员共享我的位置</string>
+    <string name="md_grant_loc_d">选择他们可以看到您位置的时间。</string>
+    <string name="md_grant_done">已为该成员设置位置共享。</string>
+    <string name="md_revoke_typed_b">输入 %1$s 以确认。这将永久结束家庭连接；成员不会被悄悄移除。</string>
 </resources>

@@ -941,4 +941,15 @@
     <string name="home_first_body">Koppeln Sie ein Telefon — helfen Sie einander mit Bildschirm und Standort, immer mit Erlaubnis.</string>
     <string name="home_first_cta">Verbinden Sie Ihre Familie</string>
     <string name="ob_done_note">Jederzeit in den Einstellungen änderbar.</string>
+    <string name="del_desc">Profil, Standorte und Verbindungen werden nach 24 Stunden gelöscht. Ihre Familie wird ehrlich informiert.</string>
+    <string name="del_typed_hint">Geben Sie zur Bestätigung DELETE ein</string>
+    <string name="del_pending_t">Löschung geplant</string>
+    <string name="del_pending_b">Ihr Konto wird nach %1$s gelöscht. Bis dahin können Sie unten abbrechen — danach ist es endgültig.</string>
+    <string name="del_cancel_cta">Löschung abbrechen</string>
+    <string name="del_cancelled_ok">Löschung abgebrochen — nichts wurde entfernt.</string>
+    <string name="del_failed_offline">Löschdienst nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.</string>
+    <string name="md_grant_loc_t">Meinen Standort mit diesem Mitglied teilen</string>
+    <string name="md_grant_loc_d">Wählen Sie, wie lange sie Ihren Standort sehen dürfen.</string>
+    <string name="md_grant_done">Standortfreigabe für dieses Mitglied eingerichtet.</string>
+    <string name="md_revoke_typed_b">Geben Sie %1$s zur Bestätigung ein. Dies beendet die Familienverbindung endgültig; das Mitglied wird nicht still entfernt.</string>
 </resources>

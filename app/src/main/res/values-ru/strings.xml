@@ -942,4 +942,15 @@
     <string name="home_first_body">Подключите один телефон — помогайте друг другу с экраном и геолокацией, всегда с разрешения.</string>
     <string name="home_first_cta">Подключите семью</string>
     <string name="ob_done_note">Изменить можно в любой момент в настройках.</string>
+    <string name="del_desc">Профиль, геоданные и связи удалятся после 24-часового ожидания. Семья честно узнает об этом.</string>
+    <string name="del_typed_hint">Введите DELETE для подтверждения</string>
+    <string name="del_pending_t">Удаление запланировано</string>
+    <string name="del_pending_b">Аккаунт будет удалён после %1$s. До этого можно отменить ниже — потом удаление станет необратимым.</string>
+    <string name="del_cancel_cta">Отменить удаление</string>
+    <string name="del_cancelled_ok">Удаление отменено — ничего не удалено.</string>
+    <string name="del_failed_offline">Не удалось связаться со службой удаления. Проверьте связь и попробуйте снова.</string>
+    <string name="md_grant_loc_t">Поделиться моей геолокацией с этим членом</string>
+    <string name="md_grant_loc_d">Выберите, как долго они могут видеть, где вы.</string>
+    <string name="md_grant_done">Передача геолокации для этого члена настроена.</string>
+    <string name="md_revoke_typed_b">Введите %1$s для подтверждения. Это навсегда разорвёт семейную связь; участник не исчезает молча.</string>
 </resources>

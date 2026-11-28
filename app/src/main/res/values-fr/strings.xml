@@ -941,4 +941,15 @@
     <string name="home_first_body">Appairez un téléphone — aidez-vous via l\'écran et la position, toujours avec autorisation.</string>
     <string name="home_first_cta">Connectez votre famille</string>
     <string name="ob_done_note">Modifiable à tout moment dans les paramètres.</string>
+    <string name="del_desc">Supprime votre profil, positions et liens après 24 h. Votre famille est informée honnêtement.</string>
+    <string name="del_typed_hint">Tapez DELETE pour confirmer</string>
+    <string name="del_pending_t">Suppression programmée</string>
+    <string name="del_pending_b">Votre compte sera supprimé après %1$s. Vous pouvez annuler ci-dessous jusque-là — ensuite, c\'est définitif.</string>
+    <string name="del_cancel_cta">Annuler la suppression</string>
+    <string name="del_cancelled_ok">Suppression annulée — rien n\'a été effacé.</string>
+    <string name="del_failed_offline">Service de suppression injoignable. Vérifiez la connexion et réessayez.</string>
+    <string name="md_grant_loc_t">Partager ma position avec ce membre</string>
+    <string name="md_grant_loc_d">Choisissez pendant combien de temps ils peuvent vous localiser.</string>
+    <string name="md_grant_done">Partage de position configuré pour ce membre.</string>
+    <string name="md_revoke_typed_b">Tapez %1$s pour confirmer. Cela met fin définitivement au lien familial ; le membre n\'est pas supprimé en silence.</string>
 </resources>

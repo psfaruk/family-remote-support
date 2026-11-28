@@ -941,4 +941,15 @@
     <string name="home_first_body">1台のスマートフォンを接続しましょう。画面と位置情報で、常に許可を得て助け合えます。</string>
     <string name="home_first_cta">家族を接続</string>
     <string name="ob_done_note">設定からいつでも変更できます。</string>
+    <string name="del_desc">24時間の待機後にプロフィール、位置情報、リンクが削除されます。家族には正直に通知されます。</string>
+    <string name="del_typed_hint">確認するには DELETE と入力</string>
+    <string name="del_pending_t">削除予定</string>
+    <string name="del_pending_b">アカウントは %1$s 後に削除されます。それまでは下でキャンセルできます。以降は取り消せません。</string>
+    <string name="del_cancel_cta">削除をキャンセル</string>
+    <string name="del_cancelled_ok">削除をキャンセルしました。何も削除されていません。</string>
+    <string name="del_failed_offline">削除サービスに接続できません。接続を確認して再試行してください。</string>
+    <string name="md_grant_loc_t">このメンバーと位置情報を共有</string>
+    <string name="md_grant_loc_d">自分の位置を見られる期間を選択します。</string>
+    <string name="md_grant_done">このメンバーの位置情報共有を設定しました。</string>
+    <string name="md_revoke_typed_b">確認するには %1$s と入力します。家族とのリンクは永久に終了し、メンバーが黙って消えることはありません。</string>
 </resources>

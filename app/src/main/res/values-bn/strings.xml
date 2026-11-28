@@ -937,4 +937,15 @@
     <string name="home_first_body">একটি ফোন যুক্ত করুন — স্ক্রিন ও লোকেশনে একে অপরকে সাহায্য করুন, সবসময় অনুমতি নিয়ে।</string>
     <string name="home_first_cta">পরিবার যুক্ত করুন</string>
     <string name="ob_done_note">যেকোনো সময় সেটিংস থেকে বদলাতে পারবেন।</string>
+    <string name="del_desc">২৪ ঘণ্টা অপেক্ষার পরে আপনার প্রোফাইল, লোকেশন ও লিংক মুছে যাবে। পরিবার সৎভাবে জানতে পারবে (লিংক বাতিল দেখাবে)।</string>
+    <string name="del_typed_hint">নিশ্চিত করতে DELETE লিখুন</string>
+    <string name="del_pending_t">মুছে ফেলা নির্ধারিত</string>
+    <string name="del_pending_b">%1$s পরে আপনার অ্যাকাউন্ট মুছে যাবে। তার আগে নিচে থেকে বাতিল করতে পারেন — পরে মুছে ফেলা চিরস্থায়ী।</string>
+    <string name="del_cancel_cta">মুছে ফেলা বাতিল করুন</string>
+    <string name="del_cancelled_ok">মুছে ফেলা বাতিল — কিছুই সরানো হয়নি।</string>
+    <string name="del_failed_offline">মুছে ফেলার সেবায় পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="md_grant_loc_t">এই সদস্যের সাথে আমার লোকেশন শেয়ার করুন</string>
+    <string name="md_grant_loc_d">কতক্ষণ তারা আপনার অবস্থান দেখতে পারবে তা বাছুন।</string>
+    <string name="md_grant_done">এই সদস্যের জন্য লোকেশন শেয়ার সেট হয়েছে।</string>
+    <string name="md_revoke_typed_b">নিশ্চিত করতে %1$s লিখুন। এটি পরিবারের লিংক চিরস্থায়ীভাবে শেষ করে; সদস্য নীরবে সরে যায় না।</string>
 </resources>

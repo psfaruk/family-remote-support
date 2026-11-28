@@ -942,4 +942,15 @@
     <string name="home_first_body">اربط هاتفًا واحدًا — ساعدوا بعضكم بالشاشة والموقع، وبإذن دائمًا.</string>
     <string name="home_first_cta">اربط عائلتك</string>
     <string name="ob_done_note">يمكنك تغيير هذا في أي وقت من الإعدادات.</string>
+    <string name="del_desc">تُحذف ملفك ومواقعك وروابطك بعد انتظار 24 ساعة، وتُخبر عائلتك بصدق.</string>
+    <string name="del_typed_hint">اكتب DELETE للتأكيد</string>
+    <string name="del_pending_t">الحذف مجدول</string>
+    <string name="del_pending_b">سيُحذف حسابك بعد %1$s. يمكنك الإلغاء أدناه حتى ذلك الحين — بعده يصبح الحذف نهائيًا.</string>
+    <string name="del_cancel_cta">إلغاء الحذف</string>
+    <string name="del_cancelled_ok">أُلغي الحذف — لم يُحذف شيء.</string>
+    <string name="del_failed_offline">تعذر الوصول لخدمة الحذف. تحقق من الاتصال وأعد المحاولة.</string>
+    <string name="md_grant_loc_t">شارك موقعي مع هذا العضو</string>
+    <string name="md_grant_loc_d">اختر المدة التي يمكنهم فيها رؤية موقعك.</string>
+    <string name="md_grant_done">تم إعداد مشاركة الموقع لهذا العضو.</string>
+    <string name="md_revoke_typed_b">اكتب %1$s للتأكيد. يُنهي هذا رابط العائلة نهائيًا؛ ولا يُحذف العضو بصمت.</string>
 </resources>

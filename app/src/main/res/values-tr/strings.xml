@@ -942,4 +942,15 @@
     <string name="home_first_body">Bir telefon eşleştirin — ekran ve konumda birbirinize yardım edin, her zaman izinle.</string>
     <string name="home_first_cta">Ailenizi bağlayın</string>
     <string name="ob_done_note">Bunu istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz.</string>
+    <string name="del_desc">Profiliniz, konumlarınız ve bağlantılarınız 24 saat sonra silinir. Aileniz dürüstçe bilgilendirilir.</string>
+    <string name="del_typed_hint">Onaylamak için DELETE yazın</string>
+    <string name="del_pending_t">Silme planlandı</string>
+    <string name="del_pending_b">Hesabınız %1$s sonra silinecek. O zamana kadar aşağıdan iptal edebilirsiniz — sonrasında kalıcıdır.</string>
+    <string name="del_cancel_cta">Silmeyi iptal et</string>
+    <string name="del_cancelled_ok">Silme iptal edildi — hiçbir şey kaldırılmadı.</string>
+    <string name="del_failed_offline">Silme servisine ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="md_grant_loc_t">Konumumu bu üyeyle paylaş</string>
+    <string name="md_grant_loc_d">Konumunuzu ne kadar süre görebileceklerini seçin.</string>
+    <string name="md_grant_done">Bu üye için konum paylaşımı ayarlandı.</string>
+    <string name="md_revoke_typed_b">Onaylamak için %1$s yazın. Bu, aile bağlantısını kalıcı olarak sonlandırır; üye sessizce kaldırılmaz.</string>
 </resources>

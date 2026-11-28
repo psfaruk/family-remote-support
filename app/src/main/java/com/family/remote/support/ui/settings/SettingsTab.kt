@@ -24,7 +24,13 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Warning
+import com.family.remote.support.DeletionRepo
+import androidx.compose.material.icons.filled.Warning
+import com.family.remote.support.DeletionRepo
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -41,6 +47,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -122,6 +129,11 @@ fun SettingsTab(
                 ProfileRow(user)
                 Spacer(Modifier.heightIn(min = 8.dp))
                 EditNameSection(user)
+                Spacer(Modifier.heightIn(min = 8.dp))
+                // v2 (Phase 6, B13): the account lifecycle end — typed
+                // confirmation, 24 h server-side grace, honest pending state
+                // re-derived from the user doc marker, cancellable pre-cascade.
+                DeletionSection(user)
             }
         }
 
@@ -220,6 +232,134 @@ fun SettingsTab(
                 onClick = onSignOut,
                 danger = true,
             )
+        }
+    }
+}
+
+// ── v2 (Phase 6): account deletion (ADR-13) ──────────────────────────────────
+
+/**
+ * The deletion tier: a row + typed-confirmation dialog (the Worker re-checks
+ * the literal), and — while the 24 h grace marker stands — the honest pending
+ * panel with its single Cancel action. The marker state is re-derived from
+ * the user doc (ONE bounded self-read, only while this section composes).
+ */
+@Composable
+private fun DeletionSection(user: FirebaseUser) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var open by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
+    var pendingUntil by remember { mutableStateOf<Long?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    // The honest pending state (survives restarts — the marker is server-side).
+    LaunchedEffect(user.uid) {
+        pendingUntil = DeletionRepo.readPending(context)
+    }
+
+    if (pendingUntil != null) {
+        val until = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+            .format(java.util.Date(pendingUntil!! + 24L * 60 * 60 * 1000))
+        SettingsTile(
+            title = stringResource(R.string.del_pending_t),
+            desc = stringResource(R.string.del_pending_b, until),
+            icon = Icons.Filled.Warning,
+        )
+        WideOutlinedButton(
+            text = stringResource(R.string.del_cancel_cta),
+            enabled = !busy,
+            onClick = {
+                scope.launch {
+                    busy = true
+                    when (val r = DeletionRepo.cancelDeletion()) {
+                        is DeletionRepo.Outcome.Cancelled -> {
+                            pendingUntil = null
+                            note = context.getString(R.string.del_cancelled_ok)
+                        }
+                        is DeletionRepo.Outcome.Failed ->
+                            note = context.getString(R.string.del_failed_offline) + " (" + r.message + ")"
+                        else -> {}
+                    }
+                    busy = false
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else {
+        SettingsTile(
+            title = stringResource(R.string.del_title),
+            desc = stringResource(R.string.del_desc),
+            icon = Icons.Filled.Delete,
+            onClick = { open = true },
+        )
+    }
+    note?.let {
+        Text(
+            text = it,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    if (open) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { open = false; typed = "" }) {
+            androidx.compose.material3.Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+            ) {
+                Column(Modifier.padding(20.dp)) {
+                    Text(
+                        text = stringResource(R.string.del_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Spacer(Modifier.heightIn(min = 8.dp))
+                    Text(
+                        text = stringResource(R.string.del_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.heightIn(min = 12.dp))
+                    androidx.compose.material3.OutlinedTextField(
+                        value = typed,
+                        onValueChange = { typed = it },
+                        label = { Text(stringResource(R.string.del_typed_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.heightIn(min = 12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.material3.TextButton(onClick = { open = false; typed = "" }) {
+                            Text(stringResource(R.string.set_cancel))
+                        }
+                        androidx.compose.material3.TextButton(
+                            enabled = typed.trim().uppercase() == DeletionRepo.CONFIRM_LITERAL && !busy,
+                            onClick = {
+                                scope.launch {
+                                    busy = true
+                                    when (val r = DeletionRepo.requestDeletion(typed)) {
+                                        is DeletionRepo.Outcome.Requested -> {
+                                            pendingUntil = r.graceUntilMillis
+                                            open = false
+                                        }
+                                        is DeletionRepo.Outcome.Failed ->
+                                            note = context.getString(R.string.del_failed_offline) + " (" + r.message + ")"
+                                        else -> {}
+                                    }
+                                    typed = ""
+                                    busy = false
+                                }
+                            },
+                        ) {
+                            Text(
+                                text = stringResource(R.string.del_title),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
