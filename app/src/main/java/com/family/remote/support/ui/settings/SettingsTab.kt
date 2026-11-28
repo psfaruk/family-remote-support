@@ -24,8 +24,13 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Warning
+import com.family.remote.support.DeletionRepo
+import com.family.remote.support.LocationSharingPrefs
+import com.family.remote.support.Nicknames
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,6 +46,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -87,6 +93,7 @@ import kotlinx.coroutines.tasks.await
 @Composable
 fun SettingsTab(
     user: FirebaseUser?,
+    homeVm: com.family.remote.support.ui.home.HomeViewModel,
     onOpenRoute: (String) -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
@@ -122,6 +129,11 @@ fun SettingsTab(
                 ProfileRow(user)
                 Spacer(Modifier.heightIn(min = 8.dp))
                 EditNameSection(user)
+                Spacer(Modifier.heightIn(min = 8.dp))
+                // v2 (Phase 6, B13): the account lifecycle end — typed
+                // confirmation, 24 h server-side grace, honest pending state
+                // re-derived from the user doc marker, cancellable pre-cascade.
+                DeletionSection(user)
             }
         }
 
@@ -153,11 +165,11 @@ fun SettingsTab(
                 title = stringResource(R.string.loc_share_title),
                 desc = stringResource(R.string.set_loc_now),
                 icon = Icons.Filled.LocationOn,
-                onClick = { locOpen = !locOpen },
+                // v2 (F7 — placement matrix): the Location tab's My-sharing
+                // card is the ONE canonical surface; Settings LINKS there
+                // instead of embedding a second copy of the controls.
+                onClick = { onOpenRoute(AppRoutes.TRACKING) },
             )
-            if (locOpen) {
-                LocationSharingControls()
-            }
             SettingsTile(
                 title = stringResource(R.string.set_perm_info),
                 desc = if (perms.allDone) stringResource(R.string.set_perm_alldone)
@@ -179,10 +191,28 @@ fun SettingsTab(
             )
         }
         if (privacyOpen) {
-            LongTextDialog(
-                title = stringResource(R.string.set_privacy),
-                body = stringResource(R.string.privacy_body),
-                onDismiss = { privacyOpen = false },
+            // v2 (Phase 11): the privacy dialog is now the LIVE "what is
+            // being shared" list — open sessions from the shared listener
+            // cache + this phone's location grants (no new listeners; the
+            // static policy text rides below it, unchanged).
+            AlertDialog(
+                onDismissRequest = { privacyOpen = false },
+                title = { Text(stringResource(R.string.priv_live_t)) },
+                text = {
+                    androidx.compose.foundation.layout.Column {
+                        if (user != null) PrivacyNowLines(user, homeVm)
+                        Text(
+                            text = stringResource(R.string.privacy_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = { privacyOpen = false }) {
+                        Text(stringResource(R.string.cmn_ok))
+                    }
+                },
             )
         }
         if (rulesOpen) {
@@ -220,6 +250,134 @@ fun SettingsTab(
                 onClick = onSignOut,
                 danger = true,
             )
+        }
+    }
+}
+
+// ── v2 (Phase 6): account deletion (ADR-13) ──────────────────────────────────
+
+/**
+ * The deletion tier: a row + typed-confirmation dialog (the Worker re-checks
+ * the literal), and — while the 24 h grace marker stands — the honest pending
+ * panel with its single Cancel action. The marker state is re-derived from
+ * the user doc (ONE bounded self-read, only while this section composes).
+ */
+@Composable
+private fun DeletionSection(user: FirebaseUser) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var open by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
+    var pendingUntil by remember { mutableStateOf<Long?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    // The honest pending state (survives restarts — the marker is server-side).
+    LaunchedEffect(user.uid) {
+        pendingUntil = DeletionRepo.readPending(context)
+    }
+
+    if (pendingUntil != null) {
+        val until = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+            .format(java.util.Date(pendingUntil!! + 24L * 60 * 60 * 1000))
+        SettingsTile(
+            title = stringResource(R.string.del_pending_t),
+            desc = stringResource(R.string.del_pending_b, until),
+            icon = Icons.Filled.Warning,
+        )
+        WideOutlinedButton(
+            text = stringResource(R.string.del_cancel_cta),
+            enabled = !busy,
+            onClick = {
+                scope.launch {
+                    busy = true
+                    when (val r = DeletionRepo.cancelDeletion()) {
+                        is DeletionRepo.Outcome.Cancelled -> {
+                            pendingUntil = null
+                            note = context.getString(R.string.del_cancelled_ok)
+                        }
+                        is DeletionRepo.Outcome.Failed ->
+                            note = context.getString(R.string.del_failed_offline) + " (" + r.message + ")"
+                        else -> {}
+                    }
+                    busy = false
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else {
+        SettingsTile(
+            title = stringResource(R.string.del_title),
+            desc = stringResource(R.string.del_desc),
+            icon = Icons.Filled.Delete,
+            onClick = { open = true },
+        )
+    }
+    note?.let {
+        Text(
+            text = it,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    if (open) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { open = false; typed = "" }) {
+            androidx.compose.material3.Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+            ) {
+                Column(Modifier.padding(20.dp)) {
+                    Text(
+                        text = stringResource(R.string.del_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Spacer(Modifier.heightIn(min = 8.dp))
+                    Text(
+                        text = stringResource(R.string.del_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.heightIn(min = 12.dp))
+                    androidx.compose.material3.OutlinedTextField(
+                        value = typed,
+                        onValueChange = { typed = it },
+                        label = { Text(stringResource(R.string.del_typed_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.heightIn(min = 12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.material3.TextButton(onClick = { open = false; typed = "" }) {
+                            Text(stringResource(R.string.set_cancel))
+                        }
+                        androidx.compose.material3.TextButton(
+                            enabled = typed.trim().uppercase() == DeletionRepo.CONFIRM_LITERAL && !busy,
+                            onClick = {
+                                scope.launch {
+                                    busy = true
+                                    when (val r = DeletionRepo.requestDeletion(typed)) {
+                                        is DeletionRepo.Outcome.Requested -> {
+                                            pendingUntil = r.graceUntilMillis
+                                            open = false
+                                        }
+                                        is DeletionRepo.Outcome.Failed ->
+                                            note = context.getString(R.string.del_failed_offline) + " (" + r.message + ")"
+                                        else -> {}
+                                    }
+                                    typed = ""
+                                    busy = false
+                                }
+                            },
+                        ) {
+                            Text(
+                                text = stringResource(R.string.del_title),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -412,12 +570,6 @@ private fun ThemeOptionRow(
 // ── 4. Preferences: language ───────────────────────────────────────────────
 
 /** Native display names for [LangPrefBus.availableTags] (order matches). */
-private val LANGUAGE_NAMES = mapOf(
-    "en" to "English", "bn" to "বাংলা", "hi" to "हिन्दी", "ar" to "العربية",
-    "es" to "Español", "fr" to "Français", "pt" to "Português", "ru" to "Русский",
-    "id" to "Bahasa Indonesia", "ur" to "اردو", "tr" to "Türkçe", "de" to "Deutsch",
-    "zh" to "中文", "ja" to "日本語", "ne" to "नेपाली",
-)
 
 @Composable
 private fun LanguageSection() {
@@ -427,7 +579,7 @@ private fun LanguageSection() {
 
     SettingsTile(
         title = stringResource(R.string.set_section_lang),
-        desc = LANGUAGE_NAMES[currentTag] ?: currentTag,
+        desc = LangPrefBus.languageNames[currentTag] ?: currentTag,
         icon = Icons.Filled.Edit,
         onClick = { open = true },
     )
@@ -460,13 +612,16 @@ private fun LanguageSection() {
                                     onClick = {
                                         LangPrefBus.persist(context, tag)
                                         open = false
-                                        (context as? Activity)?.recreate()
+                                        // v2 (F9): no Activity.recreate() flash —
+                                        // MainActivity's LocalContext override
+                                        // re-resolves every string the moment the
+                                        // tag flow flips.
                                     },
                                 ),
                         ) {
                             RadioButton(selected = tag == currentTag, onClick = null)
                             Text(
-                                text = LANGUAGE_NAMES[tag] ?: tag,
+                                text = LangPrefBus.languageNames[tag] ?: tag,
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }
@@ -548,3 +703,44 @@ private fun postTestNotification(context: android.content.Context) {
 }
 
 private const val TEST_NOTIFICATION_ID = 475001
+
+// ── v2 (Phase 11): the live "what is being shared" lines ───────────────────
+
+/**
+ * Screen + location truth, from the app's own live state (ADR-08: render
+ * the backend's truth, never fabricate): open sessions come from the shared
+ * HomeViewModel listener cache (passed via [ui]); location grants from this
+ * phone's last-grant mirror (LocationSharingPrefs — the My-sharing card's
+ * same source, the rules-fenced write's local echo).
+ */
+@Composable
+private fun PrivacyNowLines(user: FirebaseUser, vm: com.family.remote.support.ui.home.HomeViewModel) {
+    val context = LocalContext.current
+    val ui by vm.ui.collectAsState()
+    val open = ui.sessions.filter { it.status == "ACTIVE" || it.status == "REQUESTED" }
+    val screenLine = when (val s = open.firstOrNull()) {
+        null -> stringResource(R.string.priv_none)
+        else -> {
+            val counterpart = if (s.recipientUid == user.uid) s.helperEmail else s.recipientEmail
+            Nicknames.displayName(context, s.relId, counterpart, counterpart)
+        }
+    }
+    val granted = LocationSharingPrefs.authzRecipients(context)
+    val locLine = if (granted.isEmpty()) {
+        stringResource(R.string.priv_none)
+    } else {
+        granted.joinToString(", ") { (uid, _) ->
+            val rel = ui.rels.firstOrNull { r -> r.helperUid == uid }
+            val email = rel?.let { r -> if (r.recipientUid == user.uid) r.helperEmail else r.recipientEmail } ?: uid
+            Nicknames.displayName(context, rel?.id ?: "", email, email)
+        }
+    }
+    Text(
+        text = stringResource(R.string.priv_screen_now, screenLine),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Text(
+        text = stringResource(R.string.priv_loc_now, locLine),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}

@@ -215,6 +215,13 @@ fun HomeTab(
                 AwaitingCard(outgoingAsk, vm)
             }
 
+            // ── v2 (Phase 5, journey §1): the first-family card ──
+            // F1's fix: a brand-new user's Home says WHAT to do first — ONE
+            // primary action (guided pairing), never a bare empty grid.
+            if (ui.rels.isEmpty()) {
+                FirstFamilyCard(onOpenRoute = onOpenRoute)
+            }
+
             // ── 2×2 status grid ──
             StatusGridCard(
                 perms = perms,
@@ -856,4 +863,45 @@ internal fun FinishedSessionRow(
         onClick = { onOpenRoute(AppRoutes.homeSession(session.id)) },
         trailing = { StatusBadge(session.status) },
     )
+}
+
+
+// ── v2 (Phase 5): the first-family card (journey §1) ──────────────────────
+
+/**
+ * The honest empty state: what a family app does first — connect the first
+ * phone. ONE primary action (the pairing chooser); the status grid below
+ * keeps showing its honest "pair a phone" tiles (never removed, just no
+ * longer the ONLY thing on screen).
+ */
+@Composable
+private fun FirstFamilyCard(onOpenRoute: (String) -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.home_first_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.home_first_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            BigButton(
+                text = stringResource(R.string.home_first_cta),
+                onClick = { onOpenRoute(AppRoutes.ADD) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }

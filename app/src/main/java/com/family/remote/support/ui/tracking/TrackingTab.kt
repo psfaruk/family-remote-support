@@ -45,6 +45,7 @@ import com.family.remote.support.watchLiveLocation
 import com.family.remote.support.ui.components.AppChip
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.EmptyState
+import com.family.remote.support.ui.components.rememberLiveLocationWatcher
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LocationSharingControls
@@ -148,7 +149,9 @@ fun TrackingTab(
                     body = stringResource(R.string.loc_empty_body),
                 )
                 BigButton(
-                    text = stringResource(R.string.nav_add_device),
+                    // v2 (F10): the dedicated empty-state CTA — nav_add_device
+                    // is the pairing chooser's label, not this screen's.
+                    text = stringResource(R.string.loc_empty_cta),
                     onClick = { onOpenRoute(AppRoutes.ADD) },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -167,27 +170,13 @@ fun TrackingTab(
             val selected = ui.rels.firstOrNull { it.id == selectedRelId }
                 ?: ui.rels.first()
 
-            var live by remember(selected.id) { mutableStateOf<LiveLocationView?>(null) }
-            var watchError by remember(selected.id) { mutableStateOf<Exception?>(null) }
-            // Keyed restart on failure — the TrackingDetailScreen pattern.
-            var watchRetry by remember(selected.id) { mutableStateOf(0) }
+            // v2 (Phase 8, F2): the ONE shared watcher composable (this
+            // block used to be TrackingDetailScreen's copy — audit F2).
             val trackedUid = selected.recipientUid
             val trackedDeviceId = selected.recipientDeviceId
-            DisposableEffect(trackedUid, trackedDeviceId, watchRetry) {
-                var stop: (() -> Unit)? = null
-                if (!trackedUid.isNullOrBlank() && !trackedDeviceId.isNullOrBlank()) {
-                    stop = watchLiveLocation(
-                        uid = trackedUid,
-                        deviceId = trackedDeviceId,
-                        onChange = { view ->
-                            live = view
-                            watchError = null
-                        },
-                        onError = { e -> watchError = e },
-                    )
-                }
-                onDispose { stop?.invoke() }
-            }
+            val watch = rememberLiveLocationWatcher(trackedUid, trackedDeviceId)
+            val live = watch.live
+            val watchError = watch.error
 
             val now = tickingNow(30_000L)
             val counterpart = if (selected.helperUid == user.uid) {
@@ -211,7 +200,7 @@ fun TrackingTab(
                     ) {
                         RetryRow(
                             message = describeFirestoreError(context, watchError!!),
-                            onRetry = { watchRetry++ },
+                            onRetry = { watch.retry() },
                         )
                     }
                 } else {

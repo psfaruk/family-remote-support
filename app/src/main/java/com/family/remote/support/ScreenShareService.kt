@@ -12,6 +12,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.family.remote.support.ui.LangPrefBus
 import com.family.remote.support.ui.nav.AppRoutes
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +41,15 @@ class ScreenShareService : Service() {
     // engine-state collector (multiple start commands = duplicate
     // collectors, each calling stopSelf() on IDLE). One watcher per instance.
     private var engineWatchStarted = false
+
+    // v2 (Phase 3, B4): the session-DOC watchdog — the capture used to rely
+    // on the composed UI reacting to a status flip; backgrounded, the
+    // mediaProjection FGS could keep capturing past sessionEndsAt (rules
+    // only fence NEW signaling). The SERVICE now owns the stop: the moment
+    // the doc is no longer honestly ACTIVE (flip, or expiry + the sweep's
+    // 60 s grace), the engine round is torn down (role-guarded) and the
+    // service stops. ONE single-doc listener, tied to this FGS lifetime.
+    private var sessionWatch: ListenerRegistration? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -79,10 +89,41 @@ class ScreenShareService : Service() {
                 }
             }
         }
+        // v2 (Phase 3, B4) — the doc watchdog (started once per start; a
+        // re-start replaces the old registration).
+        sessionWatch?.remove()
+        sessionWatch = watchSessionDoc(sessionId) {
+            ScreenShareEngine.stopRecipientFromService()
+            stopSelf()
+        }
         return Service.START_NOT_STICKY
     }
 
+    /**
+     * v2 (Phase 3, B4): the Fb-backed watchdog listener — ONE single-doc
+     * listener for the live share, tied to this FGS lifetime. Pure decision
+     * in [SessionWatchdog]; the Firebase-facing factory lives HERE so the
+     * test suite stays zero-Firebase by construction. Time is
+     * ServerClock-corrected (a raw device clock must never decide this —
+     * the same discipline every stale check uses).
+     */
+    private fun watchSessionDoc(
+        sessionId: String,
+        onStop: () -> Unit,
+    ): ListenerRegistration =
+        Fb.db
+            .collection("supportSessions")
+            .document(sessionId)
+            .addSnapshotListener { snap, _ ->
+                if (snap == null || !snap.exists()) return@addSnapshotListener
+                val status = snap.getString("status")
+                val endsAt = snap.getTimestamp("sessionEndsAt")?.toDate()?.time
+                if (SessionWatchdog.shouldStop(status, endsAt, ServerClock.now())) onStop()
+            }
+
     override fun onDestroy() {
+        sessionWatch?.remove()
+        sessionWatch = null
         serviceScope.cancel()
         // v0.21.0 (audit): ROLE-GUARDED stop — this service only owns the
         // RECIPIENT round. The old unconditional stopRecipient() tore down

@@ -5,6 +5,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.activity.enableEdgeToEdge
 import com.family.remote.support.ui.AppTheme
 import com.family.remote.support.ui.LangPrefBus
@@ -57,7 +60,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AppTheme {
-                RootShell()
+                // v2 (F9): LIVE language switch — no Activity.recreate() flash.
+                // attachBaseContext wraps the COLD-START context; this override
+                // re-wraps composition's LocalContext keyed on the persisted
+                // tag, so the moment LangPrefBus.persist lands, every
+                // stringResource re-resolves in the new language (the flow
+                // drives recomposition; the tray notifiers already pick the
+                // change up through their own wrap()).
+                val baseCtx = androidx.compose.ui.platform.LocalContext.current
+                val langTag by LangPrefBus.tag.collectAsState()
+                val localized = remember(langTag) { LangPrefBus.wrap(baseCtx) }
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalContext provides localized,
+                ) {
+                    RootShell()
+                }
             }
         }
     }

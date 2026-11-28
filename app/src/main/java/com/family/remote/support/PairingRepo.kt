@@ -391,6 +391,43 @@ suspend fun cancelInvitation(invId: String) {
  */
 suspend fun redeemCode(context: Context, user: FirebaseUser, rawCode: String): RelationshipView {
     val code = parsePairingCode(context, rawCode)
+
+    // v2 (Phase 7, T1/B1 — ADR-07): the claim goes to the trust-tier Worker
+    // FIRST (hashed + rate-limited + transactional server-side). A worker
+    // that ANSWERED is authoritative — its business verdicts (wrong token,
+    // expired, already used, rate-limited) surface directly and never fall
+    // back (that would undo the B1 fix). Only an unreachable/not-configured
+    // worker falls through to the proven client transaction (the W1 window:
+    // both paths alive for mixed-version families — MIGRATION §3).
+    when (val r = ClaimApi.claim(context, user, code.invitationId, code.token)) {
+        is ClaimApi.Result.Claimed -> {
+            val w = r.relationship
+            return RelationshipView(
+                id = w.id,
+                helperUid = w.helperUid,
+                helperEmail = w.helperEmail,
+                recipientUid = w.recipientUid,
+                recipientEmail = w.recipientEmail,
+                recipientDeviceId = w.recipientDeviceId,
+                recipientDeviceModel = w.recipientDeviceModel,
+                status = w.status,
+                kind = w.kind,
+                guestExpiresAtMillis = w.guestExpiresAtMillis,
+            )
+        }
+        is ClaimApi.Result.Failure -> {
+            val res = ClaimApi.errorToRes(r.http)
+            val msg = when (res) {
+                R.string.err_code_not_found ->
+                    context.getString(res, code.invitationId.length)
+                null -> context.getString(R.string.err_claim_conflict)
+                else -> context.getString(res)
+            }
+            throw RedemptionException(msg)
+        }
+        ClaimApi.Result.UseClientFallback -> { /* W1 client transaction below */ }
+    }
+
     val tokenHash = sha256Hex(code.token)
     val db = Fb.db
     return db.runTransaction { tx ->

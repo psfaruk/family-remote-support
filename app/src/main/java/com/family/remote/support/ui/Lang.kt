@@ -47,6 +47,14 @@ object LangPrefBus {
         "id", "ur", "tr", "de", "zh", "ja", "ne",
     )
 
+    /** Native names for the picker rows (v2: shared by Settings AND onboarding). */
+    val languageNames = mapOf(
+        "en" to "English", "bn" to "বাংলা", "hi" to "हिन्दी", "ar" to "العربية",
+        "es" to "Español", "fr" to "Français", "pt" to "Português", "ru" to "Русский",
+        "id" to "Bahasa Indonesia", "ur" to "اردو", "tr" to "Türkçe", "de" to "Deutsch",
+        "zh" to "中文", "ja" to "日本語", "ne" to "नेपाली",
+    )
+
     private val _tag = MutableStateFlow(DEFAULT_TAG)
 
     /** The live choice; updates the moment [persist] writes. */

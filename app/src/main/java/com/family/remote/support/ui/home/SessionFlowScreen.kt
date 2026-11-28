@@ -64,13 +64,14 @@ import com.family.remote.support.localizedMessage
 import com.family.remote.support.readPermChecklist
 import com.family.remote.support.requestBatteryExemption
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.home.LiveRecipientStack
+import com.family.remote.support.ui.components.EventBannerHost
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.tickingNow
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -140,6 +141,7 @@ fun SessionFlowScreen(
     user: FirebaseUser,
     vm: HomeViewModel,
     onExit: () -> Unit,
+    onOpenRoute: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val ui by vm.ui.collectAsState()
@@ -163,7 +165,11 @@ fun SessionFlowScreen(
         }
     }
 
-    // ── live permission state: ON_RESUME + poll while the flow is open ──
+    // ── live permission state: ON_RESUME + per-window refresh (F11 fix) ──
+    // The old 1.2 s poll ran for the WHOLE flow — including the LIVE window,
+    // where no permission can change. Every real permission change flows
+    // through ON_RESUME (grant dialogs / settings return) or a window
+    // transition of this very state machine; both are now covered.
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -174,13 +180,6 @@ fun SessionFlowScreen(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-    LaunchedEffect(Unit) {
-        while (true) {
-            // Binder-backed reads hop to IO (the v0.44.0 wizard pattern).
-            perms = withContext(Dispatchers.IO) { readPermChecklist(context) }
-            delay(1_200)
-        }
     }
 
     // ── the engine's own truth drives SHARE ↔ LIVE ──
@@ -208,6 +207,12 @@ fun SessionFlowScreen(
         else -> null // DENIED / EXPIRED / ENDED / CANCELLED → exit below
     }
 
+    // v2 (F11): re-read the checklist exactly when the state machine moves
+    // to a new window (the binder reads hop to IO — the v0.44.0 pattern).
+    LaunchedEffect(win) {
+        perms = withContext(Dispatchers.IO) { readPermChecklist(context) }
+    }
+
     // The session is gone (answered elsewhere, ended, timed out) → leave
     // the flow once; Home shows the honest follow-up state.
     LaunchedEffect(sessionId, status) {
@@ -220,6 +225,17 @@ fun SessionFlowScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // v2 (F8): the flow's OWN banner slot — the shell suppresses its
+            // banner on immersive routes (by design), which used to make
+            // events during a live flow invisible. The flow still owns its
+            // full-screen permission windows — the banner only ever appears
+            // above them, never inside the projection consent itself.
+            EventBannerHost(
+                onOpenRoute = onOpenRoute,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            Box(modifier = Modifier.weight(1f)) {
         when {
             session == null && fetching -> FlowChrome(stepNo = null) {
                 Box(
@@ -269,6 +285,8 @@ fun SessionFlowScreen(
                 }
             }
         }
+            } // Box (banner slot + flow body)
+        } // Column
     }
 }
 
@@ -636,18 +654,8 @@ private fun LiveWindow(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    // Assist truth refreshes the moment the user returns from Settings.
-    var assistReady by remember { mutableStateOf(AssistSetup.isAssistEnabled(context)) }
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                assistReady = AssistSetup.isAssistEnabled(context)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
+    // (The assist truth + its ON_RESUME refresh live inside
+    // LiveRecipientStack — v2 Phase 8, F3.)
 
     val helperName =
         Nicknames.displayName(context, session.relId, session.helperEmail, session.helperEmail)
@@ -682,61 +690,17 @@ private fun LiveWindow(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-        Text(
-            text = info ?: stringResource(R.string.ss_info_live_share),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
+        // v2 (Phase 8, F3): the ONE live-recipient stack — the same
+        // composable RecipientShareCard renders; this window's third copy
+        // of the stack is gone (audit F3). The assist truth is always
+        // visible here (the ASSIST window was skippable, the truth is not);
+        // the one-tap guide rides showAssistGuide = true.
+        LiveRecipientStack(
+            info = info,
+            frameStats = frameStats,
+            showAssistGuide = true,
+            centered = true,
         )
-
-        Text(
-            text = stringResource(R.string.ss_preview_label),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        SelfPreview()
-
-        if (frameStats != null) {
-            Text(
-                text = frameStats,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        // ── assist truth + the one-tap escape (always visible here —
-        // the ASSIST window was skippable, the truth is not) ──
-        Text(
-            text = stringResource(
-                if (assistReady) R.string.ss_assist_on else R.string.ss_assist_off
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (assistReady) {
-                MaterialTheme.colorScheme.tertiary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (!assistReady) {
-            var guideOpen by remember { mutableStateOf(false) }
-            WideOutlinedButton(
-                text = stringResource(R.string.btn_turn_on_assist),
-                onClick = { guideOpen = true },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (guideOpen) {
-                com.family.remote.support.AssistSetupGuide(
-                    onDismiss = {
-                        guideOpen = false
-                        assistReady = AssistSetup.isAssistEnabled(context)
-                    },
-                )
-            }
-        }
 
         Text(
             text = stringResource(R.string.sf_live_next),

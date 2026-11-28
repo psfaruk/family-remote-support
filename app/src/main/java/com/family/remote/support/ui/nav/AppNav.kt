@@ -82,7 +82,11 @@ import com.family.remote.support.ui.components.EventBannerHost
 import com.family.remote.support.ui.family.FamilyTab
 import com.family.remote.support.ui.home.HomeTab
 import com.family.remote.support.ui.home.HomeViewModel
-import com.family.remote.support.ui.home.MemberDetailScreen
+import com.family.remote.support.ui.family.MemberDetailScreen
+import com.family.remote.support.ui.onboarding.OnboardingBus
+import com.family.remote.support.ui.onboarding.Onboarding
+import com.family.remote.support.ui.onboarding.OnboardingRoleScreen
+import com.family.remote.support.ui.onboarding.OnboardingWelcomeScreen
 import com.family.remote.support.ui.home.SessionDetailScreen
 import com.family.remote.support.ui.home.SessionFlowScreen
 import com.family.remote.support.ui.home.SessionsScreen
@@ -165,6 +169,11 @@ object AppRoutes {
 
     // Tab SETTINGS
     const val SETTINGS = "settings"
+
+    // v2 (Phase 5, ADR-14): the ONLY route additions in v2 — the onboarding
+    // subtree, reached once (flag-gated start destination).
+    const val ONBOARDING_WELCOME = "onboarding/welcome"
+    const val ONBOARDING_ROLE = "onboarding/role"
 
     // Bell target (NAVIGATION_MAP §2 — root-level, outside the four tabs).
     const val NOTIFICATIONS = "notifications"
@@ -292,10 +301,25 @@ fun RootShell() {
     // AskNotifier's deep-link bus: cold start parked the route before
     // composition; a tap on a live app re-fires it via onNewIntent.
     // Consume exactly once, then navigate — never a dead end.
+    // v2 (Phase 4, ADR-08): the deep link passes the WorkflowValidator FIRST
+    // — a destination whose business state moved on (ENDED session flow,
+    // revoked relationship's map) lands on that state's HONEST next screen.
     LaunchedEffect(nav) {
         DeepLinks.pending.collect { pending ->
             if (!pending.isNullOrBlank()) {
-                goRoute(nav, pending)
+                val state = homeVm.ui.value
+                val verdict = WorkflowValidator.validate(
+                    pending,
+                    sessionStatusById = { id ->
+                        (state.sessions.firstOrNull { it.id == id }
+                            ?: state.finished.firstOrNull { it.id == id })?.status
+                    },
+                    relStatusById = { relId -> state.rels.firstOrNull { it.id == relId }?.status },
+                )
+                when (verdict) {
+                    is WorkflowValidator.Verdict.Allow -> goRoute(nav, pending)
+                    is WorkflowValidator.Verdict.Redirect -> goRoute(nav, verdict.route)
+                }
                 DeepLinks.consume()
             }
         }
@@ -650,9 +674,14 @@ private fun AppNavHost(
 ) {
     val go: (String) -> Unit = remember(nav) { { route -> goRoute(nav, route) } }
     val back: () -> Unit = remember(nav) { { nav.popBackStack() } }
+    // v2 (Phase 5): the flag-gated start — a returning user goes straight
+    // HOME; a first-timer lands on the welcome screen (journey §1).
+    val start = androidx.compose.ui.platform.LocalContext.current.let { ctx ->
+        remember(nav) { Onboarding.startRoute(OnboardingBus.isDone(ctx)) }
+    }
     NavHost(
         navController = nav,
-        startDestination = AppRoutes.HOME,
+        startDestination = start,
         modifier = modifier,
         enterTransition = { fadeIn(tween(TAB_MS)) },
         exitTransition = { fadeOut(tween(TAB_MS)) },
@@ -660,6 +689,33 @@ private fun AppNavHost(
         popExitTransition = { fadeOut(tween(TAB_MS)) },
     ) {
         // ── Tab HOME (W2: the REAL screens, one shared HomeViewModel) ───
+        // ── v2 (Phase 5): the onboarding subtree (once; flag-gated start) ──
+        composable(AppRoutes.ONBOARDING_WELCOME) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            OnboardingWelcomeScreen(
+                onNext = { go(AppRoutes.ONBOARDING_ROLE) },
+                onSkip = {
+                    // Word-of-mouth users: flag set, straight to Home (the
+                    // senior tier stays the default).
+                    OnboardingBus.markDone(ctx, role = null)
+                    nav.navigate(AppRoutes.HOME) {
+                        popUpTo(AppRoutes.ONBOARDING_WELCOME) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(AppRoutes.ONBOARDING_ROLE) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            OnboardingRoleScreen(
+                onChoose = { role ->
+                    OnboardingBus.markDone(ctx, role)
+                    nav.navigate(AppRoutes.HOME) {
+                        popUpTo(AppRoutes.ONBOARDING_WELCOME) { inclusive = true }
+                    }
+                },
+            )
+        }
+
         composable(AppRoutes.HOME) {
             HomeTab(user = user, vm = homeVm, onOpenRoute = go)
         }
@@ -700,6 +756,7 @@ private fun AppNavHost(
                 user = user,
                 vm = homeVm,
                 onExit = back,
+                onOpenRoute = go,
             )
         }
 
@@ -847,6 +904,7 @@ private fun AppNavHost(
             val context = androidx.compose.ui.platform.LocalContext.current
             SettingsTab(
                 user = user,
+                homeVm = homeVm,
                 onOpenRoute = go,
                 onSignOut = {
                     // v0.59 (usability audit §4.8) — FULL sign-out teardown

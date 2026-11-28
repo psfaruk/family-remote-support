@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.LiveLocationView
+import com.family.remote.support.readReceivedLocationAuthorization
 import com.family.remote.support.LocFreshness
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
@@ -37,6 +39,7 @@ import com.family.remote.support.watchLiveLocation
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
+import com.family.remote.support.ui.components.rememberLiveLocationWatcher
 import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.KindChip
@@ -86,29 +89,27 @@ fun TrackingDetailScreen(
     val name = Nicknames.displayName(context, relId, counterpart, counterpart)
 
     // ── the ONE screen-scoped live-location listener ──
-    var live by remember(rel?.id, rel?.recipientDeviceId) {
-        mutableStateOf<LiveLocationView?>(null)
-    }
-    var watchError by remember(rel?.id) { mutableStateOf<Exception?>(null) }
-    // v0.58 (audit 5.14): a watch failure is retryable — this key restarts
-    // the live-location listener (the DisposableEffect re-runs on change).
-    var watchRetry by remember(rel?.id) { mutableStateOf(0) }
+    // v2 (Phase 8, F2): the ONE shared watcher composable (this block was
+    // the TrackingTab copy's twin — audit F2; keyed retry stays identical).
     val trackedUid = rel?.recipientUid
     val trackedDeviceId = rel?.recipientDeviceId
-    DisposableEffect(trackedUid, trackedDeviceId, watchRetry) {
-        var stop: (() -> Unit)? = null
-        if (!trackedUid.isNullOrBlank() && !trackedDeviceId.isNullOrBlank()) {
-            stop = watchLiveLocation(
-                uid = trackedUid,
-                deviceId = trackedDeviceId,
-                onChange = { view ->
-                    live = view
-                    watchError = null
-                },
-                onError = { e -> watchError = e },
-            )
+    val watch = rememberLiveLocationWatcher(trackedUid, trackedDeviceId)
+    val live = watch.live
+    val watchError = watch.error
+
+    // v2 (Phase 9): does the tracked owner's grant include history?
+    // ONE bounded one-shot read, screen-scoped (null = unknown → hidden).
+    var histGranted by remember(rel?.id, rel?.recipientDeviceId) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(rel?.recipientUid, rel?.recipientDeviceId) {
+        val r = rel ?: return@LaunchedEffect
+        histGranted = try {
+            readReceivedLocationAuthorization(
+                ownerUid = r.recipientUid,
+                ownerDeviceId = r.recipientDeviceId,
+            )?.historyEnabled == true
+        } catch (_: Exception) {
+            null
         }
-        onDispose { stop?.invoke() }
     }
 
     // Rows with a live freshness label tick at 30 s (M8 ticking isolation).
@@ -162,7 +163,7 @@ fun TrackingDetailScreen(
                     when {
                         watchError != null -> RetryRow(
                             message = describeFirestoreError(context, watchError!!),
-                            onRetry = { watchRetry++ },
+                            onRetry = { watch.retry() },
                         )
                         live == null ->
                             Text(
@@ -254,12 +255,18 @@ fun TrackingDetailScreen(
             // v0.59 (usability phase 3) — the journey-history entry: the
             // route existed unreachable since the W5 wave; now it opens
             // the REAL history screen for this member.
-            OutlinedButton(
-                onClick = { onOpenRoute(AppRoutes.trackingHistory(rel.id)) },
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.hist_open))
+            // v2 (Phase 9): the entry exists IFF the owner actually granted
+            // WITH_HISTORY (historyEnabled) — honest absence, never a dead
+            // link. The one-shot authz read is screen-scoped (rules-fenced
+            // read of my own grant doc); unknown (offline) hides the tile.
+            if (histGranted == true) {
+                OutlinedButton(
+                    onClick = { onOpenRoute(AppRoutes.trackingHistory(rel.id)) },
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.hist_open))
+                }
             }
 
             // ── who receives this phone's shares (read-only truth) ──
