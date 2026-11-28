@@ -225,6 +225,11 @@ fun TrackingTab(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                PremiumPageHeader(
+                    title = stringResource(R.string.nav_tracking),
+                    subtitle = stringResource(R.string.loc_title),
+                    icon = Icons.Filled.LocationOn,
+                )
                 ui.error?.let {
                     ErrorPanel(
                         message = describeFirestoreError(context, it),
