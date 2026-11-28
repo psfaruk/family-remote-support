@@ -88,7 +88,7 @@ fun StatusBadge(status: String) {
 }
 
 /**
- * The relationship kind chip (Clear Skies tones, v0.58): FAMILY → teal
+ * The relationship kind chip: FAMILY → muted green
  * secondaryContainer (the family/presence color); GUEST → warm sunlight
  * tertiaryContainer with a live countdown that turns error-red inside
  * the last 15 minutes of the window ([now] comes from the caller's
