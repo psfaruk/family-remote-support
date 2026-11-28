@@ -1,6 +1,5 @@
 package com.family.remote.support.ui.tracking
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,13 +13,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -52,6 +47,10 @@ import com.family.remote.support.ui.components.LocationSharingControls
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.FeatureCard
+import com.family.remote.support.ui.components.FeatureTone
+import com.family.remote.support.ui.components.TextActionButton
+import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.relTime
 import com.family.remote.support.ui.components.tickingNow
@@ -300,21 +299,19 @@ fun TrackingTab(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = { onOpenRoute(AppRoutes.trackingDetail(selected.id)) }) {
-                            Text(stringResource(R.string.cmn_details))
-                        }
+                        TextActionButton(
+                            text = stringResource(R.string.cmn_details),
+                            onClick = { onOpenRoute(AppRoutes.trackingDetail(selected.id)) },
+                        )
                     }
                 }
 
                 // ── the places & alerts entry (v0.59 phase 3): the
                 // screen is one tap from where sharing is managed ──
-                OutlinedButton(
+                WideOutlinedButton(
+                    text = stringResource(R.string.place_my_title),
                     onClick = { onOpenRoute(AppRoutes.TRACKING_PLACES) },
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.place_my_title))
-                }
+                )
 
                 // ── the owner's own sharing (scope picker lives inside) ──
                 OwnSharingCard(
@@ -354,36 +351,17 @@ private fun OwnSharingCard(
             LocationSharingControls()
 
             // The setup checklist — the wizard opens right here now.
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onOpenWizard() },
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.sg_setup),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                    Text(
-                        text = if (perms.allDone) {
-                            stringResource(R.string.sg_setup_done)
-                        } else {
-                            stringResource(R.string.sg_setup_count, perms.doneCount)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
-            }
+            FeatureCard(
+                icon = Icons.Filled.Person,
+                title = stringResource(R.string.sg_setup),
+                body = if (perms.allDone) {
+                    stringResource(R.string.sg_setup_done)
+                } else {
+                    stringResource(R.string.sg_setup_count, perms.doneCount)
+                },
+                onClick = onOpenWizard,
+                tone = FeatureTone.PRIMARY,
+            )
         }
     }
 }
