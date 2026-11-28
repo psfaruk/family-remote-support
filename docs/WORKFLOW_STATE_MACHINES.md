@@ -19,7 +19,7 @@ stateDiagram-v2
 | Transition | Actor | Preconditions | Validation | DB write | Next state | Notification | Failure → |
 |---|---|---|---|---|---|---|---|
 | IDLE→PENDING | inviter | signed-in | rules: inviter-only create, TTL ≤10 min, hash 64 hex | invitation create | WAITING_SCAN | — | create error → stay IDLE |
-| PENDING→PAIRED | joiner | code+token known, invite live | **target: Worker** — hash match, rate ≤5/invite & ≤20/uid/h, TTL, claimedBy empty | tx: invitation→PAIRED + relationship ACTIVE | PAIRED | none (both sides live) | 410/409/429 (error codes §B6) |
+| PENDING→PAIRED | joiner | code+token known, invite live | **target: Worker** — hash match, rate ≤5/invite & ≤20/uid/h, TTL, claimedBy empty | tx: invitation→PAIRED + relationship ACTIVE | PAIRED | none (both sides live) | 410/409/429 (error codes: `NEW_BACKEND_ARCHITECTURE.md` §6) |
 | PENDING→CANCELLED | inviter | PENDING | diff-fenced update | invitation update | CANCELLED | — | error surfaced |
 | PENDING→EXPIRED | time | TTL passed | lazy read OR sweep | status update | EXPIRED (derived) | — | — |
 
