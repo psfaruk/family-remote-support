@@ -72,7 +72,7 @@ fun BigButton(
             ButtonDefaults.buttonColors()
         },
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
-        // v2 (Morning Light B+): the tier's primary target — 64 dp senior
+        // Premium Blue: the tier's primary target — 64 dp senior
         // (the default) / 56 dp standard (NEW_UI_DESIGN_SYSTEM §4/§5).
         modifier = modifier.heightIn(min = LocalDensityTier.current.minPrimaryTargetDp.dp),
     ) {
