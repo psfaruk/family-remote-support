@@ -584,6 +584,20 @@ service cloud.firestore {
 
       allow delete: if false;
 
+      // ---------- v2 (Phase 2, B3): Worker push bookkeeping ----------
+      // supportSessions/{id}/delivery/{event} — written EXCLUSIVELY by the
+      // trust-tier Worker (Admin SDK bypasses rules; the claim is the
+      // doc-create with an exists=false precondition). Participants may
+      // read their session's delivery log; NO client may write or delete it.
+      // This moves the Worker's old killPushClaimAt/killPushSentAt/
+      // killPushStatus fields OFF the session doc so the rules describe the
+      // client-writable schema 1:1 again (they never covered those fields).
+      match /delivery/{eventId} {
+        allow get: if signedIn() && isSessionParticipant();
+        allow list: if signedIn() && isSessionParticipant();
+        allow create, update, delete: if false;
+      }
+
       // ---------- Phase 7: WebRTC signaling (screen share) ----------
       // Short-lived docs: {aud, from, type: offer|answer|ice|watch|bye,
       // cmd, cmdack — Phase 8 remote assist, payload, ep, createdAt}.
@@ -646,10 +660,12 @@ service cloud.firestore {
 
         allow update: if false;
 
-        // Either participant may clean up the queue (best-effort wipes).
+        // v2 (Phase 2, B7): delete is now aud-scoped — each side wipes only
+        // its OWN inbox (the app's clearAsync already deletes docs where
+        // aud == the calling user; the old participant-wide branch let either
+        // participant DoS the counterpart's in-session signal queue).
         allow delete: if signedIn()
-          && (sessionNow().helperUid == request.auth.uid
-              || sessionNow().recipientUid == request.auth.uid);
+          && resource.data.aud == request.auth.uid;
       }
     }
 

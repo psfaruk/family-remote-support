@@ -28,10 +28,26 @@
 # and push to main — the next Workers Builds deploy restores the every-minute
 # sweep within ~a minute. No other change needed (secrets survive deploys).
 #
+# v2 (ADR-06, approved 2026-11-28 — worklog §117) SUPERSEDES the re-arm above
+# for the trust tier: the every-minute cron stays retired forever; TWO bounded
+# scheduled passes are armed instead:
+#   sweep every 15 min — 96/day: fresh-ask push + zombie flip (≤10) + guest
+#                         EXPIRED flip (≤20) + ONE deletion-cascade user/pass;
+#                         every pass is budget-capped in killpush-worker.js
+#                         (subrequest meter ≤48 of the free-plan 50).
+#   purge every 6 h     — 4/day: retention-expired history deletes (≤200/pass,
+#                         already invisible to every reader).
+# ~100 invocations/day of bounded, indexed work — vs the retired 1,440
+# queries/day that contributed to RESOURCE_EXHAUSTED. The sandbox-poll ban
+# (5 s app-side poll etc.) remains in force, untouched.
+# Rollback: set crons = [] and deploy — behavior returns to the on-demand
+# model; access gates were always server-checked on read, so no security
+# delta either way (only label latency).
+#
 # Secrets (runtime Secrets — set once via the REST secrets API; they survive
 # deploys):
 #   FIREBASE_SA_JSON  — full Firebase service-account JSON
-#   KILL_TOKEN        — shared bearer token for POST /sweep
+#   KILL_TOKEN        — shared bearer token for POST /sweep + /purge
 #
 # NOTE: `name` must match the Workers Builds project name exactly.
 
@@ -40,7 +56,7 @@ main = "cloudflare/killpush-worker.js"
 compatibility_date = "2025-10-01"
 
 [triggers]
-crons = []
+crons = ["*/15 * * * *", "0 */6 * * *"]
 
 [observability]
 enabled = true
