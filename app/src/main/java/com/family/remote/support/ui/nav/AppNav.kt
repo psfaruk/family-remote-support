@@ -700,6 +700,7 @@ private fun AppNavHost(
                 user = user,
                 vm = homeVm,
                 onExit = back,
+                onOpenRoute = go,
             )
         }
 
