@@ -139,7 +139,7 @@ internal enum class AppTab(val route: String) {
 }
 
 /** Which tab owns this route (nested routes belong to their tab). */
-private fun tabForRoute(route: String?): AppTab? = when {
+internal fun tabForRoute(route: String?): AppTab? = when {
     route == null -> null
     route == AppRoutes.HOME || route.startsWith("home/") -> AppTab.HOME
     route == AppRoutes.FAMILY || route.startsWith("family/") ->
@@ -166,7 +166,7 @@ private fun tabForRoute(route: String?): AppTab? = when {
 // ── Navigation primitives ─────────────────────────────────────────────────
 
 /** Tab switch (Decision C3): saveState/restoreState, single top. */
-private fun switchTab(nav: NavHostController, route: String) {
+internal fun switchTab(nav: NavHostController, route: String) {
     nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
