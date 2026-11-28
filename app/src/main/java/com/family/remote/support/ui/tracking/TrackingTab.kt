@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
@@ -352,7 +353,7 @@ private fun OwnSharingCard(
 
             // The setup checklist — the wizard opens right here now.
             FeatureCard(
-                icon = Icons.Filled.Person,
+                icon = Icons.Filled.CheckCircle,
                 title = stringResource(R.string.sg_setup),
                 body = if (perms.allDone) {
                     stringResource(R.string.sg_setup_done)
