@@ -62,9 +62,9 @@ private val LightColors = lightColorScheme(
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFFFEFC2),
     onTertiaryContainer = Color(0xFF2A1A00),
-    error = Color(0xFFC04444),
+    error = Color(0xFFC83C45),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFF8DEDE),
+    errorContainer = Color(0xFFF9DEDE),
     onErrorContainer = Color(0xFF541919),
     background = Color(0xFFFBF9F5),
     onBackground = Color(0xFF1A1C1B),
@@ -100,7 +100,7 @@ private val DarkColors = darkColorScheme(
     onTertiaryContainer = Color(0xFFFFEFC2),
     error = Color(0xFFF09A9A),
     onError = Color(0xFF4A1717),
-    errorContainer = Color(0xFF6B2B2B),
+    errorContainer = Color(0xFF6E1A1F),
     onErrorContainer = Color(0xFFFFDEDE),
     background = Color(0xFF111417),
     onBackground = Color(0xFFEDEFF1),
@@ -122,10 +122,10 @@ private val DarkColors = darkColorScheme(
 )
 
 /** Gold attention color (permission panels, countdowns) — light variant. */
-private val LightWarning = Color(0xFF8A6100)
+private val LightWarning = Color(0xFFB26A00)
 
 /** Gold attention color — dark variant. */
-private val DarkWarning = Color(0xFFF0C64B)
+private val DarkWarning = Color(0xFFE8A83E)
 
 /**
  * The warning tone, provided by [AppTheme]. Screens read it as
