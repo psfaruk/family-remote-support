@@ -956,4 +956,8 @@
     <string name="err_claim_rate">Çok fazla deneme. Bir dakika bekleyip tekrar deneyin.</string>
     <string name="err_claim_conflict">Bu kod az önce biri kullandı. Yenisini isteyin.</string>
     <string name="hist_purge_note">Süresi geçen kayıtlar sunucudan da silinir — geçmiş, yalnızca sahibin saklama ilkesinin tuttuğunu gösterir.</string>
+    <string name="priv_live_t">Şu anda ne paylaşılıyor</string>
+    <string name="priv_screen_now">Ekran paylaşımı: %1$s</string>
+    <string name="priv_loc_now">Konum paylaşımı: %1$s</string>
+    <string name="priv_none">etkin bir şey yok</string>
 </resources>

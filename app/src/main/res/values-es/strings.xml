@@ -955,4 +955,8 @@
     <string name="err_claim_rate">Demasiados intentos. Espera un minuto y vuelve a probar.</string>
     <string name="err_claim_conflict">Alguien acaba de usar este código. Pide uno nuevo.</string>
     <string name="hist_purge_note">Los registros caducados también se borran del servidor — el historial solo muestra lo que la política de retención del propietario conserva.</string>
+    <string name="priv_live_t">Qué se está compartiendo ahora</string>
+    <string name="priv_screen_now">Compartir pantalla: %1$s</string>
+    <string name="priv_loc_now">Compartir ubicación: %1$s</string>
+    <string name="priv_none">nada activo</string>
 </resources>

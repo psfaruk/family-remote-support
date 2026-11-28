@@ -951,4 +951,8 @@
     <string name="err_claim_rate">অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার করুন।</string>
     <string name="err_claim_conflict">এই কোডটি এইমাত্র কেউ ব্যবহার করেছে। নতুন কোড নিন।</string>
     <string name="hist_purge_note">মেয়াদোত্তীর্ণ রেকর্ড সার্ভার থেকেও মুছে যায় — ইতিহাস শুধু মালিকের রিটেনশন-নীতি যতটুকু রাখে তা-ই দেখায়।</string>
+    <string name="priv_live_t">এই মুহূর্তে কী শেয়ার হচ্ছে</string>
+    <string name="priv_screen_now">স্ক্রিন শেয়ার: %1$s</string>
+    <string name="priv_loc_now">লোকেশন শেয়ার: %1$s</string>
+    <string name="priv_none">কিছু চলছে না</string>
 </resources>

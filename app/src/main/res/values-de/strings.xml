@@ -955,4 +955,8 @@
     <string name="err_claim_rate">Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.</string>
     <string name="err_claim_conflict">Jemand hat diesen Code gerade benutzt. Fordern Sie einen neuen an.</string>
     <string name="hist_purge_note">Abgelaufene Aufzeichnungen werden auch vom Server gelöscht — der Verlauf zeigt nur, was die Aufbewahrungsrichtlinie des Eigentümers bewahrt.</string>
+    <string name="priv_live_t">Was gerade geteilt wird</string>
+    <string name="priv_screen_now">Bildschirmfreigabe: %1$s</string>
+    <string name="priv_loc_now">Standortfreigabe: %1$s</string>
+    <string name="priv_none">nichts aktiv</string>
 </resources>

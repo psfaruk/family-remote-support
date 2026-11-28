@@ -955,4 +955,8 @@
     <string name="err_claim_rate">Tentativas demais. Aguarde um minuto e tente de novo.</string>
     <string name="err_claim_conflict">Alguém acabou de usar este código. Peça um novo.</string>
     <string name="hist_purge_note">Registros expirados também são excluídos do servidor — o histórico mostra apenas o que a política de retenção do proprietário mantém.</string>
+    <string name="priv_live_t">O que está sendo compartilhado agora</string>
+    <string name="priv_screen_now">Compartilhamento de tela: %1$s</string>
+    <string name="priv_loc_now">Compartilhamento de localização: %1$s</string>
+    <string name="priv_none">nada ativo</string>
 </resources>

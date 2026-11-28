@@ -956,4 +956,8 @@
     <string name="err_claim_rate">Слишком много попыток. Подождите минуту и повторите.</string>
     <string name="err_claim_conflict">Этот код только что использовали. Запросите новый.</string>
     <string name="hist_purge_note">Просроченные записи удаляются и с сервера — история показывает лишь то, что хранит политика удержания владельца.</string>
+    <string name="priv_live_t">Что передаётся прямо сейчас</string>
+    <string name="priv_screen_now">Доступ к экрану: %1$s</string>
+    <string name="priv_loc_now">Передача геолокации: %1$s</string>
+    <string name="priv_none">ничего активного</string>
 </resources>

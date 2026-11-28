@@ -955,4 +955,8 @@
     <string name="err_claim_rate">試行回数が多すぎます。1分待って再試行してください。</string>
     <string name="err_claim_conflict">このコードはたった今使用されました。新しいコードを取得してください。</string>
     <string name="hist_purge_note">期限切れのレコードはサーバーからも削除されます。履歴には所有者の保持ポリシーが維持している内容のみが表示されます。</string>
+    <string name="priv_live_t">現在共有されているもの</string>
+    <string name="priv_screen_now">画面共有：%1$s</string>
+    <string name="priv_loc_now">位置情報共有：%1$s</string>
+    <string name="priv_none">アクティブなし</string>
 </resources>

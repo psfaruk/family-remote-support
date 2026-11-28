@@ -955,4 +955,8 @@
     <string name="err_claim_rate">Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.</string>
     <string name="err_claim_conflict">Kode ini baru saja dipakai orang. Minta kode baru.</string>
     <string name="hist_purge_note">Rekaman kedaluwarsa juga dihapus dari server — riwayat hanya menampilkan yang masih disimpan kebijakan retensi pemilik.</string>
+    <string name="priv_live_t">Apa yang sedang dibagikan sekarang</string>
+    <string name="priv_screen_now">Berbagi layar: %1$s</string>
+    <string name="priv_loc_now">Berbagi lokasi: %1$s</string>
+    <string name="priv_none">tidak ada yang aktif</string>
 </resources>

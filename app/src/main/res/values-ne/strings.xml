@@ -956,4 +956,8 @@
     <string name="err_claim_rate">धेरै पटक प्रयास। एक मिनेट पछि फेरि प्रयास गर्नुहोस्।</string>
     <string name="err_claim_conflict">यो कोड अहिले नै कसैले प्रयोग गर्‍यो। नयाँ कोड लिनुहोस्।</string>
     <string name="hist_purge_note">म्याद नाघेका रेकर्ड सर्भरबाट पनि मेटिन्छन् — इतिहासले मालिकको रिटेन्सन नीतिले राखेको कुरा मात्र देखाउँछ।</string>
+    <string name="priv_live_t">अहिले के साझा भइरहेको छ</string>
+    <string name="priv_screen_now">स्क्रिन साझा: %1$s</string>
+    <string name="priv_loc_now">स्थान साझा: %1$s</string>
+    <string name="priv_none">केही सक्रिय छैन</string>
 </resources>

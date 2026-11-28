@@ -1025,4 +1025,8 @@
     <string name="err_claim_rate">Too many tries. Wait a minute and try again.</string>
     <string name="err_claim_conflict">Someone just used this code. Ask for a new one.</string>
     <string name="hist_purge_note">Expired records are deleted from the server as well — history only ever shows what the owner\'s retention policy still keeps.</string>
+    <string name="priv_live_t">What is being shared right now</string>
+    <string name="priv_screen_now">Screen share: %1$s</string>
+    <string name="priv_loc_now">Location sharing: %1$s</string>
+    <string name="priv_none">nothing active</string>
 </resources>

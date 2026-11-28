@@ -956,4 +956,8 @@
     <string name="err_claim_rate">बहुत अधिक प्रयास। एक मिनट रुककर फिर कोशिश करें।</string>
     <string name="err_claim_conflict">इस कोड का इस्तेमाल अभी किसी ने किया। नया कोड लें।</string>
     <string name="hist_purge_note">समाप्त रिकॉर्ड सर्वर से भी हट जाते हैं — इतिहास केवल मालिक की रिटेंशन नीति में बची चीज़ दिखाता है।</string>
+    <string name="priv_live_t">अभी क्या साझा हो रहा है</string>
+    <string name="priv_screen_now">स्क्रीन शेयर: %1$s</string>
+    <string name="priv_loc_now">लोकेशन साझा: %1$s</string>
+    <string name="priv_none">कुछ सक्रिय नहीं</string>
 </resources>

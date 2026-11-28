@@ -1,8 +1,9 @@
 package com.family.remote.support.ui.home
 
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.family.remote.support.ConfigRepo
+import com.family.remote.support.NotificationsLog
 import com.family.remote.support.PresenceView
 import com.family.remote.support.RelationshipView
 import com.family.remote.support.SessionView
@@ -41,7 +42,10 @@ import kotlinx.coroutines.launch
  * open a moment ago disappears from the live watch (the documented
  * SessionRepo contract) — there is deliberately no "history query".
  */
-class HomeViewModel : ViewModel() {
+class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
+
+    /** Application context — local-only log records (never an Activity). */
+    private val appCtx = app
 
     /** Everything the home subtree renders. */
     data class UiState(
@@ -69,6 +73,12 @@ class HomeViewModel : ViewModel() {
     private var stopRels: (() -> Unit)? = null
     private val stopPresence = mutableMapOf<String, () -> Unit>()
     private var seenOpenIds: Set<String> = emptySet()
+
+    /** v2 (Phase 10): the transition recorders' remembered snapshots — the
+     * listener's own diffs (zero extra Firestore reads; the 10-minute
+     * (type, arg2) dedupe absorbs overlaps with AskNotifier's FCM rows). */
+    private val prevSessions = mutableMapOf<String, SessionView>()
+    private val prevRels = mutableMapOf<String, RelationshipView>()
 
     /** v0.53.0 — session ids already config-prewarmed (the latency fix). */
     private val prewarmedIds = mutableSetOf<String>()
@@ -123,6 +133,10 @@ class HomeViewModel : ViewModel() {
             u,
             onUpdate = { open ->
                 sessionsFailed = false
+                // v2 (Phase 10): session_asked / session_started / session_ended
+                // rows from the listener's own diff (the notification center's
+                // honest feed; dedupe absorbs AskNotifier's FCM-time rows).
+                NotificationsLog.recordSessionTransitions(appCtx, u.uid, prevSessions, open)
                 prewarmSessionConfig(open)
                 trackJustClosed(open)
                 _ui.update { it.copy(sessions = open, loading = false, error = if (relsFailed) it.error else null) }
@@ -142,6 +156,10 @@ class HomeViewModel : ViewModel() {
             u,
             onUpdate = { rels ->
                 relsFailed = false
+                // v2 (Phase 10): rel_revoked / guest_expired rows from the
+                // listener's own diff — the guest-expiry row the journey
+                // matrix promises (Family deep link; dimmed row).
+                NotificationsLog.recordRelationshipTransitions(appCtx, u.uid, prevRels, rels)
                 reconcilePresence(rels)
                 _ui.update { it.copy(rels = rels, loading = false, error = if (sessionsFailed) it.error else null) }
             },
@@ -273,6 +291,8 @@ class HomeViewModel : ViewModel() {
         prewarmedIds.clear()
         sessionsFailed = false
         relsFailed = false
+        prevSessions.clear()
+        prevRels.clear()
     }
 
     override fun onCleared() {

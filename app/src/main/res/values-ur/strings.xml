@@ -956,4 +956,8 @@
     <string name="err_claim_rate">بہت زیادہ کوششیں۔ ایک منٹ انتظار کریں اور دوبارہ کوشش کریں۔</string>
     <string name="err_claim_conflict">کوئی ابھی اس کوڈ کو استعمال کر گیا۔ نیا کوڈ لیں۔</string>
     <string name="hist_purge_note">مدت ختم شدہ ریکارڈ سرور سے بھی حذف ہو جاتے ہیں — تاریخ صرف وہ دکھاتی ہے جو مالک کی ریٹینشن پالیسی رکھتی ہے۔</string>
+    <string name="priv_live_t">اس وقت کیا شیئر ہو رہا ہے</string>
+    <string name="priv_screen_now">اسکرین شیئر: %1$s</string>
+    <string name="priv_loc_now">لوکیشن شیئر: %1$s</string>
+    <string name="priv_none">کوئی فعال نہیں</string>
 </resources>

@@ -94,6 +94,7 @@ import kotlinx.coroutines.tasks.await
 @Composable
 fun SettingsTab(
     user: FirebaseUser?,
+    homeVm: com.family.remote.support.ui.home.HomeViewModel,
     onOpenRoute: (String) -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
@@ -191,10 +192,28 @@ fun SettingsTab(
             )
         }
         if (privacyOpen) {
-            LongTextDialog(
-                title = stringResource(R.string.set_privacy),
-                body = stringResource(R.string.privacy_body),
-                onDismiss = { privacyOpen = false },
+            // v2 (Phase 11): the privacy dialog is now the LIVE "what is
+            // being shared" list — open sessions from the shared listener
+            // cache + this phone's location grants (no new listeners; the
+            // static policy text rides below it, unchanged).
+            androidx.compose.ui.window.AlertDialog(
+                onDismissRequest = { privacyOpen = false },
+                title = { Text(stringResource(R.string.priv_live_t)) },
+                text = {
+                    androidx.compose.foundation.layout.Column {
+                        PrivacyNowLines(user, homeVm)
+                        Text(
+                            text = stringResource(R.string.privacy_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = { privacyOpen = false }) {
+                        Text(stringResource(R.string.cmn_ok))
+                    }
+                },
             )
         }
         if (rulesOpen) {
@@ -685,3 +704,44 @@ private fun postTestNotification(context: android.content.Context) {
 }
 
 private const val TEST_NOTIFICATION_ID = 475001
+
+// ── v2 (Phase 11): the live "what is being shared" lines ───────────────────
+
+/**
+ * Screen + location truth, from the app's own live state (ADR-08: render
+ * the backend's truth, never fabricate): open sessions come from the shared
+ * HomeViewModel listener cache (passed via [ui]); location grants from this
+ * phone's last-grant mirror (LocationSharingPrefs — the My-sharing card's
+ * same source, the rules-fenced write's local echo).
+ */
+@Composable
+private fun PrivacyNowLines(user: FirebaseUser, vm: com.family.remote.support.ui.home.HomeViewModel) {
+    val context = LocalContext.current
+    val ui by vm.ui.collectAsState()
+    val open = ui.sessions.filter { it.status == "ACTIVE" || it.status == "REQUESTED" }
+    val screenLine = when (val s = open.firstOrNull()) {
+        null -> stringResource(R.string.priv_none)
+        else -> {
+            val counterpart = if (s.recipientUid == user.uid) s.helperEmail else s.recipientEmail
+            Nicknames.displayName(context, s.relId, counterpart, counterpart)
+        }
+    }
+    val granted = LocationSharingPrefs.authzRecipients(context)
+    val locLine = if (granted.isEmpty()) {
+        stringResource(R.string.priv_none)
+    } else {
+        granted.joinToString(", ") { (uid, _) ->
+            val rel = ui.rels.firstOrNull { r -> r.helperUid == uid } ?: ""
+            val email = rel?.let { r -> if (r.recipientUid == user.uid) r.helperEmail else r.recipientEmail } ?: uid
+            Nicknames.displayName(context, rel?.id ?: "", email, email)
+        }
+    }
+    Text(
+        text = stringResource(R.string.priv_screen_now, screenLine),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Text(
+        text = stringResource(R.string.priv_loc_now, locLine),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}

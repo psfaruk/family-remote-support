@@ -904,6 +904,7 @@ private fun AppNavHost(
             val context = androidx.compose.ui.platform.LocalContext.current
             SettingsTab(
                 user = user,
+                homeVm = homeVm,
                 onOpenRoute = go,
                 onSignOut = {
                     // v0.59 (usability audit §4.8) — FULL sign-out teardown
