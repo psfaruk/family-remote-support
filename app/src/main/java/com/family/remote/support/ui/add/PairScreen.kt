@@ -57,6 +57,7 @@ import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.SecureQrPlate
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.TextActionButton
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
@@ -96,6 +97,11 @@ fun PairScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(titleRes),
+            subtitle = stringResource(hintRes),
+            icon = Icons.Filled.CheckCircle,
+        )
 
         when (state.phase) {
             AddViewModel.PairPhase.IDLE, AddViewModel.PairPhase.CREATING -> {
