@@ -952,4 +952,6 @@
     <string name="md_grant_loc_d">Pilih berapa lama mereka boleh melihat lokasi Anda.</string>
     <string name="md_grant_done">Berbagi lokasi diatur untuk anggota ini.</string>
     <string name="md_revoke_typed_b">Ketik %1$s untuk konfirmasi. Ini mengakhiri tautan keluarga secara permanen; anggota tidak dihapus diam-diam.</string>
+    <string name="err_claim_rate">Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.</string>
+    <string name="err_claim_conflict">Kode ini baru saja dipakai orang. Minta kode baru.</string>
 </resources>

@@ -953,4 +953,6 @@
     <string name="md_grant_loc_d">चुनें कि वे कितनी देर तक आपका स्थान देख सकते हैं।</string>
     <string name="md_grant_done">इस सदस्य के लिए लोकेशन साझा सेट हो गया।</string>
     <string name="md_revoke_typed_b">पुष्टि के लिए %1$s लिखें। यह परिवार लिंक स्थायी रूप से समाप्त कर देता है; सदस्य चुपचाप हटाया नहीं जाता।</string>
+    <string name="err_claim_rate">बहुत अधिक प्रयास। एक मिनट रुककर फिर कोशिश करें।</string>
+    <string name="err_claim_conflict">इस कोड का इस्तेमाल अभी किसी ने किया। नया कोड लें।</string>
 </resources>

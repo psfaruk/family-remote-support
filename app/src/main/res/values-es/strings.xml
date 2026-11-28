@@ -952,4 +952,6 @@
     <string name="md_grant_loc_d">Elige cuánto tiempo pueden ver dónde estás.</string>
     <string name="md_grant_done">Compartir ubicación configurado para este miembro.</string>
     <string name="md_revoke_typed_b">Escribe %1$s para confirmar. Esto termina el vínculo familiar de forma permanente; el miembro no se elimina en silencio.</string>
+    <string name="err_claim_rate">Demasiados intentos. Espera un minuto y vuelve a probar.</string>
+    <string name="err_claim_conflict">Alguien acaba de usar este código. Pide uno nuevo.</string>
 </resources>

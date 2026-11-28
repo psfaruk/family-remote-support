@@ -953,4 +953,6 @@
     <string name="md_grant_loc_d">چنئیں کہ وہ آپ کہاں ہیں کتنی دیر دیکھ سکتے ہیں۔</string>
     <string name="md_grant_done">اس ممبر کے لیے لوکیشن شیئرنگ سیٹ ہو گئی۔</string>
     <string name="md_revoke_typed_b">تصدیق کے لیے %1$s لکھیں۔ یہ فیملی لنک مستقل طور پر ختم کرتا ہے؛ ممبر خاموشی سے ہٹایا نہیں جاتا۔</string>
+    <string name="err_claim_rate">بہت زیادہ کوششیں۔ ایک منٹ انتظار کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="err_claim_conflict">کوئی ابھی اس کوڈ کو استعمال کر گیا۔ نیا کوڈ لیں۔</string>
 </resources>

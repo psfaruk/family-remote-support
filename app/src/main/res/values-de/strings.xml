@@ -952,4 +952,6 @@
     <string name="md_grant_loc_d">Wählen Sie, wie lange sie Ihren Standort sehen dürfen.</string>
     <string name="md_grant_done">Standortfreigabe für dieses Mitglied eingerichtet.</string>
     <string name="md_revoke_typed_b">Geben Sie %1$s zur Bestätigung ein. Dies beendet die Familienverbindung endgültig; das Mitglied wird nicht still entfernt.</string>
+    <string name="err_claim_rate">Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.</string>
+    <string name="err_claim_conflict">Jemand hat diesen Code gerade benutzt. Fordern Sie einen neuen an.</string>
 </resources>

@@ -953,4 +953,6 @@
     <string name="md_grant_loc_d">اختر المدة التي يمكنهم فيها رؤية موقعك.</string>
     <string name="md_grant_done">تم إعداد مشاركة الموقع لهذا العضو.</string>
     <string name="md_revoke_typed_b">اكتب %1$s للتأكيد. يُنهي هذا رابط العائلة نهائيًا؛ ولا يُحذف العضو بصمت.</string>
+    <string name="err_claim_rate">محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.</string>
+    <string name="err_claim_conflict">استخدم أحدٌ هذا الرمز للتو. اطلب رمزًا جديدًا.</string>
 </resources>

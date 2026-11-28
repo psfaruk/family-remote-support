@@ -952,4 +952,6 @@
     <string name="md_grant_loc_d">Choisissez pendant combien de temps ils peuvent vous localiser.</string>
     <string name="md_grant_done">Partage de position configuré pour ce membre.</string>
     <string name="md_revoke_typed_b">Tapez %1$s pour confirmer. Cela met fin définitivement au lien familial ; le membre n\'est pas supprimé en silence.</string>
+    <string name="err_claim_rate">Trop de tentatives. Attendez une minute et réessayez.</string>
+    <string name="err_claim_conflict">Quelqu\'un vient d\'utiliser ce code. Demandez-en un nouveau.</string>
 </resources>

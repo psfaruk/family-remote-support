@@ -951,4 +951,6 @@
     <string name="md_grant_loc_d">选择他们可以看到您位置的时间。</string>
     <string name="md_grant_done">已为该成员设置位置共享。</string>
     <string name="md_revoke_typed_b">输入 %1$s 以确认。这将永久结束家庭连接；成员不会被悄悄移除。</string>
+    <string name="err_claim_rate">尝试次数过多。请等待一分钟后再试。</string>
+    <string name="err_claim_conflict">此验证码刚被他人使用。请获取新的验证码。</string>
 </resources>

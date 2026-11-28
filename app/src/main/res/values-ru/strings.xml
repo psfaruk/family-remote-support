@@ -953,4 +953,6 @@
     <string name="md_grant_loc_d">Выберите, как долго они могут видеть, где вы.</string>
     <string name="md_grant_done">Передача геолокации для этого члена настроена.</string>
     <string name="md_revoke_typed_b">Введите %1$s для подтверждения. Это навсегда разорвёт семейную связь; участник не исчезает молча.</string>
+    <string name="err_claim_rate">Слишком много попыток. Подождите минуту и повторите.</string>
+    <string name="err_claim_conflict">Этот код только что использовали. Запросите новый.</string>
 </resources>

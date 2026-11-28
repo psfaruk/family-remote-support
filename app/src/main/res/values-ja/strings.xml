@@ -952,4 +952,6 @@
     <string name="md_grant_loc_d">自分の位置を見られる期間を選択します。</string>
     <string name="md_grant_done">このメンバーの位置情報共有を設定しました。</string>
     <string name="md_revoke_typed_b">確認するには %1$s と入力します。家族とのリンクは永久に終了し、メンバーが黙って消えることはありません。</string>
+    <string name="err_claim_rate">試行回数が多すぎます。1分待って再試行してください。</string>
+    <string name="err_claim_conflict">このコードはたった今使用されました。新しいコードを取得してください。</string>
 </resources>

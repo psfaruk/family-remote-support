@@ -948,4 +948,6 @@
     <string name="md_grant_loc_d">কতক্ষণ তারা আপনার অবস্থান দেখতে পারবে তা বাছুন।</string>
     <string name="md_grant_done">এই সদস্যের জন্য লোকেশন শেয়ার সেট হয়েছে।</string>
     <string name="md_revoke_typed_b">নিশ্চিত করতে %1$s লিখুন। এটি পরিবারের লিংক চিরস্থায়ীভাবে শেষ করে; সদস্য নীরবে সরে যায় না।</string>
+    <string name="err_claim_rate">অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার করুন।</string>
+    <string name="err_claim_conflict">এই কোডটি এইমাত্র কেউ ব্যবহার করেছে। নতুন কোড নিন।</string>
 </resources>

@@ -892,10 +892,19 @@ async function handleClaim(env, request) {
 
   return json({
     ok: true,
+    // v2 Phase 7: the full relationship view the client builds its
+    // RelationshipView from (no second read of the now-claimed invitation).
     relationship: {
       id: relId,
       status: "ACTIVE",
       kind: txKind,
+      helperUid: uid,
+      helperEmail: claimerEmail,
+      recipientUid: txInviterUid,
+      recipientEmail: txEmail,
+      recipientDeviceId: txDeviceId,
+      recipientDeviceModel: txDeviceModel,
+      pairKey: relId,
       guestExpiresAt: guestEnds ? new Date(guestEnds).toISOString() : null,
     },
   });

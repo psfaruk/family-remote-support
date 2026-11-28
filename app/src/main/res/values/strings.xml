@@ -1022,4 +1022,6 @@
     <string name="md_grant_loc_d">Pick how long they may see where you are.</string>
     <string name="md_grant_done">Location sharing set up for this member.</string>
     <string name="md_revoke_typed_b">Type %1$s to confirm. This permanently ends the family link; the member is not silently removed.</string>
+    <string name="err_claim_rate">Too many tries. Wait a minute and try again.</string>
+    <string name="err_claim_conflict">Someone just used this code. Ask for a new one.</string>
 </resources>
