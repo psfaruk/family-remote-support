@@ -135,6 +135,11 @@ fun HistoryScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.hist_title),
+            subtitle = stringResource(R.string.hist_ret, name),
+            icon = Icons.Filled.LocationOn,
+        )
         if (rel == null) {
             EmptyState(
                 icon = Icons.Filled.LocationOn,
