@@ -954,4 +954,5 @@
     <string name="md_revoke_typed_b">Tapez %1$s pour confirmer. Cela met fin définitivement au lien familial ; le membre n\'est pas supprimé en silence.</string>
     <string name="err_claim_rate">Trop de tentatives. Attendez une minute et réessayez.</string>
     <string name="err_claim_conflict">Quelqu\'un vient d\'utiliser ce code. Demandez-en un nouveau.</string>
+    <string name="hist_purge_note">Les enregistrements expirés sont également supprimés du serveur — l\'historique ne montre que ce que la politique de rétention du propriétaire conserve.</string>
 </resources>

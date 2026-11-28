@@ -954,4 +954,5 @@
     <string name="md_revoke_typed_b">Geben Sie %1$s zur Bestätigung ein. Dies beendet die Familienverbindung endgültig; das Mitglied wird nicht still entfernt.</string>
     <string name="err_claim_rate">Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.</string>
     <string name="err_claim_conflict">Jemand hat diesen Code gerade benutzt. Fordern Sie einen neuen an.</string>
+    <string name="hist_purge_note">Abgelaufene Aufzeichnungen werden auch vom Server gelöscht — der Verlauf zeigt nur, was die Aufbewahrungsrichtlinie des Eigentümers bewahrt.</string>
 </resources>

@@ -954,4 +954,5 @@
     <string name="md_revoke_typed_b">Digite %1$s para confirmar. Isto encerra o vínculo familiar permanentemente; o membro não é removido em silêncio.</string>
     <string name="err_claim_rate">Tentativas demais. Aguarde um minuto e tente de novo.</string>
     <string name="err_claim_conflict">Alguém acabou de usar este código. Peça um novo.</string>
+    <string name="hist_purge_note">Registros expirados também são excluídos do servidor — o histórico mostra apenas o que a política de retenção do proprietário mantém.</string>
 </resources>

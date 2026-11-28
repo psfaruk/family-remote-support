@@ -953,4 +953,5 @@
     <string name="md_revoke_typed_b">输入 %1$s 以确认。这将永久结束家庭连接；成员不会被悄悄移除。</string>
     <string name="err_claim_rate">尝试次数过多。请等待一分钟后再试。</string>
     <string name="err_claim_conflict">此验证码刚被他人使用。请获取新的验证码。</string>
+    <string name="hist_purge_note">过期记录也会从服务器删除——历史仅显示所有者保留策略仍保留的内容。</string>
 </resources>

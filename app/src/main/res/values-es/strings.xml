@@ -954,4 +954,5 @@
     <string name="md_revoke_typed_b">Escribe %1$s para confirmar. Esto termina el vínculo familiar de forma permanente; el miembro no se elimina en silencio.</string>
     <string name="err_claim_rate">Demasiados intentos. Espera un minuto y vuelve a probar.</string>
     <string name="err_claim_conflict">Alguien acaba de usar este código. Pide uno nuevo.</string>
+    <string name="hist_purge_note">Los registros caducados también se borran del servidor — el historial solo muestra lo que la política de retención del propietario conserva.</string>
 </resources>

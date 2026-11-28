@@ -146,6 +146,14 @@ fun HistoryScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // v2 (Phase 9): the retention FACTS line — expiry is server-real
+            // (the Worker /purge makes physical deletion true, T4), so the
+            // screen says so instead of implying a hidden archive.
+            Text(
+                text = stringResource(R.string.hist_purge_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             // ── day chips ──
             Row(

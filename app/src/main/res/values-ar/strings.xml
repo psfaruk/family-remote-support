@@ -955,4 +955,5 @@
     <string name="md_revoke_typed_b">اكتب %1$s للتأكيد. يُنهي هذا رابط العائلة نهائيًا؛ ولا يُحذف العضو بصمت.</string>
     <string name="err_claim_rate">محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.</string>
     <string name="err_claim_conflict">استخدم أحدٌ هذا الرمز للتو. اطلب رمزًا جديدًا.</string>
+    <string name="hist_purge_note">تُحذف السجلات المنتهية من الخادم أيضًا — يعرض السجل فقط ما تحتفظ به سياسة الاحتفاظ الخاصة بالمالك.</string>
 </resources>

@@ -955,4 +955,5 @@
     <string name="md_revoke_typed_b">Onaylamak için %1$s yazın. Bu, aile bağlantısını kalıcı olarak sonlandırır; üye sessizce kaldırılmaz.</string>
     <string name="err_claim_rate">Çok fazla deneme. Bir dakika bekleyip tekrar deneyin.</string>
     <string name="err_claim_conflict">Bu kod az önce biri kullandı. Yenisini isteyin.</string>
+    <string name="hist_purge_note">Süresi geçen kayıtlar sunucudan da silinir — geçmiş, yalnızca sahibin saklama ilkesinin tuttuğunu gösterir.</string>
 </resources>
