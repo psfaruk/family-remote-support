@@ -730,7 +730,7 @@ private fun PrivacyNowLines(user: FirebaseUser, vm: com.family.remote.support.ui
         stringResource(R.string.priv_none)
     } else {
         granted.joinToString(", ") { (uid, _) ->
-            val rel = ui.rels.firstOrNull { r -> r.helperUid == uid } ?: ""
+            val rel = ui.rels.firstOrNull { r -> r.helperUid == uid }
             val email = rel?.let { r -> if (r.recipientUid == user.uid) r.helperEmail else r.recipientEmail } ?: uid
             Nicknames.displayName(context, rel?.id ?: "", email, email)
         }
