@@ -131,7 +131,7 @@ import kotlinx.coroutines.withContext
  */
 
 /** The four tabs (NAVIGATION_MAP §1 — exactly four, no fifth). */
-private enum class AppTab(val route: String) {
+internal enum class AppTab(val route: String) {
     HOME(AppRoutes.HOME),
     FAMILY(AppRoutes.FAMILY),
     TRACKING(AppRoutes.TRACKING),
@@ -360,37 +360,6 @@ private fun badgeCount(n: Int): String = if (n > 99) "99+" else n.toString()
  * foreground truth, color + word, never color alone (the a11y rule).
  */
 @Composable
-private fun PresenceChip(online: Boolean) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (online) MaterialTheme.colorScheme.secondaryContainer
-        else MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.padding(end = 4.dp),
-    ) {
-        Row(
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .background(
-                        if (online) MaterialTheme.colorScheme.secondary
-                        else MaterialTheme.colorScheme.outline,
-                        CircleShape,
-                    ),
-            )
-            Text(
-                text = stringResource(if (online) R.string.pres_online else R.string.pres_offline),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (online) MaterialTheme.colorScheme.onSecondaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
 // ── Presence + push (the shell owns them — not the host, not a tab) ─────
 
 /**
@@ -504,38 +473,6 @@ private fun goRoute(nav: NavHostController, route: String) {
                 nav.navigate(route) { launchSingleTop = true }
             }
         }
-    }
-}
-
-// ── Bottom navigation ─────────────────────────────────────────────────────
-
-@Composable
-private fun AppBottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
-    NavigationBar {
-        NavigationBarItem(
-            selected = selected == AppTab.HOME,
-            onClick = { onSelect(AppTab.HOME) },
-            icon = { Icon(Icons.Filled.Home, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_home)) },
-        )
-        NavigationBarItem(
-            selected = selected == AppTab.FAMILY,
-            onClick = { onSelect(AppTab.FAMILY) },
-            icon = { Icon(Icons.Filled.Person, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_family)) },
-        )
-        NavigationBarItem(
-            selected = selected == AppTab.TRACKING,
-            onClick = { onSelect(AppTab.TRACKING) },
-            icon = { Icon(Icons.Filled.LocationOn, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_tracking)) },
-        )
-        NavigationBarItem(
-            selected = selected == AppTab.SETTINGS,
-            onClick = { onSelect(AppTab.SETTINGS) },
-            icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_settings)) },
-        )
     }
 }
 
