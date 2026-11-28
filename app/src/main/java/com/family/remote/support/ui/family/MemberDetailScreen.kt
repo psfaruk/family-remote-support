@@ -2,9 +2,11 @@ package com.family.remote.support.ui.family
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +43,7 @@ import com.family.remote.support.ServerClock
 import com.family.remote.support.SessionException
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.localizedMessage
+import com.family.remote.support.ui.home.HomeViewModel
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.nav.AppRoutes
 import com.family.remote.support.ui.components.EmptyState
@@ -570,7 +573,7 @@ private fun GrantScopeRow(
 ) {
     androidx.compose.foundation.layout.Column {
         androidx.compose.foundation.layout.Row(
-            verticalAlignment = androidx.compose.ui.alignment.Alignment.CenterVertically,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()

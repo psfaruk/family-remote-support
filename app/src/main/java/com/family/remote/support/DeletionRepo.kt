@@ -51,13 +51,13 @@ object DeletionRepo {
         }
         val user = FirebaseAuth.getInstance().currentUser
             ?: return Outcome.Failed("not-signed-in")
-        return call { body.put("action", "request").put("confirm", confirm) }
+        return call { it.put("action", "request").put("confirm", confirm) }
     }
 
     suspend fun cancelDeletion(): Outcome {
         FirebaseAuth.getInstance().currentUser
             ?: return Outcome.Failed("not-signed-in")
-        return call { body.put("action", "cancel") }
+        return call { it.put("action", "cancel") }
     }
 
     private suspend fun call(fill: (JSONObject) -> JSONObject): Outcome {
