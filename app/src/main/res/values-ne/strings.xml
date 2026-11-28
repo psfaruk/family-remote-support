@@ -920,4 +920,5 @@
     <string name="err_cleanup_retry">पुरानो सत्र अझ सफा गर्दै — केही क्षणपछि फेरि प्रयास गर्नुहोस्।</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">पूरा भयो</string>
+    <string name="loc_empty_cta">तिनीहरूलाई यहाँ हेर्न परिवारको फोन जोड्नुहोस्</string>
 </resources>

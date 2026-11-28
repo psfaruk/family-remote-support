@@ -4152,3 +4152,13 @@ history → Everything → del_done 验证文案）。
 **(F4):** reconcilePresence — মৃত লিংকের ওয়াচার বন্ধের সাথে সাথে ui.presence এন্ট্রিও মোছে (শেষ-দেখা চিপ চিরকাল আটকে থাকত না)।
 **(F5):** retry() গ্রানুলার — sessionsFailed/relsFailed পতাকা; কেবল ব্যর্থ স্ট্রিম re-open; স্বাস্থ্যশীল স্ট্রিমের cache অক্ষত; কোনো পতাকা নেই → লিগ্যাসি ফুল-রিস্টার্ট সৎ ফলব্যাক।
 **টেস্ট:** `SessionWatchdogTest` ৫ কেস (ACTIVE-ভিতর, টার্মিনাল ×৬, ৬০s-গ্রেস সীমা, অপাঠ্য, unbounded) — pure JUnit। CI-গেট: পুশের পরে; device-checklist আইটেম: backgrounded mid-share expiry → projection থামে (B4 প্রজননকারী)।
+
+## §120 — v2 ফেজ ৪ — WorkflowValidator + Morning Light টোকেন-সোয়াপ + কাঠামো-ফিক্স (F6/F7/F9/F10)
+
+**(ADR-08) WorkflowValidator:** নতুন pure object (ui/nav) — ডিপ-লিংক যাচাই নেভিগেশনের আগে: ENDED/DENIED সেশনের session-flow → সারাংশ-রিডাইরেক্ট; REVOKED/EXPIRED rel-এর tracking/{relId}(/history) → Family ট্যাব; অজানা স্টেট (cold link) → Allow (one-shot fetch নিজের সত্য আনে)। DeepLinks bus কনজাম্পশনে বসানো (AppNav); goRoute/tab-ownership অপরিবর্তিত। **টেস্ট:** WorkflowValidatorTest ৯ কেস — রিডাইরেক্ট × ৩, allow × ৬ (AppRoutes = pure strings, তাই test ক্লাস zero-Firebase)। DeepLinkMatrixTest অপরিবর্তিত রাখা হয়েছে (NotifCenter-এর নিজস্ব ডোমেইন — ভিন্ন উদ্দেশ্য; validator-ম্যাট্রিক্স তার নিজের স্যুটে; বিচ্যুতি ইচ্ছাকৃত ও নথিভুক্ত)।
+**(Morning Light B+):** Theme.kt পুনর্লিখিত — warm paper (#FAF6EF bg / ink #23211C / teal #0E6E5C / amber #C97B12 / alert #B3424E) + warm charcoal dark (#1E1B17 — night-shift-safe); LocalWarning→amber, নতুন LocalGuestTone (clay #7A6A58/#B7A48D); দুই-স্তর density: DensityPrefBus (SENIOR ডিফল্ট/STANDARD; live-flow সংগ্রহে AppTheme-এ) — SeniorTypography (body 18/26, label 15/20) + StandardTypography (16/24, 13/18); আকৃতি chip 8/button 12/card 16; **BigButton এখন tier-aware 64dp/56dp** (LocalDensityTier দিয়ে); Settings/onboarding toggle ফেজ ৫-এ বসবে।
+**(F9):** MainActivity — setContent-এ LocalContext override (remember(langTag)+wrap) — ভাষা বদলে সাথে সাথেই পুরো কম্পোজিশন নতুন ভাষায় re-resolve হয়; SettingsTab থেকে Activity.recreate() সরানো (ফ্ল্যাশ-মুক্ত)।
+**(F7):** Settings-এর লোকেশন-শেয়ার embed সরিয়ে লিংক (Location ট্যাবের My-sharing = একমাত্র canonical সারফেস — placement matrix); Device tile আগেই লিংক ছিল।
+**(F6):** FamilyScreens.kt → ui/family/MemberDetailScreen.kt (package + AppNav import + ডক-কমেন্ট); পুরনো ফাইল মুছে গেছে।
+**(F10):** নতুন loc_empty_cta স্ট্রিং ×১৫ লোকেল (TrackingTab empty-state CTA — nav_add_device legacy-পুনঃব্যবহারের মৃত্যু); XML well-formed ×১৫ যাচাইকৃত।
+**টেস্ট-সেট:** 113→118 JVM কেস। CI-গেট পুশের পরে; device-checklist: BN/EN স্ক্রিনশট দুই tier-এ, ভাষা-বদল লাইভ যাচাই।

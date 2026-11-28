@@ -148,7 +148,9 @@ fun TrackingTab(
                     body = stringResource(R.string.loc_empty_body),
                 )
                 BigButton(
-                    text = stringResource(R.string.nav_add_device),
+                    // v2 (F10): the dedicated empty-state CTA — nav_add_device
+                    // is the pairing chooser's label, not this screen's.
+                    text = stringResource(R.string.loc_empty_cta),
                     onClick = { onOpenRoute(AppRoutes.ADD) },
                     modifier = Modifier.fillMaxWidth(),
                 )

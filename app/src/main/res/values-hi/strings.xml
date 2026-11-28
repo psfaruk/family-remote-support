@@ -920,4 +920,5 @@
     <string name="err_cleanup_retry">पुराना सत्र अभी साफ़ हो रहा है — कुछ क्षण बाद फिर कोशिश करें।</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">पूर्ण</string>
+    <string name="loc_empty_cta">उन्हें यहाँ देखने के लिए एक फ़ैमिली फ़ोन जोड़ें</string>
 </resources>

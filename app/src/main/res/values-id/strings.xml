@@ -919,4 +919,5 @@
     <string name="err_cleanup_retry">Sesi lama masih dibersihkan — coba lagi sesaat lagi.</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Selesai</string>
+    <string name="loc_empty_cta">Pasangkan telepon keluarga untuk melihat mereka di sini</string>
 </resources>

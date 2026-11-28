@@ -82,7 +82,7 @@ import com.family.remote.support.ui.components.EventBannerHost
 import com.family.remote.support.ui.family.FamilyTab
 import com.family.remote.support.ui.home.HomeTab
 import com.family.remote.support.ui.home.HomeViewModel
-import com.family.remote.support.ui.home.MemberDetailScreen
+import com.family.remote.support.ui.family.MemberDetailScreen
 import com.family.remote.support.ui.home.SessionDetailScreen
 import com.family.remote.support.ui.home.SessionFlowScreen
 import com.family.remote.support.ui.home.SessionsScreen
@@ -292,10 +292,25 @@ fun RootShell() {
     // AskNotifier's deep-link bus: cold start parked the route before
     // composition; a tap on a live app re-fires it via onNewIntent.
     // Consume exactly once, then navigate — never a dead end.
+    // v2 (Phase 4, ADR-08): the deep link passes the WorkflowValidator FIRST
+    // — a destination whose business state moved on (ENDED session flow,
+    // revoked relationship's map) lands on that state's HONEST next screen.
     LaunchedEffect(nav) {
         DeepLinks.pending.collect { pending ->
             if (!pending.isNullOrBlank()) {
-                goRoute(nav, pending)
+                val state = homeVm.ui.value
+                val verdict = WorkflowValidator.validate(
+                    pending,
+                    sessionStatusById = { id ->
+                        (state.sessions.firstOrNull { it.id == id }
+                            ?: state.finished.firstOrNull { it.id == id })?.status
+                    },
+                    relStatusById = { relId -> state.rels.firstOrNull { it.id == relId }?.status },
+                )
+                when (verdict) {
+                    is WorkflowValidator.Verdict.Allow -> goRoute(nav, pending)
+                    is WorkflowValidator.Verdict.Redirect -> goRoute(nav, verdict.route)
+                }
                 DeepLinks.consume()
             }
         }

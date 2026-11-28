@@ -919,4 +919,5 @@
     <string name="err_cleanup_retry">古いセッションをまだ整理中 —しばらくしてから再試行してください。</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">完了</string>
+    <string name="loc_empty_cta">ここで確認するために家族のスマートフォンをペアリング</string>
 </resources>

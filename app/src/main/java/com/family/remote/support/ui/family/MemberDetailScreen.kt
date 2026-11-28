@@ -1,4 +1,4 @@
-package com.family.remote.support.ui.home
+package com.family.remote.support.ui.family
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -54,7 +54,9 @@ import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
 /**
- * ui/home/FamilyScreens.kt — the member-detail screen (W2;
+ * ui/family/MemberDetailScreen.kt — the member-detail screen (W2; v2 F6:
+ * moved to ui/family (one thing, one place — the file sat in ui/home while
+ * the tab root package is ui/family).
  * FRONTEND_UI_PLAN_BN §2.2-nested, NAVIGATION_MAP §2).
  *
  *   family/{relId}  → MemberDetailScreen (connection, nickname,

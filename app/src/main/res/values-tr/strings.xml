@@ -920,4 +920,5 @@
     <string name="err_cleanup_retry">Eski oturum hâlâ temizleniyor — birazdan tekrar deneyin.</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Tamamlandı</string>
+    <string name="loc_empty_cta">Onları burada görmek için bir aile telefonu eşleştirin</string>
 </resources>

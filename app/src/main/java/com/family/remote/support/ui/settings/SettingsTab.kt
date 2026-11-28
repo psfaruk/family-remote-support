@@ -153,11 +153,11 @@ fun SettingsTab(
                 title = stringResource(R.string.loc_share_title),
                 desc = stringResource(R.string.set_loc_now),
                 icon = Icons.Filled.LocationOn,
-                onClick = { locOpen = !locOpen },
+                // v2 (F7 — placement matrix): the Location tab's My-sharing
+                // card is the ONE canonical surface; Settings LINKS there
+                // instead of embedding a second copy of the controls.
+                onClick = { onOpenRoute(AppRoutes.TRACKING) },
             )
-            if (locOpen) {
-                LocationSharingControls()
-            }
             SettingsTile(
                 title = stringResource(R.string.set_perm_info),
                 desc = if (perms.allDone) stringResource(R.string.set_perm_alldone)
@@ -460,7 +460,10 @@ private fun LanguageSection() {
                                     onClick = {
                                         LangPrefBus.persist(context, tag)
                                         open = false
-                                        (context as? Activity)?.recreate()
+                                        // v2 (F9): no Activity.recreate() flash —
+                                        // MainActivity's LocalContext override
+                                        // re-resolves every string the moment the
+                                        // tag flow flips.
                                     },
                                 ),
                         ) {

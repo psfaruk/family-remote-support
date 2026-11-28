@@ -918,4 +918,5 @@
     <string name="err_cleanup_retry">旧会话仍在清理中——请稍后重试。</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">已完成</string>
+    <string name="loc_empty_cta">配对一部家人的手机以在此查看他们</string>
 </resources>

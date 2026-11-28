@@ -919,4 +919,5 @@
     <string name="err_cleanup_retry">Una sesión antigua todavía se está limpiando — inténtalo de nuevo en un momento.</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Completado</string>
+    <string name="loc_empty_cta">Vincula un teléfono familiar para verlos aquí</string>
 </resources>

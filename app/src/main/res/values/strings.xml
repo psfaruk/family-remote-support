@@ -989,4 +989,5 @@
     <string name="err_cleanup_retry">An old session is still being cleaned up — please try again in a moment. (পুরনো সেশন পরিষ্কার হচ্ছে — এক মুহূর্ত পরে আবার চেষ্টা করুন।)</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Completed</string>
+    <string name="loc_empty_cta">Pair a family phone to see them here</string>
 </resources>

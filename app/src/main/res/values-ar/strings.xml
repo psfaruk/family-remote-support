@@ -920,4 +920,5 @@
     <string name="err_cleanup_retry">جلسة قديمة ما تزال قيد التنظيف — حاول مجددًا بعد لحظة.</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">تم</string>
+    <string name="loc_empty_cta">أضف هاتف أحد أفراد العائلة لرؤيتهم هنا</string>
 </resources>

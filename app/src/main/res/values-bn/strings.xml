@@ -915,4 +915,5 @@
     <string name="cd_remote_surface">রিমোট কন্ট্রোল সারফেস — কেবল লাইভ থাকাকালীন কাজ করে</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">সম্পন্ন</string>
+    <string name="loc_empty_cta">এখানে দেখতে পরিবারের একটি ফোন যুক্ত করুন</string>
 </resources>

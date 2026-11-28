@@ -920,4 +920,5 @@
     <string name="err_cleanup_retry">پرانا سیشن ابھی صاف ہو رہا ہے — تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">مکمل</string>
+    <string name="loc_empty_cta">انہیں یہاں دیکھنے کے لیے ایک فیملی فون جوڑیں</string>
 </resources>

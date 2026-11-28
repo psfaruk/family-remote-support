@@ -920,4 +920,5 @@
     <string name="err_cleanup_retry">Старый сеанс всё ещё вычищается — попробуйте снова чуть позже.</string>
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Выполнено</string>
+    <string name="loc_empty_cta">Подключите телефон семьи, чтобы видеть их здесь</string>
 </resources>
