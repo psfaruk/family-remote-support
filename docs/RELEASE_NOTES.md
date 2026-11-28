@@ -1,3 +1,17 @@
+# Release Notes — Family Remote Support
+
+## v2.0.0 (versionCode 87) — Architecture Redefinition (Owner-approved D1–D7)
+
+**Backend (Phase 2 — deploy train required):** the Cloudflare Worker becomes the trust tier: `POST /claim` (pairing redemption as a server-side, hashed, rate-limited transaction — closes the world-readable-token exposure B1), `POST /purge` (retention-expired location history is physically deleted — only docs already invisible to every reader), `POST /deleteAccount` (24-hour grace marker + resumable cascade: relationships → REVOKED, open sessions → ENDED, own docs deleted, the user doc LAST), and push bookkeeping moves to `supportSessions/{id}/delivery` (the rules describe the client-writable schema 1:1 again). `/sweep` now also flips expired guest relationships (label honesty). Cron re-armed: sweep every 15 min, purge every 6 h (ADR-06 — ~100 bounded invocations/day). Rules deltas (tightening only): delivery subcollection (client write denied) + aud-scoped signal delete. **Deploy order:** push worker+rules to main (Workers Builds auto-deploys) → console rules deploy → `verify-released-rules.mjs` byte-exact → `rules-v2-probe.mjs` (7 cases).
+
+**Client:** pairing claims through the Worker (business verdicts authoritative; client transaction remains the W1 fallback); session-doc watchdog stops backgrounded capture at expiry (B4); WorkflowValidator deep-link honesty (ENDED flows land on the summary, dead links land on Family); Morning Light visual identity with senior/standard density tiers; first-launch onboarding (welcome + role emphasis, zero permissions asked); account deletion with typed confirmation + cancel-during-grace; member-level location grant wizard; typed revoke confirmation; history entry exists only with WITH_HISTORY; notification center now records session/relationship transitions live (guest-expiry rows included); live privacy dialog ("what is being shared right now"); 123 JVM tests; 15-locale parity (910 keys).
+
+**Known limitations (honest):** W1 pairing window keeps the raw-token read exposure for ~30 days (W2 flip is a dated decision — Migration §3); recipient-LIVE frame-gating remains a proposal; remote taps not TalkBack-operable; per-category notification toggles deferred (Phase 12+ option); places deep-link highlight deferred (route-table freeze ADR-14).
+
+**Owner two-device checklist (CI is necessary, never sufficient):** pair family+guest (new APK both sides), ask → allow → live → end (both directions), backgrounded expiry stops capture, location scope ×4 + history day read + expiry invisible, places arrive/depart tray → tap, notification taps, sign-out teardown, deletion grace + cancel. **Pat credential:** the old PAT was exposed in chat — revoke it on GitHub before pushing; a fresh PAT is required to push this branch.
+
+---
+
 # RELEASE_NOTES — Family Remote Support — M10 Final Report (2026-10-31)
 
 > **Release state: v0.44.0 (versionCode 64) — smooth-app wave (fast 3-style

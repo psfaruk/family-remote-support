@@ -328,11 +328,16 @@ android {
         // the SDK-free SessionModel.kt with a JVM suite, SessionStaleTest)
         // now falls back to the ask's own age: REQUESTED > 10 min or
         // ACTIVE > 25 min with no deadline/end is stale regardless.
-        // v0.65.0 (usability-completion wave, phases 7+8) — reliability
-        // cap (watchRelationships limit 50) + the final change report;
-        // wave complete: audit/plan/report + parity delivered.
-        versionCode = 86
-        versionName = "0.65.0"
+        // v2.0.0 (Architecture Redefinition — Owner-approved D1–D7, worklog
+        // §117): Worker trust tier (/claim,/purge,/deleteAccount, delivery
+        // bookkeeping, guest-expiry flips; rules: delivery subcollection +
+        // aud-scoped signal delete; cron sweep 15m/purge 6h); client
+        // SessionWatchdog (B4), WorkflowValidator, Morning Light + density
+        // tiers, onboarding layer, account deletion UI, live-surface
+        // consolidation, history IFF WITH_HISTORY, notification/privacy
+        // integrity. 123 JVM tests.
+        versionCode = 87
+        versionName = "2.0.0"
 
         // Phase 7 — WebRTC screen share ships native .so libraries for all four
         // ABIs; the family fleet is ARM-only, so drop x86/x86_64 to keep the
