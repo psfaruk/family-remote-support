@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.LiveLocationView
+import com.family.remote.support.readReceivedLocationAuthorization
 import com.family.remote.support.LocFreshness
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
@@ -94,6 +96,21 @@ fun TrackingDetailScreen(
     val watch = rememberLiveLocationWatcher(trackedUid, trackedDeviceId)
     val live = watch.live
     val watchError = watch.error
+
+    // v2 (Phase 9): does the tracked owner's grant include history?
+    // ONE bounded one-shot read, screen-scoped (null = unknown → hidden).
+    var histGranted by remember(rel?.id, rel?.recipientDeviceId) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(rel?.recipientUid, rel?.recipientDeviceId) {
+        val r = rel ?: return@LaunchedEffect
+        histGranted = try {
+            readReceivedLocationAuthorization(
+                ownerUid = r.recipientUid,
+                ownerDeviceId = r.recipientDeviceId,
+            )?.historyEnabled == true
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     // Rows with a live freshness label tick at 30 s (M8 ticking isolation).
     val now = tickingNow(30_000L)
@@ -238,12 +255,18 @@ fun TrackingDetailScreen(
             // v0.59 (usability phase 3) — the journey-history entry: the
             // route existed unreachable since the W5 wave; now it opens
             // the REAL history screen for this member.
-            OutlinedButton(
-                onClick = { onOpenRoute(AppRoutes.trackingHistory(rel.id)) },
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.hist_open))
+            // v2 (Phase 9): the entry exists IFF the owner actually granted
+            // WITH_HISTORY (historyEnabled) — honest absence, never a dead
+            // link. The one-shot authz read is screen-scoped (rules-fenced
+            // read of my own grant doc); unknown (offline) hides the tile.
+            if (histGranted == true) {
+                OutlinedButton(
+                    onClick = { onOpenRoute(AppRoutes.trackingHistory(rel.id)) },
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.hist_open))
+                }
             }
 
             // ── who receives this phone's shares (read-only truth) ──

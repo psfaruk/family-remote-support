@@ -1024,4 +1024,5 @@
     <string name="md_revoke_typed_b">Type %1$s to confirm. This permanently ends the family link; the member is not silently removed.</string>
     <string name="err_claim_rate">Too many tries. Wait a minute and try again.</string>
     <string name="err_claim_conflict">Someone just used this code. Ask for a new one.</string>
+    <string name="hist_purge_note">Expired records are deleted from the server as well — history only ever shows what the owner\'s retention policy still keeps.</string>
 </resources>
