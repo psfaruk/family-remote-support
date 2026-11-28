@@ -920,4 +920,25 @@
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Selesai</string>
     <string name="loc_empty_cta">Pasangkan telepon keluarga untuk melihat mereka di sini</string>
+    <string name="ob_s1_title">Keluarga Anda, satu layar</string>
+    <string name="ob_s1_body">Lihat saat orang yang Anda percaya meminta bantuan, dan bantu langsung dari ponsel Anda.</string>
+    <string name="ob_s2_title">Tidak ada yang terjadi tanpa Anda tahu</string>
+    <string name="ob_s2_body">Berbagi layar dan lokasi selalu bertanya lebih dulu, dan Anda bisa menghentikannya dengan sekali ketuk.</string>
+    <string name="ob_s3_title">Bicara bahasa Anda lebih dulu</string>
+    <string name="ob_s3_body">Bahasa Indonesia sejak layar pertama — 15 bahasa, ganti kapan saja.</string>
+    <string name="ob_next">Lanjut</string>
+    <string name="ob_skip">Lewati</string>
+    <string name="ob_start">Mulai</string>
+    <string name="ob_lang_row">Bahasa aplikasi: %1$s</string>
+    <string name="ob_role_title">Anda paling sering menjadi siapa?</string>
+    <string name="ob_role_supported_t">Orang yang menerima bantuan</string>
+    <string name="ob_role_supported_d">Teks lebih besar dan layar lebih sederhana. Tidak ada yang melihat layar atau lokasi Anda tanpa izin.</string>
+    <string name="ob_role_supporting_t">Anggota keluarga pendukung</string>
+    <string name="ob_role_supporting_d">Tata letak standar. Minta untuk membantu, lihat layar, dan lihat lokasi yang dibagikan.</string>
+    <string name="ob_role_both">Anda bisa keduanya — ini hanya mengubah tata letak, bukan izin.</string>
+    <string name="ob_role_continue">Lanjutkan</string>
+    <string name="home_first_title">Keluarga Anda belum terhubung</string>
+    <string name="home_first_body">Pasangkan satu telepon — saling membantu dengan layar dan lokasi, selalu dengan izin.</string>
+    <string name="home_first_cta">Hubungkan keluarga Anda</string>
+    <string name="ob_done_note">Ubah kapan saja di Pengaturan.</string>
 </resources>

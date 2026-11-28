@@ -4162,3 +4162,9 @@ history → Everything → del_done 验证文案）。
 **(F6):** FamilyScreens.kt → ui/family/MemberDetailScreen.kt (package + AppNav import + ডক-কমেন্ট); পুরনো ফাইল মুছে গেছে।
 **(F10):** নতুন loc_empty_cta স্ট্রিং ×১৫ লোকেল (TrackingTab empty-state CTA — nav_add_device legacy-পুনঃব্যবহারের মৃত্যু); XML well-formed ×১৫ যাচাইকৃত।
 **টেস্ট-সেট:** 113→118 JVM কেস। CI-গেট পুশের পরে; device-checklist: BN/EN স্ক্রিনশট দুই tier-এ, ভাষা-বদল লাইভ যাচাই।
+
+## §121 — v2 ফেজ ৫ — অনবোর্ডিং স্তর (F1-এর মৃত্যু) + Home-এর প্রথম-পরিবার কার্ড
+
+**নতুন `ui/onboarding/`:** (১) `OnboardingBus.kt` — PREFS-flag + role + DensityPrefBus-seed (pure `Onboarding.startRoute/roleToDefaultTier` + Context-shell); (২) `OnboardingScreens.kt` — Welcome (৩ স্লাইড + প্রগ্রেস-ডট + **ভাষা বাছাই সারি** — ১৫-ভাষার ডায়ালগ, persist লাইভ F9-মেকানিজমেই স্বয়ংক্রিয়; Next/Get started + Skip) + Role (দুই বড় রোল-কার্ড + "দুটোই করতে পারেন, শুধু লেআউট বদলায়" নোট + Continue)। **শূন্য Android-পারমিশন চাওয়া হয়** (ম্যাট্রিক্স-মতবাদ অমসৃত); role কখনো permission বদলায় না — শুধু density-tier ডিফল্ট।
+**AppNav:** AppRoutes-এ একমাত্র v2-সংযোজন (ADR-14) `onboarding/welcome` + `onboarding/role`; start-destination ফ্ল্যাগ-গেটেড (remember(nav){ startRoute(isDone) }); দুই composable-ব্লক (Skip → markDone(null) → HOME popUpTo-inclusive; Role Continue → markDone(role) → HOME)। **HomeTab:** rels-খালি হলে `FirstFamilyCard` (এক primary CTA "Connect your family" → add-chooser; সৎ body; স্ট্যাটাস-গ্রিড থাকে)।
+**স্ট্রিং:** ২১ নতুন কি ×১৫ লোকেল (ob_s1–s3, ob_next/skip/start/lang_row, ob_role_* × ৭, home_first_* × ৩, ob_done_note) — XML well-formed ×১৫। LangPrefBus-এ সাঝা `languageNames` (Settings-এর প্রাইভেট ম্যাপ সেখানে পাঠানো — নকল মৃত্যু)। **টেস্ট:** OnboardingTest ৩ কেস (startRoute, role→tier, skip-default) — JVM সেট 118→121। CI-গেট পুশের পরে; device-checklist: ফ্রেশ-ইনস্টল BN-অনবোর্ডিং → role → sign-in → Home; দ্বিতীয় চালন সোজা Home।

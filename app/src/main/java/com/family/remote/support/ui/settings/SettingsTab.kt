@@ -412,12 +412,6 @@ private fun ThemeOptionRow(
 // ── 4. Preferences: language ───────────────────────────────────────────────
 
 /** Native display names for [LangPrefBus.availableTags] (order matches). */
-private val LANGUAGE_NAMES = mapOf(
-    "en" to "English", "bn" to "বাংলা", "hi" to "हिन्दी", "ar" to "العربية",
-    "es" to "Español", "fr" to "Français", "pt" to "Português", "ru" to "Русский",
-    "id" to "Bahasa Indonesia", "ur" to "اردو", "tr" to "Türkçe", "de" to "Deutsch",
-    "zh" to "中文", "ja" to "日本語", "ne" to "नेपाली",
-)
 
 @Composable
 private fun LanguageSection() {
@@ -427,7 +421,7 @@ private fun LanguageSection() {
 
     SettingsTile(
         title = stringResource(R.string.set_section_lang),
-        desc = LANGUAGE_NAMES[currentTag] ?: currentTag,
+        desc = LangPrefBus.languageNames[currentTag] ?: currentTag,
         icon = Icons.Filled.Edit,
         onClick = { open = true },
     )
@@ -469,7 +463,7 @@ private fun LanguageSection() {
                         ) {
                             RadioButton(selected = tag == currentTag, onClick = null)
                             Text(
-                                text = LANGUAGE_NAMES[tag] ?: tag,
+                                text = LangPrefBus.languageNames[tag] ?: tag,
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }

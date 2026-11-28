@@ -920,4 +920,25 @@
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Completado</string>
     <string name="loc_empty_cta">Vincula un teléfono familiar para verlos aquí</string>
+    <string name="ob_s1_title">Tu familia a una pantalla</string>
+    <string name="ob_s1_body">Mira cuando alguien de confianza pide ayuda y ayúdale desde tu teléfono.</string>
+    <string name="ob_s2_title">Nada ocurre sin que lo sepas</string>
+    <string name="ob_s2_body">Compartir pantalla y ubicación siempre te pregunta primero, y puedes detenerlo con un toque.</string>
+    <string name="ob_s3_title">Habla tu idioma primero</string>
+    <string name="ob_s3_body">Español desde la primera pantalla — 15 idiomas, cambia cuando quieras.</string>
+    <string name="ob_next">Siguiente</string>
+    <string name="ob_skip">Omitir</string>
+    <string name="ob_start">Empezar</string>
+    <string name="ob_lang_row">Idioma de la app: %1$s</string>
+    <string name="ob_role_title">¿Quién serás sobre todo?</string>
+    <string name="ob_role_supported_t">Persona que recibe apoyo</string>
+    <string name="ob_role_supported_d">Texto más grande y pantallas más simples. Nadie ve tu pantalla o ubicación sin tu permiso.</string>
+    <string name="ob_role_supporting_t">Familiar que da apoyo</string>
+    <string name="ob_role_supporting_d">Diseño estándar. Pide ayudar, mira la pantalla y ubica a la familia cuando lo comparta.</string>
+    <string name="ob_role_both">Puedes hacer ambos — esto solo cambia el diseño, no los permisos.</string>
+    <string name="ob_role_continue">Continuar</string>
+    <string name="home_first_title">Tu familia aún no está conectada</string>
+    <string name="home_first_body">Vincula un teléfono — ayudaos con pantalla y ubicación, siempre con permiso.</string>
+    <string name="home_first_cta">Conecta tu familia</string>
+    <string name="ob_done_note">Puedes cambiarlo cuando quieras en Ajustes.</string>
 </resources>

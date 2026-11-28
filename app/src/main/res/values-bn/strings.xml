@@ -916,4 +916,25 @@
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">সম্পন্ন</string>
     <string name="loc_empty_cta">এখানে দেখতে পরিবারের একটি ফোন যুক্ত করুন</string>
+    <string name="ob_s1_title">আপনার পরিবার, এক স্ক্রিন দূরে</string>
+    <string name="ob_s1_body">আপনার বিশ্বস্ত কেউ সাহায্য চাইলে সাথে সাথে দেখুন, আর নিজের ফোন থেকেই সাহায্য করুন।</string>
+    <string name="ob_s2_title">আপনার জানা ছাড়া কিছুই হয় না</string>
+    <string name="ob_s2_body">স্ক্রিন বা লোকেশন শেয়ার সবসময় আগে আপনার অনুমতি নেয়, আর এক ট্যাপেই বন্ধ করতে পারেন।</string>
+    <string name="ob_s3_title">আগে বলে আপনার ভাষায়</string>
+    <string name="ob_s3_body">প্রথম স্ক্রিন থেকেই বাংলা — মোট ১৫টি ভাষা, যেকোনো সময় বদলান।</string>
+    <string name="ob_next">পরের</string>
+    <string name="ob_skip">এড়িয়ে যান</string>
+    <string name="ob_start">শুরু করুন</string>
+    <string name="ob_lang_row">অ্যাপের ভাষা: %1$s</string>
+    <string name="ob_role_title">আপনি বেশিরভাগ কে হবেন?</string>
+    <string name="ob_role_supported_t">সহায়তা নেওয়া ব্যক্তি</string>
+    <string name="ob_role_supported_d">বড় লেখা আর সহজ স্ক্রিন। আপনার অনুমতি ছাড়া কেউ আপনার স্ক্রিন বা লোকেশন দেখতে পারবে না।</string>
+    <string name="ob_role_supporting_t">সহায়তাকারী পরিবারের সদস্য</string>
+    <string name="ob_role_supporting_d">স্বাভাবিক লেআউট। সাহায্যের অনুরোধ পাঠান, স্ক্রিন দেখুন, আর পরিবার আপনার সাথে যা শেয়ার করে তা দেখুন।</string>
+    <string name="ob_role_both">দুটোই করতে পারেন — এটা শুধু লেআউট বদলায়, অনুমতি নয়।</string>
+    <string name="ob_role_continue">চালিয়ে যান</string>
+    <string name="home_first_title">আপনার পরিবার এখনো যুক্ত নয়</string>
+    <string name="home_first_body">একটি ফোন যুক্ত করুন — স্ক্রিন ও লোকেশনে একে অপরকে সাহায্য করুন, সবসময় অনুমতি নিয়ে।</string>
+    <string name="home_first_cta">পরিবার যুক্ত করুন</string>
+    <string name="ob_done_note">যেকোনো সময় সেটিংস থেকে বদলাতে পারবেন।</string>
 </resources>

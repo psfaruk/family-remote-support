@@ -920,4 +920,25 @@
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Concluído</string>
     <string name="loc_empty_cta">Emparelhe um telefone da família para vê-los aqui</string>
+    <string name="ob_s1_title">Sua família a uma tela</string>
+    <string name="ob_s1_body">Veja quando alguém de confiança pede ajuda e ajude-o pelo seu telefone.</string>
+    <string name="ob_s2_title">Nada acontece sem que você saiba</string>
+    <string name="ob_s2_body">Compartilhar tela e localização sempre pergunta antes, e você para com um toque.</string>
+    <string name="ob_s3_title">Fala primeiro o seu idioma</string>
+    <string name="ob_s3_body">Desde a primeira tela — 15 idiomas, troque quando quiser.</string>
+    <string name="ob_next">Próximo</string>
+    <string name="ob_skip">Pular</string>
+    <string name="ob_start">Começar</string>
+    <string name="ob_lang_row">Idioma do app: %1$s</string>
+    <string name="ob_role_title">Quem você será na maioria das vezes?</string>
+    <string name="ob_role_supported_t">Pessoa que recebe apoio</string>
+    <string name="ob_role_supported_d">Texto maior e telas mais simples. Ninguém vê sua tela ou localização sem sua permissão.</string>
+    <string name="ob_role_supporting_t">Familiar que dá apoio</string>
+    <string name="ob_role_supporting_d">Layout padrão. Peça para ajudar, assista a tela e veja localizações compartilhadas.</string>
+    <string name="ob_role_both">Você pode fazer os dois — isso muda só o layout, não as permissões.</string>
+    <string name="ob_role_continue">Continuar</string>
+    <string name="home_first_title">Sua família ainda não está conectada</string>
+    <string name="home_first_body">Emparelhe um telefone — ajudem-se com tela e localização, sempre com permissão.</string>
+    <string name="home_first_cta">Conecte sua família</string>
+    <string name="ob_done_note">Mude quando quiser nas configurações.</string>
 </resources>

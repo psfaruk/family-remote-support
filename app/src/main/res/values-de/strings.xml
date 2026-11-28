@@ -920,4 +920,25 @@
     <!-- v0.64 usability phase 6: a11y glyph word -->
     <string name="cd_done">Erledigt</string>
     <string name="loc_empty_cta">Koppeln Sie ein Familien-Telefon, um sie hier zu sehen</string>
+    <string name="ob_s1_title">Ihre Familie, einen Bildschirm entfernt</string>
+    <string name="ob_s1_body">Sehen Sie, wenn jemand Ihr Vertrautem um Hilfe bittet, und helfen Sie direkt vom Telefon aus.</string>
+    <string name="ob_s2_title">Nichts geschieht ohne Ihr Wissen</string>
+    <string name="ob_s2_body">Bildschirm- und Standortfreigabe fragen immer zuerst, und Sie beenden sie mit einem Tipp.</string>
+    <string name="ob_s3_title">Spricht zuerst Ihre Sprache</string>
+    <string name="ob_s3_body">Ab dem ersten Bildschirm — 15 Sprachen, jederzeit wechselbar.</string>
+    <string name="ob_next">Weiter</string>
+    <string name="ob_skip">Überspringen</string>
+    <string name="ob_start">Loslegen</string>
+    <string name="ob_lang_row">App-Sprache: %1$s</string>
+    <string name="ob_role_title">Wer werden Sie überwiegend sein?</string>
+    <string name="ob_role_supported_t">Person, die Unterstützung erhält</string>
+    <string name="ob_role_supported_d">Größerer Text und einfachere Bildschirme. Niemand sieht Bildschirm oder Standort ohne Ihre Erlaubnis.</string>
+    <string name="ob_role_supporting_t">Unterstützendes Familienmitglied</string>
+    <string name="ob_role_supporting_d">Standardlayout. Bitten Sie zu helfen, sehen Sie den Bildschirm und die geteilten Standorte.</string>
+    <string name="ob_role_both">Sie können beides — das ändert nur das Layout, nicht die Berechtigungen.</string>
+    <string name="ob_role_continue">Fortfahren</string>
+    <string name="home_first_title">Ihre Familie ist noch nicht verbunden</string>
+    <string name="home_first_body">Koppeln Sie ein Telefon — helfen Sie einander mit Bildschirm und Standort, immer mit Erlaubnis.</string>
+    <string name="home_first_cta">Verbinden Sie Ihre Familie</string>
+    <string name="ob_done_note">Jederzeit in den Einstellungen änderbar.</string>
 </resources>
