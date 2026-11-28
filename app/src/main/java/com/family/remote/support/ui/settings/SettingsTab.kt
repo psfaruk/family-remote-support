@@ -25,13 +25,12 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Warning
-import com.family.remote.support.DeletionRepo
-import androidx.compose.material.icons.filled.Warning
-import com.family.remote.support.DeletionRepo
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Warning
+import com.family.remote.support.DeletionRepo
+import com.family.remote.support.LocationSharingPrefs
+import com.family.remote.support.Nicknames
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -196,12 +195,12 @@ fun SettingsTab(
             // being shared" list — open sessions from the shared listener
             // cache + this phone's location grants (no new listeners; the
             // static policy text rides below it, unchanged).
-            androidx.compose.ui.window.AlertDialog(
+            AlertDialog(
                 onDismissRequest = { privacyOpen = false },
                 title = { Text(stringResource(R.string.priv_live_t)) },
                 text = {
                     androidx.compose.foundation.layout.Column {
-                        PrivacyNowLines(user, homeVm)
+                        if (user != null) PrivacyNowLines(user, homeVm)
                         Text(
                             text = stringResource(R.string.privacy_body),
                             style = MaterialTheme.typography.bodySmall,
