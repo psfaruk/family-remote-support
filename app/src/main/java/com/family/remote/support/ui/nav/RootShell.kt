@@ -299,11 +299,6 @@ fun RootShell() {
 /** The badge number: honest count, capped visually at 99+. */
 private fun badgeCount(n: Int): String = if (n > 99) "99+" else n.toString()
 
-/**
- * The top bar's own-device presence chip (ONLINE/OFFLINE) — the shell's
- * foreground truth, color + word, never color alone (the a11y rule).
- */
-@Composable
 // ── Presence + push (the shell owns them — not the host, not a tab) ─────
 
 /**
