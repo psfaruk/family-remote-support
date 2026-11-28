@@ -54,6 +54,7 @@ import com.family.remote.support.ui.components.NewChip
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.notifEventLabel
 import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.relTime
 
 /**
@@ -87,6 +88,11 @@ fun NotificationsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.notif_title),
+            subtitle = stringResource(R.string.notif_hint),
+            icon = Icons.Filled.List,
+        )
         SectionCard(
             title = stringResource(R.string.notif_title),
             icon = Icons.Filled.List,
