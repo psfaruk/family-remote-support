@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -59,6 +60,7 @@ internal fun AppBottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
     }
 }
 
+@Composable
 internal fun PresenceChip(online: Boolean) {
     Surface(
         shape = MaterialTheme.shapes.small,
