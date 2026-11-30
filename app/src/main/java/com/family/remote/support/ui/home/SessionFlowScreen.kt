@@ -247,6 +247,22 @@ fun SessionFlowScreen(
                     CircularProgressIndicator()
                 }
             }
+            session != null && session.helperUid == user.uid -> FlowChrome(stepNo = null, onClose = onExit) {
+                FlowMessageBody(
+                    title = stringResource(R.string.sf_helper_title),
+                    body = stringResource(R.string.sf_helper_body),
+                ) {
+                    BigButton(
+                        text = stringResource(R.string.btn_return_session),
+                        onClick = {
+                            onOpenRoute(
+                                com.family.remote.support.ui.nav.AppRoutes.homeSession(session.id)
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             session == null || win == null -> FlowChrome(stepNo = null) {
                 FlowMessageBody(
                     title = stringResource(R.string.sess_not_found),
