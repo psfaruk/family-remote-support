@@ -955,4 +955,6 @@
     <string name="priv_screen_now">স্ক্রিন শেয়ার: %1$s</string>
     <string name="priv_loc_now">লোকেশন শেয়ার: %1$s</string>
     <string name="priv_none">কিছু চলছে না</string>
+    <string name="sf_helper_title">এই সেশনটি সেশন ভিউয়ার থেকে পরিচালনা করুন</string>
+    <string name="sf_helper_body">এই সেশনে আপনি সাহায্যকারী। অনুমতি ও স্ক্রিন শেয়ার সেটআপ শুধু সাহায্য গ্রহণকারীর ফোনে করা যাবে।</string>
 </resources>
