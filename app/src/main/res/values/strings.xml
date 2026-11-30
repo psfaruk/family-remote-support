@@ -1030,5 +1030,5 @@
     <string name="priv_loc_now">Location sharing: %1$s</string>
     <string name="priv_none">nothing active</string>
     <string name="sf_helper_title">This session is managed from the session viewer</string>
-    <string name="sf_helper_body">You are the helper for this session. Consent and screen-sharing setup are only available on the recipient's phone.</string>
+    <string name="sf_helper_body">You are the helper for this session. Consent and screen-sharing setup are only available on the recipient phone.</string>
 </resources>
