@@ -77,12 +77,13 @@ fun SectionCard(
     Surface(
         shape = MaterialTheme.shapes.medium, // card 16
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)),
+        shadowElevation = 1.dp,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -92,7 +93,7 @@ fun SectionCard(
                 if (icon != null) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(34.dp)
                             .background(
                                 MaterialTheme.colorScheme.primaryContainer,
                                 CircleShape,
@@ -103,7 +104,7 @@ fun SectionCard(
                             imageVector = icon,
                             contentDescription = null, // decorative; the title carries meaning
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(17.dp),
                         )
                     }
                 }
@@ -172,11 +173,11 @@ fun AppListTile(
                     Modifier
                 }
             )
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(horizontal = 6.dp, vertical = 7.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(42.dp)
                 .background(
                     if (primaryAvatar) {
                         MaterialTheme.colorScheme.primary
@@ -257,7 +258,7 @@ fun SettingsTile(
                     Modifier
                 }
             )
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = 6.dp, vertical = 9.dp),
     ) {
         if (icon != null) {
             Box(
