@@ -34,9 +34,9 @@ import com.family.remote.support.R
 @Composable
 internal fun AppBottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 8.dp,
+        tonalElevation = 2.dp,
     ) {
         NavigationBarItem(
             selected = selected == AppTab.HOME,
