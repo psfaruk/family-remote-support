@@ -6,8 +6,10 @@ import com.family.remote.support.ConfigRepo
 import com.family.remote.support.NotificationsLog
 import com.family.remote.support.PresenceView
 import com.family.remote.support.RelationshipView
+import com.family.remote.support.ServerClock
 import com.family.remote.support.SessionView
 import com.family.remote.support.cancelSession
+import com.family.remote.support.counterpartDeviceId
 import com.family.remote.support.denySession
 import com.family.remote.support.endSession
 import com.family.remote.support.expireSession
@@ -79,6 +81,7 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
      * (type, arg2) dedupe absorbs overlaps with AskNotifier's FCM rows). */
     private val prevSessions = mutableMapOf<String, SessionView>()
     private val prevRels = mutableMapOf<String, RelationshipView>()
+    private val warnedGuestExpiry = mutableSetOf<String>()
 
     /** v0.53.0 — session ids already config-prewarmed (the latency fix). */
     private val prewarmedIds = mutableSetOf<String>()
@@ -160,7 +163,10 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 // listener's own diff — the guest-expiry row the journey
                 // matrix promises (Family deep link; dimmed row).
                 NotificationsLog.recordRelationshipTransitions(appCtx, u.uid, prevRels, rels)
-                reconcilePresence(rels)
+                NotificationsLog.recordGuestExpiryWarnings(
+                    appCtx, rels, ServerClock.now(), warnedGuestExpiry, u.uid,
+                )
+                reconcilePresence(rels, u.uid)
                 _ui.update { it.copy(rels = rels, loading = false, error = if (sessionsFailed) it.error else null) }
             },
             onError = { e ->
@@ -237,21 +243,18 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
      * (REVOKED/EXPIRED/dead-guest) links are NOT watched: the rules would
      * refuse the read, and the honest label is "presence unavailable".
      */
-    private fun reconcilePresence(rels: List<RelationshipView>) {
+    private var wantedPresenceIds: Set<String> = emptySet()
+
+    private fun reconcilePresence(rels: List<RelationshipView>, myUid: String) {
         val live = rels.filter {
-            it.status == "ACTIVE" &&
-                it.guestLive &&
-                it.recipientUid.isNotBlank() &&
-                it.recipientDeviceId.isNotBlank()
+            it.status == "ACTIVE" && it.guestLive
         }.distinctBy { it.id }
         val wanted = live.map { it.id }.toSet()
+        wantedPresenceIds = wanted
 
         // stop watchers for links that went away / died
         stopPresence.keys.filter { it !in wanted }.forEach { key ->
             stopPresence.remove(key)?.invoke()
-            // v2 (F4): the ENTRY dies with the watcher — a dead link must not
-            // keep showing its last-known presence chip forever (the map used
-            // to keep stale entries; the audit's F4).
             _ui.update { s ->
                 if (s.presence.containsKey(key)) s.copy(presence = s.presence - key) else s
             }
@@ -259,24 +262,55 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
         // start watchers for new links
         live.forEach { rel ->
             if (rel.id in stopPresence) return@forEach
-            val stop = watchDevicePresence(
-                rel.recipientUid,
-                rel.recipientDeviceId,
-                onChange = { p ->
-                    _ui.update { s ->
-                        s.copy(presence = s.presence + (rel.id to p))
+            val isHelper = rel.helperUid == myUid
+            val targetUid = if (isHelper) rel.recipientUid else rel.helperUid
+            if (targetUid.isBlank()) return@forEach
+
+            if (isHelper && rel.recipientDeviceId.isNotBlank()) {
+                val stop = watchDevicePresence(
+                    targetUid,
+                    rel.recipientDeviceId,
+                    onChange = { p ->
+                        _ui.update { s -> s.copy(presence = s.presence + (rel.id to p)) }
+                    },
+                    onError = { _ ->
+                        _ui.update { s ->
+                            if (s.presence.containsKey(rel.id)) s
+                            else s.copy(presence = s.presence + (rel.id to null))
+                        }
+                    },
+                )
+                stopPresence[rel.id] = stop
+            } else if (!isHelper) {
+                stopPresence[rel.id] = {}
+                viewModelScope.launch {
+                    val devId = counterpartDeviceId(targetUid)
+                    if (rel.id !in wantedPresenceIds) return@launch
+                    if (devId.isNullOrBlank()) {
+                        stopPresence.remove(rel.id)
+                        _ui.update { s -> s.copy(presence = s.presence + (rel.id to null)) }
+                        return@launch
                     }
-                },
-                onError = { _ ->
-                    // A presence read that cannot be satisfied is a STATE,
-                    // not a screen failure: render "presence unavailable".
-                    _ui.update { s ->
-                        if (s.presence.containsKey(rel.id)) s
-                        else s.copy(presence = s.presence + (rel.id to null))
+                    val stop = watchDevicePresence(
+                        targetUid,
+                        devId,
+                        onChange = { p ->
+                            _ui.update { s -> s.copy(presence = s.presence + (rel.id to p)) }
+                        },
+                        onError = { _ ->
+                            _ui.update { s ->
+                                if (s.presence.containsKey(rel.id)) s
+                                else s.copy(presence = s.presence + (rel.id to null))
+                            }
+                        },
+                    )
+                    if (rel.id in wantedPresenceIds) {
+                        stopPresence[rel.id] = stop
+                    } else {
+                        stop()
                     }
-                },
-            )
-            stopPresence[rel.id] = stop
+                }
+            }
         }
     }
 
@@ -293,6 +327,7 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
         relsFailed = false
         prevSessions.clear()
         prevRels.clear()
+        warnedGuestExpiry.clear()
     }
 
     override fun onCleared() {

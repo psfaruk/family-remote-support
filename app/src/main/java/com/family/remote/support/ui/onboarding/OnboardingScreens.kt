@@ -8,12 +8,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -72,13 +77,20 @@ fun OnboardingWelcomeScreen(
         else -> R.string.ob_s3_title to R.string.ob_s3_body
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+        contentAlignment = Alignment.Center,
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 520.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
         PremiumPageHeader(
             title = stringResource(slide.first),
             subtitle = stringResource(slide.second),
@@ -113,11 +125,12 @@ fun OnboardingWelcomeScreen(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
-        WideOutlinedButton(
-            text = stringResource(R.string.ob_skip),
-            onClick = onSkip,
-            modifier = Modifier.fillMaxWidth(),
-        )
+            WideOutlinedButton(
+                text = stringResource(R.string.ob_skip),
+                onClick = onSkip,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 
     if (langOpen) {
@@ -162,7 +175,7 @@ private fun OnboardingLanguageDialog(onDismiss: () -> Unit) {
         ) {
             Column(
                 modifier = Modifier
-                    .height(560.dp)
+                    .heightIn(max = 520.dp)
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             ) {
@@ -203,12 +216,20 @@ fun OnboardingRoleScreen(
 ) {
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+        contentAlignment = Alignment.Center,
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 520.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
         PremiumPageHeader(
             title = stringResource(R.string.ob_role_title),
             subtitle = stringResource(R.string.ob_role_both),
@@ -239,12 +260,13 @@ fun OnboardingRoleScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(24.dp))
-        BigButton(
-            text = stringResource(R.string.ob_role_continue),
-            enabled = chosen != null,
-            onClick = { chosen?.let(onChoose) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+            BigButton(
+                text = stringResource(R.string.ob_role_continue),
+                enabled = chosen != null,
+                onClick = { chosen?.let(onChoose) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

@@ -16,8 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -54,7 +55,6 @@ import com.family.remote.support.ui.components.NewChip
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.notifEventLabel
 import com.family.remote.support.ui.components.SectionCard
-import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.relTime
 
 /**
@@ -88,14 +88,9 @@ fun NotificationsScreen(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PremiumPageHeader(
-            title = stringResource(R.string.notif_title),
-            subtitle = stringResource(R.string.notif_hint),
-            icon = Icons.Filled.List,
-        )
         SectionCard(
             title = stringResource(R.string.notif_title),
-            icon = Icons.Filled.List,
+            icon = Icons.AutoMirrored.Filled.List,
             infoText = stringResource(R.string.notif_hint),
         ) {
             // v0.58 (audit 5.24): the filters WRAP onto multiple lines —
@@ -109,26 +104,31 @@ fun NotificationsScreen(
                     selected = filter == NotifFilter.ALL,
                     onClick = { filter = NotifFilter.ALL },
                     label = stringResource(R.string.notif_filter_all),
+                    modifier = Modifier.testTag("notif_filter_all"),
                 )
                 AppChip(
                     selected = filter == NotifFilter.UNREAD,
                     onClick = { filter = NotifFilter.UNREAD },
                     label = stringResource(R.string.notif_filter_unread, unread),
+                    modifier = Modifier.testTag("notif_filter_unread"),
                 )
                 AppChip(
                     selected = filter == NotifFilter.CONNECTION,
                     onClick = { filter = NotifFilter.CONNECTION },
                     label = stringResource(R.string.notif_filter_connection),
+                    modifier = Modifier.testTag("notif_filter_connection"),
                 )
                 AppChip(
                     selected = filter == NotifFilter.LOCATION,
                     onClick = { filter = NotifFilter.LOCATION },
                     label = stringResource(R.string.notif_filter_location),
+                    modifier = Modifier.testTag("notif_filter_location"),
                 )
                 AppChip(
                     selected = filter == NotifFilter.SECURITY,
                     onClick = { filter = NotifFilter.SECURITY },
                     label = stringResource(R.string.notif_filter_security),
+                    modifier = Modifier.testTag("notif_filter_security"),
                 )
             }
 
@@ -159,7 +159,9 @@ fun NotificationsScreen(
                 if (unread > 0) {
                     TextButton(
                         onClick = { NotificationsLog.markAllRead(context) },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("notif_mark_all_button"),
                     ) {
                         Text(stringResource(R.string.notif_action_mark_all))
                     }
@@ -167,7 +169,9 @@ fun NotificationsScreen(
                 if (events.isNotEmpty()) {
                     TextButton(
                         onClick = { clearOpen = true },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("notif_clear_button"),
                     ) {
                         Text(stringResource(R.string.notif_action_clear))
                     }
@@ -223,6 +227,7 @@ private fun NotificationRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .padding(vertical = 4.dp)
             .semantics { stateDescription = readState }
             .clickable(

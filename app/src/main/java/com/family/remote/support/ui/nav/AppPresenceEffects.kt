@@ -130,7 +130,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun PresenceTickerEffect(user: FirebaseUser) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     LaunchedEffect(user.uid) {
         val appContext = context.applicationContext
         val deviceId = stableDeviceId(appContext)

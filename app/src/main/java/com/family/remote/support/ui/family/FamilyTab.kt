@@ -3,19 +3,21 @@ package com.family.remote.support.ui.family
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.Nicknames
@@ -28,29 +30,13 @@ import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.LoadingSkeleton
-import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.PremiumPageHeader
+import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.home.HomeViewModel
 import com.family.remote.support.ui.home.RelRow
 import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
 
-/**
- * ui/family/FamilyTab.kt — the FAMILY tab root (v0.57.0, worklog §104 —
- * the Owner's "সুন্দর গোছানো সহজ অ্যাপ" directive).
- *
- * The connected-family list IS the tab: it renders first, always, from
- * the ONE shared [HomeViewModel] listener set (§75 quota discipline — this
- * tab opens no listener of its own; it is a reader, exactly like Tracking
- * was since v0.52.0). Pairing is NOT a tab any more — it is one button at
- * the bottom of the list, opening the chooser screen (AppRoutes.ADD).
- *
- * Order (top → bottom): tab title → the linked-phones list → no-longer-
- * usable links (history, dimmed) → "Add a new phone". Every row opens the
- * member detail (family/{relId}) — the both-ways support session entry
- * (v0.54.0 §101) — so Get-help/Give-help needed no separate tiles here:
- * the rows themselves are both entries. One thing, one place.
- */
 @Composable
 fun FamilyTab(
     user: FirebaseUser,
@@ -61,8 +47,6 @@ fun FamilyTab(
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
 
-    // Family first, guests after — the ordering contract the old family
-    // list screen and the pre-v0.57 Add tab both used.
     val active = ui.rels
         .filter { it.status == "ACTIVE" && it.guestLive }
         .sortedByDescending { it.kind != REL_KIND_GUEST }
@@ -89,22 +73,32 @@ fun FamilyTab(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // A tab root has no back row (NAVIGATION_MAP §3).
             PremiumPageHeader(
                 title = stringResource(R.string.fam_title),
                 subtitle = stringResource(R.string.devices_info),
                 icon = Icons.Filled.Person,
             )
 
-            // ── the family list: this tab's primary content ──
+            BigButton(
+                text = stringResource(R.string.ph_add_new_title),
+                onClick = { onOpenRoute(AppRoutes.ADD) },
+                leading = {
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = null,
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("family_add_button"),
+            )
+
             SectionCard(
                 title = stringResource(R.string.devices_title),
                 icon = Icons.Filled.Person,
                 infoText = stringResource(R.string.devices_info),
             ) {
                 if (active.isEmpty()) {
-                    // v0.58 (audit 5.12): ONE CTA for pairing — the bottom
-                    // BigButton. The empty state no longer duplicates it.
                     EmptyState(
                         icon = Icons.Filled.Phone,
                         title = stringResource(R.string.fam_empty_t),
@@ -119,7 +113,6 @@ fun FamilyTab(
                 }
             }
 
-            // ── links that are no longer usable (honest history, dimmed) ──
             if (past.isNotEmpty()) {
                 SectionCard(title = stringResource(R.string.fam_past_title)) {
                     Column {
@@ -129,17 +122,10 @@ fun FamilyTab(
                     }
                 }
             }
-
-            // ── one button, one purpose: pair a new phone ──
-            BigButton(
-                text = stringResource(R.string.ph_add_new_title),
-                onClick = { onOpenRoute(AppRoutes.ADD) },
-            )
         }
     }
 }
 
-/** A link that is no longer usable — kept visible (history, dimmed). */
 @Composable
 private fun PastRelRow(
     myUid: String,
@@ -157,5 +143,6 @@ private fun PastRelRow(
             if (rel.status == "REVOKED") R.string.md_revoked else R.string.md_expired
         ),
         onClick = { onOpenRoute(AppRoutes.familyDetail(rel.id)) },
+        modifier = Modifier.testTag("family_past_row_${rel.id}"),
     )
 }

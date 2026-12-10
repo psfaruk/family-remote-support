@@ -957,4 +957,20 @@
     <string name="priv_none">কিছু চলছে না</string>
     <string name="sf_helper_title">এই সেশনটি সেশন ভিউয়ার থেকে পরিচালনা করুন</string>
     <string name="sf_helper_body">এই সেশনে আপনি সাহায্যকারী। অনুমতি ও স্ক্রিন শেয়ার সেটআপ শুধু সাহায্য গ্রহণকারীর ফোনে করা যাবে।</string>
+    <string name="set_large_layout">বড় ও সহজ লেআউট</string>
+    <string name="set_large_layout_d">আরামদায়ক ব্যবহারের জন্য বড় লেখা ও বাটন।</string>
+    <string name="del_account_title">অ্যাকাউন্ট মুছুন</string>
+    <string name="loc_own_history_title">আমার জার্নি হিস্ট্রি</string>
+    <string name="loc_own_history_desc">এই ফোন থেকে শেয়ার করা সংরক্ষিত লোকেশন দেখুন বা মুছুন।</string>
+    <string name="hist_own_name">এই ফোন</string>
+    <string name="notif_popup_answer">উত্তর দিন</string>
+    <string name="ss_quality_mode">ভিডিওর মান</string>
+    <string name="ss_qmode_auto">স্বয়ংক্রিয়</string>
+    <string name="ss_qmode_hd">স্পষ্ট HD</string>
+    <string name="ss_qmode_saver">ডেটা সেভার</string>
+    <string name="ss_qmode_auto_desc">স্বয়ংক্রিয়ভাবে পরিষ্কার ছবি ও মসৃণ গতির ভারসাম্য রাখে।</string>
+    <string name="ss_qmode_hd_desc">লেখা স্পষ্ট রাখতে সর্বোচ্চ মান অগ্রাধিকার দেয় (Wi-Fi-তে সেরা)।</string>
+    <string name="ss_qmode_saver_desc">মোবাইল ডেটা বাঁচাতে ৬০০ kbps-এ সীমিত রাখে।</string>
+    <string name="ss_type_open">টাইপ</string>
+    <string name="hist_map_title">যাত্রার পথ</string>
 </resources>

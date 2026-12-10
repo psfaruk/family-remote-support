@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.Nicknames
@@ -41,7 +42,6 @@ import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.SectionCard
-import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.StatusBadge
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
@@ -81,15 +81,9 @@ fun SessionsScreen(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PremiumPageHeader(
-            title = stringResource(R.string.sess_open_title),
-            subtitle = stringResource(R.string.sess_recent_title),
-            icon = Icons.Filled.List,
-        )
-
         SectionCard(
             title = stringResource(R.string.sess_open_title),
-            icon = Icons.Filled.List,
+            icon = Icons.AutoMirrored.Filled.List,
             infoText = stringResource(R.string.feed_info),
         ) {
             if (ui.sessions.isEmpty()) {
@@ -110,7 +104,7 @@ fun SessionsScreen(
 
         SectionCard(
             title = stringResource(R.string.sess_recent_title),
-            icon = Icons.Filled.List,
+            icon = Icons.AutoMirrored.Filled.List,
         ) {
             if (ui.finished.isEmpty()) {
                 Text(
@@ -205,7 +199,7 @@ fun SessionDetailScreen(
                 LoadingSkeleton(rows = 2)
             session == null ->
                 EmptyState(
-                    icon = Icons.Filled.List,
+                    icon = Icons.AutoMirrored.Filled.List,
                     title = stringResource(R.string.sess_not_found),
                     body = stringResource(R.string.sess_not_found_h),
                 )
@@ -339,7 +333,9 @@ fun SessionDetailScreen(
                     BigButton(
                         text = stringResource(R.string.sf_consent_open),
                         onClick = { onOpenRoute(AppRoutes.sessionFlow(session.id)) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("session_consent_open_button"),
                     )
                     WideOutlinedButton(
                         text = stringResource(R.string.btn_deny),
@@ -359,7 +355,9 @@ fun SessionDetailScreen(
                             }
                         },
                         enabled = !busy,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("session_deny_button"),
                     )
                 }
 
@@ -397,7 +395,9 @@ fun SessionDetailScreen(
                                     }
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("session_end_button"),
                         )
                     } else {
                         // v0.53.0 — recipient, ACTIVE, not sharing yet: the
@@ -424,7 +424,9 @@ fun SessionDetailScreen(
                                     }
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("session_end_button"),
                         )
                     }
                 }

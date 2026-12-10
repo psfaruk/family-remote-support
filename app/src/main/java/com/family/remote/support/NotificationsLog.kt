@@ -283,7 +283,8 @@ object NotificationsLog {
         context: Context,
         rels: List<RelationshipView>,
         relNow: Long,
-        warned: MutableSet<String>
+        warned: MutableSet<String>,
+        meUid: String? = null,
     ) {
         val batch = mutableListOf<NotifEvent>()
         val liveGuestIds = rels
@@ -300,8 +301,9 @@ object NotificationsLog {
             val inBand = minutesLeft in 1..15
             if (inBand && rel.id !in warned) {
                 warned += rel.id
+                val email = if (meUid != null) counterpartEmailOf(rel, meUid) else rel.recipientEmail
                 val name = Nicknames.displayName(
-                    context, rel.id, rel.recipientEmail, ""
+                    context, rel.id, email, ""
                 )
                 batch += newEvent("guest_expiring_soon", name, rel.id)
             }

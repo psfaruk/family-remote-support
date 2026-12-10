@@ -401,7 +401,7 @@ object PlaceAlertNotifier {
                 context,
                 (event.placeId + event.kind.name).hashCode(),
                 Intent(context, MainActivity::class.java)
-                    .putExtra(DeepLinks.EXTRA_ROUTE, "tracking")
+                    .putExtra(DeepLinks.EXTRA_ROUTE, com.family.remote.support.ui.nav.AppRoutes.TRACKING_PLACES)
                     .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )

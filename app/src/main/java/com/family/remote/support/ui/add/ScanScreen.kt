@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -47,7 +48,6 @@ import com.family.remote.support.REL_KIND_GUEST
 import com.family.remote.support.RedemptionException
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.ui.components.BigButton
-import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.WideOutlinedButton
@@ -92,12 +92,6 @@ fun ScanScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        PremiumPageHeader(
-            title = stringResource(R.string.btn_scan_short),
-            subtitle = stringResource(R.string.ph_role_hint),
-            icon = Icons.Filled.Phone,
-        )
-
         if (redeemed == null) {
             Text(
                 text = stringResource(R.string.ph_role_hint),
@@ -114,7 +108,9 @@ fun ScanScreen(
                         contentDescription = null,
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("scan_camera_button"),
             )
 
             // ── the manual fallback (typed / pasted / dictated codes) ──
@@ -127,7 +123,9 @@ fun ScanScreen(
                     onValueChange = { manualCode = it },
                     label = { Text(stringResource(R.string.ph_code_label)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("scan_manual_input"),
                 )
                 Text(
                     text = stringResource(R.string.scan_manual_hint),
@@ -145,7 +143,9 @@ fun ScanScreen(
                         }
                     },
                     enabled = manualCode.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("scan_manual_submit_button"),
                 )
             }
 
@@ -241,6 +241,7 @@ fun ScanScreen(
                 // screens; busy disables both buttons instead.
                 androidx.compose.material3.TextButton(
                     enabled = !busy,
+                    modifier = Modifier.testTag("scan_redeem_confirm_button"),
                     onClick = {
                         scope.launch {
                             busy = true

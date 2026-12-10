@@ -21,6 +21,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,58 +29,71 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.LocationSharingPrefs
+import com.family.remote.support.LocationUploadReporter
+import com.family.remote.support.LocationUploadStatus
+import com.family.remote.support.Nicknames
 import com.family.remote.support.R
+import com.family.remote.support.RelationshipView
+import com.family.remote.support.grantLocationAuthorizations
 import com.family.remote.support.hasAnyLocationPermission
 import com.family.remote.support.scopePlanFor
 import com.family.remote.support.startLocationSharing
 import com.family.remote.support.stopLocationSharing
-import com.family.remote.support.ui.components.Fmt
-import com.family.remote.support.ui.components.appLocale
 import java.util.Calendar
 
 /**
- * ui/components/LocationSharingControls.kt — v0.52.0 (per-tab sequence wave);
- * v0.59 (usability phase 2) — the SCOPE PICKER lands here: the owner picks,
- * IN PLAIN LANGUAGE and BEFORE sharing turns on, how the share behaves
- * (share once / for a set time / until stopped / with journey history),
- * exactly as the master prompt requires. Writes go through the EXISTING
- * LocationSharingPrefs.setScopeKind/setScopeExpiryAt/setRetentionKind (the
- * v2 location wave's surface that had zero callers); the service already
- * honors every kind — ONCE auto-stops after the first durable write,
- * TEMPORARY arms the expiry alarm, WITH_HISTORY + retention records the
- * journey. No new backend surface. Stop Sharing stays always visible
- * while sharing.
+ * ui/components/LocationSharingControls.kt — consent-driven location sharing
+ * controls with recipient selection, pre-share scope selection, live upload
+ * error reporting, and direct access to own journey history.
  */
 @Composable
 fun LocationSharingControls(
     modifier: Modifier = Modifier,
+    rels: List<RelationshipView> = emptyList(),
+    myUid: String = "",
+    onOpenOwnHistory: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
     var sharingOn by remember {
         mutableStateOf(LocationSharingPrefs.isSharingEnabled(context))
     }
+    var uploadStatus by remember { mutableStateOf(LocationUploadReporter.current()) }
+    DisposableEffect(Unit) {
+        val listener: (LocationUploadStatus) -> Unit = { uploadStatus = it }
+        LocationUploadReporter.listen(listener)
+        onDispose { LocationUploadReporter.unlisten(listener) }
+    }
+
     var permAskOpen by remember { mutableStateOf(false) }
     var permDenied by remember { mutableStateOf(false) }
     var stopAskOpen by remember { mutableStateOf(false) }
     var intervalOpen by remember { mutableStateOf(false) }
-    // v0.59 — the scope picker state (defaults = the shipped behavior).
     var scopeAskOpen by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf("until_stop") }
     var tempChoice by remember { mutableStateOf("1h") }
     var retention by remember { mutableStateOf(LocationSharingPrefs.RETENTION_H24) }
 
-    // ── the in-flow location permission ask (FINE+COARSE together) ──
+    val activeRels = remember(rels, myUid) {
+        rels.filter { it.status == "ACTIVE" && it.guestLive }
+    }
+    var selectedRecipients by remember(activeRels, myUid) {
+        mutableStateOf(
+            activeRels.map { rel ->
+                if (rel.helperUid == myUid) rel.recipientUid else rel.helperUid
+            }.toSet()
+        )
+    }
+
     val locationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
         if (grants.values.any { it }) {
             permDenied = false
-            // v0.59 — the permission is granted; the SCOPE choice comes
-            // BEFORE the share actually starts.
             scopeAskOpen = true
         } else {
             permDenied = true
@@ -109,8 +123,6 @@ fun LocationSharingControls(
             )
         }
 
-        // v0.59 — the active scope in plain language (honesty about what
-        // sharing means right now; TEMPORARY also shows its expiry).
         if (sharingOn) {
             val scopeLabel = when (LocationSharingPrefs.scopeKind(context)) {
                 LocationSharingPrefs.SCOPE_ONCE ->
@@ -141,6 +153,23 @@ fun LocationSharingControls(
                     )
                 }
             }
+            if (uploadStatus != LocationUploadStatus.OK) {
+                val uploadMsg = when (uploadStatus) {
+                    LocationUploadStatus.PENDING -> stringResource(R.string.up_pending)
+                    LocationUploadStatus.FAILED -> stringResource(R.string.up_failed)
+                    LocationUploadStatus.UNAVAILABLE -> stringResource(R.string.up_unavailable)
+                    LocationUploadStatus.OK -> ""
+                }
+                Text(
+                    text = uploadMsg,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (uploadStatus == LocationUploadStatus.PENDING) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+            }
         }
 
         if (sharingOn) {
@@ -148,23 +177,23 @@ fun LocationSharingControls(
                 text = stringResource(R.string.loc_share_stop),
                 onClick = { stopAskOpen = true },
                 danger = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("loc_stop_sharing_button"),
             )
         } else {
             BigButton(
                 text = stringResource(R.string.loc_share_start),
                 onClick = {
                     if (hasAnyLocationPermission(context)) {
-                        // v0.59 — explain + choose BEFORE enabling (master
-                        // prompt: scope explained before share starts).
                         scopeAskOpen = true
                     } else {
-                        // Purpose BEFORE the system dialog (LIVE_LOCATION
-                        // §5 consent contract) — and it all stays here.
                         permAskOpen = true
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("loc_start_sharing_button"),
             )
         }
 
@@ -174,28 +203,49 @@ fun LocationSharingControls(
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.primary,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("loc_interval_button"),
         ) {
             Text(text = stringResource(R.string.loc_interval_label))
         }
+
+        if (onOpenOwnHistory != null) {
+            OutlinedButton(
+                onClick = onOpenOwnHistory,
+                shape = MaterialTheme.shapes.small,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("loc_own_history_button"),
+            ) {
+                Text(text = stringResource(R.string.loc_own_history_title))
+            }
+        }
     }
 
-    // ── the purpose-first permission dialog ──
     if (permAskOpen) {
         AlertDialog(
             onDismissRequest = { permAskOpen = false },
             title = { Text(stringResource(R.string.loc_share_title)) },
             text = { Text(stringResource(R.string.loc_share_body)) },
             confirmButton = {
-                TextButton(onClick = {
-                    permAskOpen = false
-                    locationLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                TextButton(
+                    onClick = {
+                        permAskOpen = false
+                        locationLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                            )
                         )
-                    )
-                }) {
+                    },
+                    modifier = Modifier.testTag("loc_perm_confirm_button"),
+                ) {
                     Text(stringResource(R.string.loc_share_start))
                 }
             },
@@ -207,19 +257,21 @@ fun LocationSharingControls(
         )
     }
 
-    // ── the stop confirmation ──
     if (stopAskOpen) {
         AlertDialog(
             onDismissRequest = { stopAskOpen = false },
             title = { Text(stringResource(R.string.loc_stop_confirm_title)) },
             text = { Text(stringResource(R.string.loc_stop_confirm_body)) },
             confirmButton = {
-                TextButton(onClick = {
-                    LocationSharingPrefs.setSharingEnabled(context, false)
-                    stopLocationSharing(context)
-                    sharingOn = false
-                    stopAskOpen = false
-                }) {
+                TextButton(
+                    onClick = {
+                        LocationSharingPrefs.setSharingEnabled(context, false)
+                        stopLocationSharing(context)
+                        sharingOn = false
+                        stopAskOpen = false
+                    },
+                    modifier = Modifier.testTag("loc_stop_confirm_button"),
+                ) {
                     Text(stringResource(R.string.loc_share_stop))
                 }
             },
@@ -231,8 +283,9 @@ fun LocationSharingControls(
         )
     }
 
-    // ── the scope picker: plain-language choice BEFORE enabling ──
     if (scopeAskOpen) {
+        val mustPickRecipient = activeRels.isNotEmpty()
+        val canStart = !mustPickRecipient || selectedRecipients.isNotEmpty()
         AlertDialog(
             onDismissRequest = { scopeAskOpen = false },
             title = { Text(stringResource(R.string.loc_scope_pick)) },
@@ -241,9 +294,40 @@ fun LocationSharingControls(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 420.dp)
+                        .heightIn(max = 440.dp)
                         .verticalScroll(rememberScrollState()),
                 ) {
+                    if (activeRels.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.setup_pick_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        activeRels.forEach { rel ->
+                            val uid = if (rel.helperUid == myUid) rel.recipientUid else rel.helperUid
+                            val email = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
+                            val label = Nicknames.displayName(context, rel.id, email, email)
+                            val checked = uid in selectedRecipients
+                            IntervalRow(
+                                selected = checked,
+                                label = label,
+                                onSelect = {
+                                    selectedRecipients = if (checked) {
+                                        selectedRecipients - uid
+                                    } else {
+                                        selectedRecipients + uid
+                                    }
+                                },
+                            )
+                        }
+                        if (selectedRecipients.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.setup_pick_none),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+
                     ScopeOptionRow(
                         selected = picked == "once",
                         title = stringResource(R.string.scope_once),
@@ -301,21 +385,38 @@ fun LocationSharingControls(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    val tempMillis = when (tempChoice) {
-                        "8h" -> 8L * 3_600_000
-                        "midnight" -> nextMidnightMillis()
-                        else -> 3_600_000L
-                    }
-                    val plan = scopePlanFor(
-                        picked, System.currentTimeMillis(), tempMillis, retention
-                    )
-                    LocationSharingPrefs.setScopeKind(context, plan.scopeKind)
-                    LocationSharingPrefs.setScopeExpiresAt(context, plan.scopeExpiresAt)
-                    LocationSharingPrefs.setRetentionKind(context, plan.retentionKind)
-                    scopeAskOpen = false
-                    actuallyStart(context) { sharingOn = it }
-                }) {
+                TextButton(
+                    enabled = canStart,
+                    onClick = {
+                        val tempMillis = when (tempChoice) {
+                            "8h" -> System.currentTimeMillis() + 8L * 3_600_000L
+                            "midnight" -> nextMidnightMillis()
+                            else -> System.currentTimeMillis() + 3_600_000L
+                        }
+                        val plan = scopePlanFor(
+                            picked, System.currentTimeMillis(), tempMillis, retention
+                        )
+                        LocationSharingPrefs.setScopeKind(context, plan.scopeKind)
+                        LocationSharingPrefs.setScopeExpiresAt(context, plan.scopeExpiresAt)
+                        LocationSharingPrefs.setRetentionKind(context, plan.retentionKind)
+                        val pairs = activeRels.mapNotNull { rel ->
+                            val uid = if (rel.helperUid == myUid) rel.recipientUid else rel.helperUid
+                            if (uid in selectedRecipients) uid to rel.kind else null
+                        }.distinctBy { it.first }
+                        if (pairs.isNotEmpty()) {
+                            grantLocationAuthorizations(
+                                context = context,
+                                recipients = pairs,
+                                scopeKind = plan.scopeKind,
+                                tempMillis = tempMillis,
+                                retentionKind = plan.retentionKind,
+                            )
+                        }
+                        scopeAskOpen = false
+                        actuallyStart(context) { sharingOn = it }
+                    },
+                    modifier = Modifier.testTag("loc_scope_confirm_button"),
+                ) {
                     Text(stringResource(R.string.loc_share_start))
                 }
             },
@@ -327,7 +428,6 @@ fun LocationSharingControls(
         )
     }
 
-    // ── the interval picker ──
     if (intervalOpen) {
         AlertDialog(
             onDismissRequest = { intervalOpen = false },
@@ -359,7 +459,6 @@ fun LocationSharingControls(
     }
 }
 
-/** Start sharing: prefs first (a late start can never resurrect it), then the service. */
 private fun actuallyStart(context: android.content.Context, onStarted: (Boolean) -> Unit) {
     LocationSharingPrefs.setSharingEnabled(context, true)
     try {
@@ -370,7 +469,6 @@ private fun actuallyStart(context: android.content.Context, onStarted: (Boolean)
     onStarted(true)
 }
 
-/** The next local midnight — the "until midnight" TEMPORARY duration. */
 private fun nextMidnightMillis(): Long {
     val cal = Calendar.getInstance()
     cal.set(Calendar.HOUR_OF_DAY, 0)
@@ -381,7 +479,6 @@ private fun nextMidnightMillis(): Long {
     return cal.timeInMillis
 }
 
-/** A scope option: radio + title + its plain-language help line. */
 @Composable
 private fun ScopeOptionRow(
     selected: Boolean,
@@ -394,7 +491,9 @@ private fun ScopeOptionRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onSelect),
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onSelect)
+            .padding(vertical = 4.dp),
     ) {
         RadioButton(selected = selected, onClick = null)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -419,7 +518,9 @@ private fun IntervalRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onSelect),
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onSelect)
+            .padding(vertical = 4.dp),
     ) {
         Checkbox(checked = selected, onCheckedChange = null)
         Text(text = label, style = MaterialTheme.typography.bodyLarge)

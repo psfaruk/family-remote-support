@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -117,7 +117,7 @@ fun SectionCard(
                 if (infoText != null) {
                     IconButton(
                         onClick = { infoOpen = true },
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Info,
@@ -165,6 +165,7 @@ fun AppListTile(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clip(MaterialTheme.shapes.small)
             .then(
                 if (onClick != null) {
@@ -222,7 +223,7 @@ fun AppListTile(
             trailing()
         } else if (onClick != null) {
             Icon(
-                imageVector = Icons.Filled.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null, // the row itself is the target
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -250,6 +251,7 @@ fun SettingsTile(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clip(MaterialTheme.shapes.small)
             .then(
                 if (onClick != null) {
@@ -313,7 +315,7 @@ fun SettingsTile(
             trailing()
         } else if (onClick != null) {
             Icon(
-                imageVector = Icons.Filled.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

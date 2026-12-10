@@ -212,3 +212,34 @@ internal fun goRoute(nav: NavHostController, route: String) {
     }
 }
 
+/**
+ * Validated navigation used by deep links, EventBannerHost, and NotificationsScreen:
+ * verifies live session/relationship state via [WorkflowValidator], pops Notifications
+ * off the back stack when leaving it, and resolves the owning tab cleanly.
+ */
+internal fun goValidatedRoute(
+    nav: NavHostController,
+    homeVm: HomeViewModel,
+    route: String,
+) {
+    val state = homeVm.ui.value
+    val verdict = WorkflowValidator.validate(
+        route,
+        sessionStatusById = { id ->
+            (state.sessions.firstOrNull { it.id == id }
+                ?: state.finished.firstOrNull { it.id == id })?.status
+        },
+        relStatusById = { relId -> state.rels.firstOrNull { it.id == relId }?.status },
+    )
+    val resolved = when (verdict) {
+        is WorkflowValidator.Verdict.Allow -> route
+        is WorkflowValidator.Verdict.Redirect -> verdict.route
+    }
+    if (nav.currentDestination?.route == AppRoutes.NOTIFICATIONS &&
+        resolved != AppRoutes.NOTIFICATIONS
+    ) {
+        nav.popBackStack(AppRoutes.NOTIFICATIONS, inclusive = true)
+    }
+    goRoute(nav, resolved)
+}
+

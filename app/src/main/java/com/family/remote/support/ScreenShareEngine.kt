@@ -402,6 +402,7 @@ object ScreenShareEngine {
      * switched off — the two caps combine by taking the minimum.
      */
     private var dataSaverKbps: Int? = null
+    private var qualityModeOverride: String? = null
 
     /** The recipient's local "screen" track — the sender applyScreenBitrate touches. */
     private var senderVideoTrack: VideoTrack? = null
@@ -626,29 +627,28 @@ object ScreenShareEngine {
             ensureFactory()
             createPeer()
 
+            val wantH264 = quality.codec == "h264"
+            effectiveH264 = wantH264 && h264Enc
+            if (wantH264 && !h264Enc) {
+                diagLog("H264 requested but no HW encoder on this phone — VP8 fallback")
+            }
+
             // v0.9.6 — capture the REAL display (status bar + navigation bar
-            // are part of the picture — MediaProjection always projects the
-            // whole screen). The old app-window metrics gave the video a
-            // slightly wrong aspect AND shrank every normalized coordinate
-            // onto a smaller height — the root cause of the "pressed h,
-            // tapped u" precision bug. Cap the long side at 1536 so the
-            // fleet's software VP8 encoder stays comfortable.
+            // are part of the picture). Cap VP8 software encode at 1536 and
+            // hardware H264 at 1920 so text stays crisp without starving CPU.
             val (rw, rh) = realDisplaySize(context)
             var w = rw
             var h = rh
+            val dimCap = if (effectiveH264) 1920 else 1536
             val maxDim = maxOf(w, h)
-            if (maxDim > 1536) {
-                val scale = 1536.0 / maxDim
+            if (maxDim > dimCap) {
+                val scale = dimCap.toDouble() / maxDim
                 w = (w * scale / 2).toInt() * 2
                 h = (h * scale / 2).toInt() * 2
             }
 
             val helper = SurfaceTextureHelper.create("ScreenCap", eglBase!!.eglBaseContext)
             val source = factory!!.createVideoSource(true)
-            // v0.21.0 (audit): route system-side projection death (the user
-            // taps "Stop casting" in the system UI, or the system revokes it)
-            // into the engine — the empty callback used to leave a frozen
-            // stream and a lying "sharing active" notification forever.
             val cap = ScreenCapturerAndroid(
                 projectionData,
                 object : MediaProjection.Callback() {
@@ -662,15 +662,6 @@ object ScreenShareEngine {
                 }
             )
             cap.initialize(helper, context.applicationContext, source.capturerObserver)
-            // v0.9.7 — the owner's fps wish runs ONLY on the hardware H264
-            // path: software VP8 at 1536-class 60 fps would churn the CPU and
-            // drop frames. 60 fps hardware H264 is exactly the smoothness
-            // the user asked for; anything else stays at the proven ≤30.
-            val wantH264 = quality.codec == "h264"
-            effectiveH264 = wantH264 && h264Enc
-            if (wantH264 && !h264Enc) {
-                diagLog("H264 requested but no HW encoder on this phone — VP8 fallback")
-            }
             val capFps = if (effectiveH264) quality.fps else minOf(quality.fps, 30)
             encFpsCap = capFps
             cap.startCapture(w, h, capFps)
@@ -744,34 +735,28 @@ object ScreenShareEngine {
         try {
             val sender = pc.senders.firstOrNull { it.track() === track } ?: return
             val params = sender.parameters ?: return
+            val hdMode = qualityModeOverride == "hd"
+            val baseMinK = if (hdMode) maxOf(quality.minKbps, 1_500) else quality.minKbps
+            val baseMaxK = if (hdMode) maxOf(quality.maxKbps, 5_000) else quality.maxKbps
+            val capK = listOfNotNull(relayMaxKbps, dataSaverKbps, rttCapKbps).minOrNull()
+            val maxK = minOf(baseMaxK, capK ?: baseMaxK)
             params.encodings.firstOrNull()?.let { enc ->
-                // v0.9.7 — budget from config/quality (defaults = v0.9.6's).
-                // v0.9.9 — relayed sessions are capped harder (data-saver).
-                // v0.12.0 — the helper's Data-saver toggle adds a second cap;
-                // whichever of the two is lower wins.
-                // v0.24.0 — the adaptive RTT ceiling composes in too.
-                val capK = listOfNotNull(relayMaxKbps, dataSaverKbps, rttCapKbps).minOrNull()
-                val maxK = minOf(quality.maxKbps, capK ?: quality.maxKbps)
-                enc.minBitrateBps = minOf(quality.minKbps, maxK) * 1_000
+                enc.minBitrateBps = minOf(baseMinK, maxK) * 1_000
                 enc.maxBitrateBps = maxK * 1_000
                 try {
-                    // stream-webrtc-android declares maxFramerate as Int?.
                     enc.maxFramerate = encFpsCap
                 } catch (_: Exception) {
                 }
             }
             try {
-                // v0.24.0 (Phase 18.3 — Bug C): MAINTAIN_RESOLUTION kept the
-                // picture sharp by STARVING frames under bandwidth pressure —
-                // the touch commands (data channel) stayed real-time while
-                // the video lagged seconds behind. The default is now
-                // MAINTAIN_FRAMERATE: pressure downscales the picture instead
-                // of stalling it, so latency stays bounded. The Owner can
-                // flip this live via config/quality.degradationPreference.
-                params.degradationPreference = when (quality.pref) {
-                    "balanced" ->
+                params.degradationPreference = when {
+                    qualityModeOverride == "hd" ->
+                        org.webrtc.RtpParameters.DegradationPreference.MAINTAIN_RESOLUTION
+                    qualityModeOverride == "saver" || dataSaverKbps != null ->
+                        org.webrtc.RtpParameters.DegradationPreference.MAINTAIN_FRAMERATE
+                    quality.pref == "balanced" ->
                         org.webrtc.RtpParameters.DegradationPreference.BALANCED
-                    "resolution" ->
+                    quality.pref == "resolution" ->
                         org.webrtc.RtpParameters.DegradationPreference.MAINTAIN_RESOLUTION
                     else ->
                         org.webrtc.RtpParameters.DegradationPreference.MAINTAIN_FRAMERATE
@@ -779,11 +764,10 @@ object ScreenShareEngine {
             } catch (_: Exception) {
             }
             sender.setParameters(params)
-            val capK = listOfNotNull(relayMaxKbps, dataSaverKbps, rttCapKbps).minOrNull()
             diagLog(
-                "bitrate ${quality.minKbps}k–${minOf(quality.maxKbps, capK ?: quality.maxKbps)}k · $encFpsCap fps · " +
-                    "${quality.pref}-first · codec ${if (effectiveH264) "H264-HW" else "VP8"}" +
-                    (if (capK != null && capK < quality.maxKbps) {
+                "bitrate ${minOf(baseMinK, maxK)}k–${maxK}k · $encFpsCap fps · " +
+                    "${qualityModeOverride ?: quality.pref} · codec ${if (effectiveH264) "H264-HW" else "VP8"}" +
+                    (if (capK != null && capK < baseMaxK) {
                         " · capped " + (if (dataSaverKbps != null) "(data-saver)" else "(relay/rtt)")
                     } else "") +
                     (if (rttCapKbps != null) " · rtt-adaptive" else "")
@@ -900,10 +884,10 @@ object ScreenShareEngine {
             if (peerConnection !== pc) return@post
             val rttMs = (rttSec * 1000).toInt()
             val idx = when {
-                rttMs > 300 -> 2
-                rttMs > 200 -> 1
-                rttMs > 120 -> 0
-                else -> -1 // healthy
+                rttMs > 300 -> 0 // heaviest congestion -> 700 kbps cap
+                rttMs > 200 -> 1 // moderate latency -> 1,000 kbps cap
+                rttMs > 120 -> 2 // mild latency -> 1,600 kbps cap
+                else -> -1 // healthy -> step up one tier toward normal config
             }
             val cur = rttCapKbps
             val next: Int? = when {
@@ -1044,6 +1028,7 @@ object ScreenShareEngine {
         rttCapKbps = null
         rttWatchdogGen += 1
         dataSaverKbps = null // v0.12.0 — the helper's cap dies with the round
+        qualityModeOverride = null
         senderVideoTrack = null
         effectiveH264 = false
         encFpsCap = 30
@@ -1527,10 +1512,26 @@ object ScreenShareEngine {
             // gesture, no assist-service involvement; works exactly as long
             // as the capture does (the caller already epoch-gated it).
             "qcap" -> {
+                val mode = obj.optString("mode", "").lowercase()
                 val on = obj.optBoolean("on", false)
-                dataSaverKbps = if (on) 600 else null
+                when {
+                    mode == "saver" || (mode.isEmpty() && on) -> {
+                        qualityModeOverride = "saver"
+                        dataSaverKbps = 600
+                        diagLog("quality mode: saver (600 kbps cap)")
+                    }
+                    mode == "hd" -> {
+                        qualityModeOverride = "hd"
+                        dataSaverKbps = null
+                        diagLog("quality mode: hd (resolution-first up to 5 Mbps)")
+                    }
+                    else -> {
+                        qualityModeOverride = null
+                        dataSaverKbps = null
+                        diagLog("quality mode: auto (normal budget restored)")
+                    }
+                }
                 main.post { applyScreenBitrate(peerConnection, senderVideoTrack) }
-                diagLog("data saver ${if (on) "ON — 600 kbps cap applied" else "OFF — normal budget restored"}")
                 ok = true
             }
             "back" -> ok = AssistService.pressBack()
@@ -1808,7 +1809,21 @@ object ScreenShareEngine {
      * budget (relay-capped if the path is relayed). No capture restart.
      */
     fun sendAssistDataSaver(on: Boolean) =
-        sendAssistCmd("{" + "\"kind\":\"qcap\",\"on\":$on" + "}")
+        sendAssistQualityMode(if (on) "saver" else "auto")
+
+    /**
+     * Switch helper-requested video quality mode ("auto", "hd", "saver")
+     * while preserving backwards-compatible "on" boolean for older peers.
+     */
+    fun sendAssistQualityMode(mode: String) {
+        val clean = when (mode) {
+            "hd" -> "hd"
+            "saver" -> "saver"
+            else -> "auto"
+        }
+        val on = clean == "saver"
+        sendAssistCmd("{" + "\"kind\":\"qcap\",\"on\":$on,\"mode\":\"$clean\"" + "}")
+    }
 
     /**
      * v0.8.3 — helper-side stuck-round recovery. [reason] is the honest
@@ -2314,6 +2329,7 @@ object ScreenShareEngine {
         rttCapKbps = null
         rttWatchdogGen += 1
         dataSaverKbps = null // v0.12.0 — a fresh session starts uncapped
+        qualityModeOverride = null
         senderVideoTrack = null
         _state.value = ShareState.IDLE
     }

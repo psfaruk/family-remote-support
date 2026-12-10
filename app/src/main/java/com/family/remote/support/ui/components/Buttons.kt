@@ -81,10 +81,11 @@ fun BigButton(
                 modifier = Modifier.size(20.dp),
                 strokeWidth = 2.dp,
             )
-        } else {
-            leading?.invoke()
+            Spacer(Modifier.width(8.dp))
+        } else if (leading != null) {
+            leading.invoke()
+            Spacer(Modifier.width(8.dp))
         }
-        Spacer(Modifier.width(8.dp))
         Text(text = text, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -119,9 +120,11 @@ fun WideOutlinedButton(
             .fillMaxWidth()
             .heightIn(min = 48.dp),
     ) {
-        leading?.invoke()
-        Spacer(Modifier.width(8.dp))
-        Text(text = text)
+        if (leading != null) {
+            leading.invoke()
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text = text, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

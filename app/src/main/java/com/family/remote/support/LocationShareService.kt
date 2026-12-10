@@ -398,13 +398,17 @@ class LocationShareService : Service() {
      */
     private fun startLocationRequests() {
         val interval = effectiveIntervalMillis
+        val highAccuracy = scopeKind == LocationSharingPrefs.SCOPE_ONCE ||
+            interval <= LocationSharingPrefs.INTERVAL_30S
+        val priority = if (highAccuracy) {
+            Priority.PRIORITY_HIGH_ACCURACY
+        } else {
+            Priority.PRIORITY_BALANCED_POWER_ACCURACY
+        }
         try {
             val client = LocationServices.getFusedLocationProviderClient(applicationContext)
-            val request = LocationRequest.Builder(
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-                interval
-            )
-                .setMinUpdateIntervalMillis(interval)
+            val request = LocationRequest.Builder(priority, interval)
+                .setMinUpdateIntervalMillis(minOf(interval, 10_000L))
                 .build()
             val callback = object : LocationCallback() {
                 override fun onLocationResult(result: LocationResult) {
@@ -414,6 +418,16 @@ class LocationShareService : Service() {
             }
             client.requestLocationUpdates(request, callback, Looper.getMainLooper())
                 .addOnFailureListener { startPlatformFallback() }
+            if (lastAccepted == null) {
+                try {
+                    client.getCurrentLocation(priority, null)
+                        .addOnSuccessListener { fresh ->
+                            if (fresh != null && lastAccepted == null) onFix(fresh)
+                        }
+                } catch (_: SecurityException) {
+                } catch (_: Throwable) {
+                }
+            }
             fusedClient = client
             fusedCallback = callback
         } catch (_: Throwable) {
@@ -463,6 +477,21 @@ class LocationShareService : Service() {
             if (registered) {
                 locationManager = manager
                 platformListener = listener
+                if (lastAccepted == null) {
+                    val nowWall = System.currentTimeMillis()
+                    val warm = providers.mapNotNull { provider ->
+                        try {
+                            manager.getLastKnownLocation(provider)
+                        } catch (_: SecurityException) {
+                            null
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }.filter {
+                        nowWall - it.time in 0L..25_000L && it.accuracy <= MAX_ACCURACY_METERS
+                    }.minByOrNull { it.accuracy }
+                    if (warm != null) onFix(warm)
+                }
             } else if (revoked) {
                 // While-in-use permission revoked mid-run: nothing this
                 // service may legitimately do anymore — stop rather than
@@ -572,7 +601,12 @@ class LocationShareService : Service() {
         val previous = lastAccepted
         if (previous != null) {
             if (now - lastAcceptedElapsed < configuredIntervalMillis) return
-            if (distanceMeters(previous.lat, previous.lng, lat, lng) < MIN_MOVE_METERS) {
+            val moveGate = if (accuracyMeters > 35) {
+                maxOf(MIN_MOVE_METERS, accuracyMeters * 0.65)
+            } else {
+                MIN_MOVE_METERS
+            }
+            if (distanceMeters(previous.lat, previous.lng, lat, lng) < moveGate) {
                 // v0.45.0 (audit P2 — the stationary-OFFLINE bug): a phone
                 // that stays put wrote NOTHING (this very return), so the
                 // family's freshness math flipped it STALE at 5 min and

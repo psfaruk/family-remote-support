@@ -1,38 +1,23 @@
 package com.family.remote.support.ui.add
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.R
 import com.family.remote.support.ui.components.SectionCard
-import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.FeatureCard
 import com.family.remote.support.ui.components.FeatureTone
@@ -74,12 +59,6 @@ fun PairingChooserScreen(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PremiumPageHeader(
-            title = stringResource(R.string.ph_two_ways_title),
-            subtitle = stringResource(R.string.ph_role_hint),
-            icon = Icons.Filled.Call,
-        )
-
         // ── the two-ways explainer (ⓘ carries the full text) ──
         SectionCard(
             title = stringResource(R.string.ph_two_ways_title),
@@ -100,6 +79,7 @@ fun PairingChooserScreen(
             title = stringResource(R.string.ph_add_new_title),
             body = stringResource(R.string.ph_add_new_desc),
             onClick = { onOpenRoute(AppRoutes.ADD_FAMILY) },
+            modifier = Modifier.testTag("add_family_card"),
             tone = FeatureTone.PRIMARY,
             tag = stringResource(R.string.ph_family_code_title),
         )
@@ -109,6 +89,7 @@ fun PairingChooserScreen(
             title = stringResource(R.string.ph_guest_code_title),
             body = stringResource(R.string.ph_guest_code_desc),
             onClick = { onOpenRoute(AppRoutes.ADD_GUEST) },
+            modifier = Modifier.testTag("add_guest_card"),
             tone = FeatureTone.ATTENTION,
             tag = stringResource(R.string.ph_kind_guest_short),
         )
@@ -117,6 +98,7 @@ fun PairingChooserScreen(
         WideOutlinedButton(
             text = stringResource(R.string.ph_btn_scan),
             onClick = { onOpenRoute(AppRoutes.ADD_SCAN) },
+            modifier = Modifier.testTag("add_scan_button"),
         )
 
         SectionCard(title = stringResource(R.string.ph_badge_legend)) {

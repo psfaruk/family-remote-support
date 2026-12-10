@@ -1,13 +1,23 @@
 package com.family.remote.support.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,38 +30,24 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.EventBanner
 import com.family.remote.support.EventBannerBus
+import com.family.remote.support.NotifCategory
 import com.family.remote.support.NotifEvent
 import com.family.remote.support.R
+import com.family.remote.support.notifCategoryOf
 import kotlinx.coroutines.delay
-
-/**
- * ui/components/EventBanner.kt — the shell's ONE in-app attention banner
- * (redesign Phase 2/3; audit §3.3 "EventBannerBus half-wired" closed).
- *
- * EventBannerBus has been offered events since v0.47.0 but nothing ever
- * collected it — the gap: while the app is foreground, a fresh event (a
- * session ended/denied, sharing stopped, a pairing completed, a guest
- * expiring…) only ever showed inside the screen that owns it. The shell
- * now renders the newest offer as ONE quiet, auto-dismissing banner whose
- * "view" tap routes exactly where the notification-center row would
- * (the bus pre-resolved the route — one mapping, one truth).
- *
- * Cost: ZERO Firestore reads (the log already recorded the event; §75
- * quota posture). Auto-dismiss 6 s; a newer offer replaces the older one
- * (banners are an attention hint, not a queue the user must drain).
- */
 
 /** How long the banner stays up before it dismisses itself. */
 private const val BANNER_AUTO_MS = 6_000L
 
 /**
- * The shell banner host — renders at most ONE banner (the newest offer),
- * never on immersive routes (the caller decides placement).
+ * The shell banner host — renders at most ONE floating banner (the newest offer)
+ * with smooth enter/exit animation and non-layout-shifting overlay elevation.
  */
 @Composable
 fun EventBannerHost(
@@ -59,63 +55,103 @@ fun EventBannerHost(
     modifier: Modifier = Modifier,
 ) {
     val banner by EventBannerBus.current.collectAsState()
-    val b: EventBanner = banner ?: return
 
-    // Auto-dismiss: the offer is a hint, not a queue. A newer offer
-    // restarts the timer (LaunchedEffect keyed on the banner identity).
-    LaunchedEffect(b.id, b.atMillis) {
-        delay(BANNER_AUTO_MS)
-        EventBannerBus.dismiss()
+    LaunchedEffect(banner?.id, banner?.atMillis) {
+        if (banner != null) {
+            delay(BANNER_AUTO_MS)
+            EventBannerBus.dismiss()
+        }
     }
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        tonalElevation = 0.dp,
+    AnimatedVisibility(
+        visible = banner != null,
+        enter = slideInVertically { -it } + fadeIn(),
+        exit = slideOutVertically { -it } + fadeOut(),
+        modifier = modifier,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+        val b: EventBanner = banner ?: return@AnimatedVisibility
+        val category = notifCategoryOf(b.type)
+        val (bg, fg, icon) = when (category) {
+            NotifCategory.SECURITY -> Triple(
+                MaterialTheme.colorScheme.tertiaryContainer,
+                MaterialTheme.colorScheme.onTertiaryContainer,
+                Icons.Filled.Lock,
+            )
+            NotifCategory.LOCATION -> Triple(
+                MaterialTheme.colorScheme.secondaryContainer,
+                MaterialTheme.colorScheme.onSecondaryContainer,
+                Icons.Filled.LocationOn,
+            )
+            NotifCategory.CONNECTION -> Triple(
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.onPrimaryContainer,
+                Icons.Filled.Phone,
+            )
+            null -> Triple(
+                MaterialTheme.colorScheme.secondaryContainer,
+                MaterialTheme.colorScheme.onSecondaryContainer,
+                Icons.Filled.Notifications,
+            )
+        }
+
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("event_banner_card"),
+            shape = MaterialTheme.shapes.medium,
+            color = bg,
+            border = BorderStroke(1.dp, fg.copy(alpha = 0.18f)),
+            shadowElevation = 6.dp,
         ) {
-            Icon(
-                imageVector = Icons.Filled.Notifications,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                text = notifEventLabel(
-                    NotifEvent(
-                        id = b.id,
-                        type = b.type,
-                        at = b.atMillis,
-                        arg = b.arg,
-                        arg2 = null,
-                        readAt = null,
-                    )
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(
-                onClick = {
-                    EventBannerBus.dismiss()
-                    onOpenRoute(b.route)
-                },
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             ) {
-                Text(stringResource(R.string.cmn_view))
-            }
-            IconButton(onClick = { EventBannerBus.dismiss() }) {
                 Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.cd_close),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = fg,
+                    modifier = Modifier.size(20.dp),
                 )
+                Text(
+                    text = notifEventLabel(
+                        NotifEvent(
+                            id = b.id,
+                            type = b.type,
+                            at = b.atMillis,
+                            arg = b.arg,
+                            arg2 = null,
+                            readAt = null,
+                        )
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = fg,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = {
+                        EventBannerBus.dismiss()
+                        onOpenRoute(b.route)
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("event_banner_view"),
+                ) {
+                    Text(stringResource(R.string.cmn_view), color = fg)
+                }
+                IconButton(
+                    onClick = { EventBannerBus.dismiss() },
+                    modifier = Modifier.testTag("event_banner_dismiss"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.cd_close),
+                        tint = fg,
+                    )
+                }
             }
         }
     }

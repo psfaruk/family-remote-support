@@ -2,27 +2,25 @@ package com.family.remote.support.ui.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,25 +36,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.family.remote.support.LocationSharingPrefs
 import com.family.remote.support.Nicknames
-import com.family.remote.support.PermChecklist
 import com.family.remote.support.PresenceView
 import com.family.remote.support.R
 import com.family.remote.support.REL_KIND_GUEST
 import com.family.remote.support.RelationshipView
+import com.family.remote.support.ScreenShareEngine
 import com.family.remote.support.ServerClock
 import com.family.remote.support.SessionException
 import com.family.remote.support.SessionView
+import com.family.remote.support.ShareState
 import com.family.remote.support.describeFirestoreError
-import com.family.remote.support.readPermChecklist
 import com.family.remote.support.localizedMessage
+import com.family.remote.support.readPermChecklist
 import com.family.remote.support.ui.LocalWarningColor
 import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.BigButton
@@ -64,14 +65,11 @@ import com.family.remote.support.ui.components.CountdownChip
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.Fmt
-import com.family.remote.support.ui.components.IconStatusTile
 import com.family.remote.support.ui.components.KindChip
 import com.family.remote.support.ui.components.LoadingSkeleton
-import com.family.remote.support.ui.components.PresenceBadge
 import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.StatusBadge
-import com.family.remote.support.ui.components.StatusTone
 import com.family.remote.support.ui.components.TextActionButton
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
@@ -80,28 +78,9 @@ import com.family.remote.support.ui.components.relTime
 import com.family.remote.support.ui.components.tickingNow
 import com.family.remote.support.ui.components.timeGreetingRes
 import com.family.remote.support.ui.nav.AppRoutes
-import com.family.remote.support.ScreenShareEngine
-import com.family.remote.support.ShareState
 import com.google.firebase.auth.FirebaseUser
 import java.util.Calendar
 import kotlinx.coroutines.launch
-
-/**
- * ui/home/HomeTab.kt — the Home dashboard (W2; FRONTEND_UI_PLAN_BN §2.2,
- * rebuilt 1:1 from the interactive prototype).
- *
- * Order (top → bottom): greeting + signed-in line → consent card (an
- * incoming REQUESTED ask — the hero, per the plan) → live hint / awaiting
- * card → the 2×2 status grid → session activity (open + just-ended).
- * (v0.54.0 §101 — the Owner's directive: the Get-help/Give-help quick
- * actions and the linked-phones list moved OUT of Home into the Add
- * Device tab; Home is the session surface now. v0.57.0 §104: that tab is
- * now FAMILY — the list is its root, and the status grid's family tile
- * switches to it.) Every countdown ticks ONLY inside its own card (M8
- * ticking-block isolation), every deadline compares against ServerClock
- * (audit P7), every string is a resource.
- */
-// ═══════════════════════════════════════════════════════════════════
 
 @Composable
 fun HomeTab(
@@ -112,18 +91,13 @@ fun HomeTab(
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
 
-    // Local device facts — cheap reads, refreshed on every ON_RESUME
-    // (audit P12: RESUMED-only permission polling; also covers returning
-    // from system settings and from the Tracking tab's sharing sheet).
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
-    var sharingOn by remember { mutableStateOf(isSharingEnabledCompat(context)) }
     var wizardOpen by rememberSaveable { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 perms = readPermChecklist(context)
-                sharingOn = isSharingEnabledCompat(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -138,8 +112,6 @@ fun HomeTab(
     }
     val active = ui.sessions.firstOrNull { it.status == "ACTIVE" }
 
-    // v0.53.0 — the engine's own truth decides which recipient surface
-    // Home hosts: the flow LAUNCHER (not sharing yet) or the live card.
     val engineState by ScreenShareEngine.state.collectAsState()
     val sharingNow = engineState !in setOf(ShareState.IDLE, ShareState.ENDED)
 
@@ -164,7 +136,6 @@ fun HomeTab(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // ── greeting (§92: time-aware) ──
             val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
             val who = user.displayName?.takeIf { it.isNotBlank() }
                 ?: user.email ?: stringResource(R.string.home_not_signed_in)
@@ -174,7 +145,6 @@ fun HomeTab(
                 icon = Icons.Filled.Home,
             )
 
-            // ── non-fatal listener error (data still on screen) ──
             ui.error?.let {
                 ErrorPanel(
                     message = describeFirestoreError(context, it),
@@ -182,24 +152,10 @@ fun HomeTab(
                 )
             }
 
-            // ── the consent hero ──
-            // v0.53.0 — Allow no longer grants in-place: it opens the
-            // SEQUENTIAL FULL-SCREEN flow (consent → each missing permission
-            // as its own window → share → live). The card stays as the
-            // compact preview of the ask; Deny remains a one-tap refusal.
             if (incomingAsk != null) ConsentCard(incomingAsk, vm, onOpenRoute)
 
-            // ── live session hint / awaiting own ask ──
             if (active != null) {
                 LiveHintCard(active, user.uid, vm, onOpenRoute)
-                // W4 (v0.52.0): the recipient's share surface — in the SAME
-                // tab/screen where they allowed the ask (the Owner's per-tab
-                // sequence directive); the helper's viewer lives in the
-                // session detail the live card opens.
-                // v0.53.0 — while NOT yet sharing, the entry is the flow
-                // LAUNCHER (one button → the state machine re-enters exactly
-                // where it stands, granted windows skipped); once sharing,
-                // the live status card renders as before.
                 if (active.recipientUid == user.uid) {
                     if (sharingNow) {
                         RecipientShareCard(session = active, user = user)
@@ -213,32 +169,17 @@ fun HomeTab(
                 AwaitingCard(outgoingAsk, vm)
             }
 
-            // ── v2 (Phase 5, journey §1): the first-family card ──
-            // F1's fix: a brand-new user's Home says WHAT to do first — ONE
-            // primary action (guided pairing), never a bare empty grid.
+            if (!perms.allDone) {
+                SetupIncompleteBanner(
+                    doneCount = perms.doneCount,
+                    onClick = { wizardOpen = true },
+                )
+            }
+
             if (ui.rels.isEmpty()) {
                 FirstFamilyCard(onOpenRoute = onOpenRoute)
             }
 
-            // ── 2×2 status grid ──
-            StatusGridCard(
-                perms = perms,
-                sharingOn = sharingOn,
-                rels = ui.rels,
-                myUid = user.uid,
-                onOpenFamily = { onOpenRoute(AppRoutes.FAMILY) },
-                onOpenTracking = { onOpenRoute(AppRoutes.TRACKING) },
-                onOpenWizard = { wizardOpen = true },
-            )
-
-            // v0.54.0 (§101 — the Owner's directive “হোম ট্যাব এ এই গুলো থাকা
-            // দরকার নাই”) + v0.57.0 (§104): the Get-help / Give-help quick
-            // actions and the linked-phones list live in the FAMILY tab as
-            // its ROOT (the list itself) — never cards that appear only
-            // when pairing succeeds. Home stays the session surface: consent
-            // hero, live/awaiting cards, status grid, session activity.
-
-            // ── session activity ──
             ActivityCard(user.uid, ui, onOpenRoute)
         }
     }
@@ -251,25 +192,67 @@ fun HomeTab(
     }
 }
 
-/** Locale-proof indirection (kept tiny so the intent stays obvious). */
-private fun isSharingEnabledCompat(context: android.content.Context): Boolean =
-    LocationSharingPrefs.isSharingEnabled(context)
+@Composable
+private fun SetupIncompleteBanner(
+    doneCount: Int,
+    onClick: () -> Unit,
+) {
+    val warning = LocalWarningColor.current
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = warning.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, warning.copy(alpha = 0.45f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag("home_setup_banner"),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(warning.copy(alpha = 0.18f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Warning,
+                    contentDescription = stringResource(R.string.sg_setup),
+                    tint = warning,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_setup_pending, doneCount),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(R.string.home_setup_pending_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
 
-// ── ConsentCard ───────────────────────────────────────────────────────────
-
-/**
- * The incoming REQUESTED ask — this card IS the consent hero (the event
- * banner deliberately excludes session_asked). 1-second countdown chip,
- * honest error row, [btn_deny] at ≥48 dp; v0.53.0 — the ALLOW action is
- * [sf_consent_open] and it OPENS the full-screen sequential flow (the
- * grant itself happens in the flow's window 1, one place, ever).
- */
 @Composable
 private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val locale = appLocale()
-    val now = tickingNow() // 1 s — the answer window
+    val now = tickingNow()
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -277,7 +260,6 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
         Nicknames.displayName(context, session.relId, session.helperEmail, session.helperEmail)
     val left = session.respondDeadlineMillis - now
 
-    // Past the deadline (+2 s grace): the honest lazy EXPIRED write, once.
     if (left < -2_000L) {
         LaunchedEffect(session.id) { vm.expireIfStale(session) }
     }
@@ -369,22 +351,23 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
                     onClick = {
                         onOpenRoute(AppRoutes.sessionFlow(session.id))
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_consent_allow_button"),
                 )
                 WideOutlinedButton(
                     text = stringResource(R.string.btn_deny),
                     onClick = { act { vm.deny(session.id) } },
                     enabled = !busy,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_consent_deny_button"),
                 )
             }
         }
     }
 }
 
-// ── LiveHintCard / AwaitingCard ───────────────────────────────────────────
-
-/** An ACTIVE session, either role: what is happening + how to get back/end. */
 @Composable
 private fun LiveHintCard(
     session: SessionView,
@@ -395,7 +378,7 @@ private fun LiveHintCard(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val locale = appLocale()
-    val now = tickingNow() // 1 s — the 15-min TTL
+    val now = tickingNow()
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -464,18 +447,17 @@ private fun LiveHintCard(
                 if (isHelper) {
                     BigButton(
                         text = stringResource(R.string.btn_return_session),
-                        onClick = {
-                            // W2: the live card on Home is the session's home;
-                            // W4 replaces this with the full-screen viewer.
-                            onOpenRoute(AppRoutes.homeSession(session.id))
-                        },
-                        modifier = Modifier.weight(1f),
+                        onClick = { onOpenRoute(AppRoutes.homeSession(session.id)) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("home_return_session_button"),
                     )
                 }
                 WideOutlinedButton(
                     text = stringResource(R.string.btn_end_session),
                     danger = true,
                     onClick = {
+                        if (busy) return@WideOutlinedButton
                         scope.launch {
                             busy = true
                             error = null
@@ -490,14 +472,15 @@ private fun LiveHintCard(
                             }
                         }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_end_session_button"),
                 )
             }
         }
     }
 }
 
-/** The helper's own unanswered ask: countdown + the take-back action. */
 @Composable
 private fun AwaitingCard(session: SessionView, vm: HomeViewModel) {
     val context = LocalContext.current
@@ -563,131 +546,12 @@ private fun AwaitingCard(session: SessionView, vm: HomeViewModel) {
                         }
                     }
                 },
+                modifier = Modifier.testTag("home_cancel_request_button"),
             )
         }
     }
 }
 
-// ── Status grid ───────────────────────────────────────────────────────────
-
-/** The 2×2 grid (1×4 under 360 dp): setup · linked · share · security. */
-@Composable
-private fun StatusGridCard(
-    perms: PermChecklist,
-    sharingOn: Boolean,
-    rels: List<RelationshipView>,
-    myUid: String,
-    onOpenFamily: () -> Unit,
-    onOpenTracking: () -> Unit,
-    onOpenWizard: () -> Unit,
-) {
-    SectionCard(
-        title = stringResource(R.string.home_features),
-        icon = Icons.Filled.Phone,
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val tileSetup: @Composable androidx.compose.foundation.layout.RowScope.(Modifier) -> Unit = { m ->
-                IconStatusTile(
-                    icon = if (perms.allDone) Icons.Filled.CheckCircle else Icons.Filled.Warning,
-                    label = stringResource(R.string.sg_setup),
-                    value = if (perms.allDone) {
-                        stringResource(R.string.sg_setup_done)
-                    } else {
-                        stringResource(R.string.sg_setup_count, perms.doneCount)
-                    },
-                    tone = if (perms.allDone) StatusTone.SUCCESS else StatusTone.WARNING,
-                    onClick = onOpenWizard,
-                    modifier = m,
-                )
-            }
-            val tileLinked: @Composable androidx.compose.foundation.layout.RowScope.(Modifier) -> Unit = { m ->
-                IconStatusTile(
-                    icon = Icons.Filled.Person,
-                    label = stringResource(R.string.nav_family),
-                    value = stringResource(R.string.sg_linked_count, activeRelsOf(rels, myUid).size),
-                    tone = if (activeRelsOf(rels, myUid).isEmpty()) StatusTone.NEUTRAL else StatusTone.SUCCESS,
-                    onClick = onOpenFamily,
-                    modifier = m,
-                )
-            }
-            val tileShare: @Composable (Modifier) -> Unit = { m ->
-                IconStatusTile(
-                    icon = Icons.Filled.LocationOn,
-                    label = stringResource(R.string.sg_share),
-                    value = stringResource(
-                        if (sharingOn) R.string.sg_on else R.string.sg_off
-                    ),
-                    tone = if (sharingOn) StatusTone.SUCCESS else StatusTone.NEUTRAL,
-                    onClick = onOpenTracking,
-                    modifier = m,
-                )
-            }
-            val tileSecurity: @Composable (Modifier) -> Unit = { m ->
-                SecurityTile(rels, myUid, onOpenFamily, m)
-            }
-
-            if (maxWidth >= 360.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        tileSetup(Modifier.weight(1f))
-                        tileLinked(Modifier.weight(1f))
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        tileShare(Modifier.weight(1f))
-                        tileSecurity(Modifier.weight(1f))
-                    }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row { tileSetup(Modifier.fillMaxWidth()) }
-                    Row { tileLinked(Modifier.fillMaxWidth()) }
-                    Row { tileShare(Modifier.fillMaxWidth()) }
-                    Row { tileSecurity(Modifier.fillMaxWidth()) }
-                }
-            }
-        }
-    }
-}
-
-/**
- * The security tile owns its own 30 s tick (guest windows move slowly) —
- * recomposition stays inside this tile, not the whole grid.
- */
-@Composable
-private fun SecurityTile(
-    rels: List<RelationshipView>,
-    myUid: String,
-    onOpenFamily: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val now = tickingNow(30_000L)
-    val guestSoon = activeRelsOf(rels, myUid).any {
-        it.kind == REL_KIND_GUEST && it.guestExpiresAtMillis in 1..(now + 15 * 60_000L)
-    }
-    IconStatusTile(
-        icon = if (guestSoon) Icons.Filled.Warning else Icons.Filled.Lock,
-        label = stringResource(R.string.sg_security),
-        value = stringResource(
-            if (guestSoon) R.string.sg_guest_soon else R.string.sg_all_ok
-        ),
-        tone = if (guestSoon) StatusTone.WARNING else StatusTone.SUCCESS,
-        onClick = onOpenFamily,
-        modifier = modifier,
-    )
-}
-
-private fun activeRelsOf(rels: List<RelationshipView>, myUid: String): List<RelationshipView> =
-    rels.filter { it.status == "ACTIVE" && it.guestLive }
-
-// ── Linked phones ─────────────────────────────────────────────────────────
-
-/**
- * One linked-phone row: avatar, name, presence label, kind chip.
- * (v0.54.0 §101: the dashboard's linked-phones card moved to the Add Device
- * tab — this ROW stays shared. v0.57.0 §104: the Family tab root and the
- * family screens both render it; a tap opens family/{relId} on the
- * OWNING tab — the row is the both-ways session entry.)
- */
 @Composable
 internal fun RelRow(
     myUid: String,
@@ -697,7 +561,6 @@ internal fun RelRow(
     dimmed: Boolean = false,
 ) {
     val context = LocalContext.current
-    // Guest windows need a slow tick; family rows never re-tick.
     val now = if (rel.kind == REL_KIND_GUEST) {
         tickingNow(30_000L)
     } else {
@@ -705,12 +568,16 @@ internal fun RelRow(
     }
     val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
     val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
+    val roleLabel = stringResource(
+        if (rel.helperUid == myUid) R.string.rel_you_help else R.string.rel_helps_you
+    )
     val presenceLabel = presenceMeta(presence, now).second
     AppListTile(
         avatarText = name,
         title = name,
-        subtitle = presenceLabel,
+        subtitle = "$roleLabel · $presenceLabel",
         onClick = { onOpenRoute(AppRoutes.familyDetail(rel.id)) },
+        modifier = Modifier.testTag("rel_row_${rel.id}"),
         trailing = {
             KindChip(
                 kind = rel.kind,
@@ -721,9 +588,6 @@ internal fun RelRow(
     )
 }
 
-// ── Session activity ──────────────────────────────────────────────────────
-
-/** Open + just-ended sessions — proven facts only (feed_info). */
 @Composable
 internal fun ActivityCard(
     myUid: String,
@@ -732,18 +596,19 @@ internal fun ActivityCard(
 ) {
     SectionCard(
         title = stringResource(R.string.feed_title),
-        icon = Icons.Filled.List,
+        icon = Icons.AutoMirrored.Filled.List,
         infoText = stringResource(R.string.feed_info),
         trailing = {
             TextActionButton(
                 text = stringResource(R.string.home_see_all),
                 onClick = { onOpenRoute(AppRoutes.HOME_SESSIONS) },
+                modifier = Modifier.testTag("home_see_all_sessions_button"),
             )
         },
     ) {
         if (ui.sessions.isEmpty() && ui.finished.isEmpty()) {
             EmptyState(
-                icon = Icons.Filled.List,
+                icon = Icons.AutoMirrored.Filled.List,
                 title = stringResource(R.string.feed_empty_title),
                 body = stringResource(R.string.feed_empty_hint),
             )
@@ -780,7 +645,6 @@ internal fun OpenSessionRow(
         if (session.helperUid == myUid) session.recipientEmail else session.helperEmail
     val name = Nicknames.displayName(context, session.relId, counterpartEmail, counterpartEmail)
     val isHelper = session.helperUid == myUid
-    // Rows with a live deadline tick at 1 s; ACTIVE-with-viewer rows do not.
     val now = if (session.status == "REQUESTED") tickingNow() else remember { ServerClock.now() }
 
     val title = when {
@@ -793,10 +657,6 @@ internal fun OpenSessionRow(
     }
     val subtitle = when {
         session.status == "ACTIVE" ->
-            // v0.52.0: feed_in_progress said "video in the 'Add Device' tab"
-            // — a stale pointer from the pre-rebuild navigation; the live
-            // view is the session detail this very row opens. Composed from
-            // existing localized keys (sess_ends_at + clock), zero new strings.
             stringResource(
                 R.string.feed_ends,
                 stringResource(R.string.sess_ends_at),
@@ -833,8 +693,6 @@ internal fun FinishedSessionRow(
     val name = Nicknames.displayName(context, session.relId, counterpartEmail, counterpartEmail)
     val isHelper = session.helperUid == myUid
     val now = remember { ServerClock.now() }
-    // DENIED/CANCELLED never got a sessionEndsAt — the deadline is when
-    // they resolved; render THAT, never a 1970 timestamp.
     val resolvedAt =
         if (session.sessionEndsAtMillis > 0) session.sessionEndsAtMillis
         else session.respondDeadlineMillis
@@ -863,21 +721,12 @@ internal fun FinishedSessionRow(
     )
 }
 
-
-// ── v2 (Phase 5): the first-family card (journey §1) ──────────────────────
-
-/**
- * The honest empty state: what a family app does first — connect the first
- * phone. ONE primary action (the pairing chooser); the status grid below
- * keeps showing its honest "pair a phone" tiles (never removed, just no
- * longer the ONLY thing on screen).
- */
 @Composable
 private fun FirstFamilyCard(onOpenRoute: (String) -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.primaryContainer,
-        border = androidx.compose.foundation.BorderStroke(
+        border = BorderStroke(
             1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
         ),
         modifier = Modifier.fillMaxWidth(),
@@ -898,7 +747,9 @@ private fun FirstFamilyCard(onOpenRoute: (String) -> Unit) {
             BigButton(
                 text = stringResource(R.string.home_first_cta),
                 onClick = { onOpenRoute(AppRoutes.ADD) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("home_first_family_cta"),
             )
         }
     }

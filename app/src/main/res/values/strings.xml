@@ -1031,4 +1031,20 @@
     <string name="priv_none">nothing active</string>
     <string name="sf_helper_title">This session is managed from the session viewer</string>
     <string name="sf_helper_body">You are the helper for this session. Consent and screen-sharing setup are only available on the recipient phone.</string>
+    <string name="set_large_layout">Larger, simpler layout</string>
+    <string name="set_large_layout_d">Bigger text and touch targets for comfortable viewing.</string>
+    <string name="del_account_title">Delete account</string>
+    <string name="loc_own_history_title">My journey history</string>
+    <string name="loc_own_history_desc">View or delete locations kept from this phone\'s sharing.</string>
+    <string name="hist_own_name">This phone</string>
+    <string name="notif_popup_answer">Answer</string>
+    <string name="ss_quality_mode">Video quality</string>
+    <string name="ss_qmode_auto">Auto</string>
+    <string name="ss_qmode_hd">Sharp HD</string>
+    <string name="ss_qmode_saver">Data saver</string>
+    <string name="ss_qmode_auto_desc">Balances clarity and smoothness automatically.</string>
+    <string name="ss_qmode_hd_desc">Prioritizes sharp readable text (best on Wi-Fi).</string>
+    <string name="ss_qmode_saver_desc">Caps video at 600 kbps to save mobile data.</string>
+    <string name="ss_type_open">Type</string>
+    <string name="hist_map_title">Journey route</string>
 </resources>

@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -57,7 +58,6 @@ import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.SecureQrPlate
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.SectionCard
-import com.family.remote.support.ui.components.PremiumPageHeader
 import com.family.remote.support.ui.components.TextActionButton
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
@@ -97,12 +97,6 @@ fun PairScreen(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PremiumPageHeader(
-            title = stringResource(titleRes),
-            subtitle = stringResource(hintRes),
-            icon = Icons.Filled.CheckCircle,
-        )
-
         when (state.phase) {
             AddViewModel.PairPhase.IDLE, AddViewModel.PairPhase.CREATING -> {
                 // ── before the code exists: the honest explanation ──
@@ -142,7 +136,9 @@ fun PairScreen(
                         )
                     },
                     loading = state.phase == AddViewModel.PairPhase.CREATING,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("pair_create_button"),
                 )
                 state.error?.let {
                     ErrorPanel(message = describeFirestoreError(context, it))
@@ -186,7 +182,9 @@ fun PairScreen(
                                             kind = kind,
                                         )
                                     },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("pair_retry_create_button"),
                                 )
                             }
                         }
@@ -237,7 +235,9 @@ fun PairScreen(
                                 kind = kind,
                             )
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("pair_retry_create_button"),
                     )
                 }
             }
@@ -324,7 +324,11 @@ private fun PairingPendingCard(
             color = MaterialTheme.colorScheme.onSurface,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextActionButton(text = stringResource(R.string.btn_copy), onClick = onCopy)
+            TextActionButton(
+                text = stringResource(R.string.btn_copy),
+                onClick = onCopy,
+                modifier = Modifier.testTag("pair_copy_button"),
+            )
             TextActionButton(
                 text = stringResource(R.string.btn_share),
                 onClick = {
@@ -334,13 +338,16 @@ private fun PairingPendingCard(
                         context.startActivity(intent)
                     }
                 },
+                modifier = Modifier.testTag("pair_share_button"),
             )
         }
 
         WideOutlinedButton(
             text = stringResource(R.string.btn_cancel_code),
             onClick = { vm.cancelPending() },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("pair_cancel_button"),
         )
     }
 }
@@ -404,7 +411,9 @@ private fun PairedDoneCard(vm: AddViewModel, claimedEmail: String?, onBack: () -
         BigButton(
             text = stringResource(R.string.scan_wizard_btn),
             onClick = { wizardOpen = true },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("pair_done_wizard_button"),
         )
         WideOutlinedButton(
             text = stringResource(R.string.cmn_ok),
@@ -412,7 +421,9 @@ private fun PairedDoneCard(vm: AddViewModel, claimedEmail: String?, onBack: () -
                 vm.reset()
                 onBack()
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("pair_done_ok_button"),
         )
     }
 

@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -41,7 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -225,17 +229,27 @@ fun SessionFlowScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            // v2 (F8): the flow's OWN banner slot — the shell suppresses its
-            // banner on immersive routes (by design), which used to make
-            // events during a live flow invisible. The flow still owns its
-            // full-screen permission windows — the banner only ever appears
-            // above them, never inside the projection consent itself.
-            EventBannerHost(
-                onOpenRoute = onOpenRoute,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
-            Box(modifier = Modifier.weight(1f)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 600.dp),
+            ) {
+                // v2 (F8): the flow's OWN banner slot — the shell suppresses its
+                // banner on immersive routes (by design), which used to make
+                // events during a live flow invisible. The flow still owns its
+                // full-screen permission windows — the banner only ever appears
+                // above them, never inside the projection consent itself.
+                EventBannerHost(
+                    onOpenRoute = onOpenRoute,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                Box(modifier = Modifier.weight(1f)) {
         when {
             session == null && fetching -> FlowChrome(stepNo = null) {
                 Box(
@@ -303,6 +317,7 @@ fun SessionFlowScreen(
         }
             } // Box (banner slot + flow body)
         } // Column
+        } // Box (safeDrawing + centered width)
     }
 }
 

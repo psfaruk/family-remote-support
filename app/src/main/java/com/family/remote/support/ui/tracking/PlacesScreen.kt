@@ -3,11 +3,13 @@ package com.family.remote.support.ui.tracking
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.LocationManager
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.MAX_SAVED_PLACES
@@ -48,27 +51,8 @@ import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.SectionCard
-import com.family.remote.support.ui.components.PremiumPageHeader
 import kotlinx.coroutines.launch
 
-/**
- * ui/tracking/PlacesScreen.kt — v0.59 (usability phase 3) — the REAL
- * Places screen (route tracking/places, where a WipTab placeholder used
- * to dead-end even the place-alert notification row). The backend
- * (engine + repo + rules + notifier) existed with ZERO user surface; this
- * screen completes the surface — no second geofencing engine, no rules
- * change, CRUD exactly through PlaceAlertRepo.
- *
- * Senior model: a place = "this phone's current location, saved under a
- * name, with a radius". Adding does NOT need a map-picker journey —
- * the honest, simple flow is name + radius + arrive/departure toggles +
- * cooldown, positioned at the phone's current fix (place_pos_note says
- * so plainly). Monitoring truth: place_status — alerts run while
- * location sharing is on (the engine rides the sharing pipeline).
- *
- * Quota: ONE bounded read per screen open + user-action CRUD (the §75
- * pattern); no listener, no polling.
- */
 @Composable
 fun PlacesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -77,7 +61,6 @@ fun PlacesScreen(onBack: () -> Unit) {
     var places by remember { mutableStateOf<List<SavedPlace>?>(null) }
     var loadError by remember { mutableStateOf<Exception?>(null) }
     var loadRetry by remember { mutableStateOf(0) }
-    // editor state: null = closed; a SavedPlace with a blank id = add.
     var editorFor by remember { mutableStateOf<SavedPlace?>(null) }
     var deleting by remember { mutableStateOf<SavedPlace?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -100,11 +83,12 @@ fun PlacesScreen(onBack: () -> Unit) {
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PremiumPageHeader(
-            title = stringResource(R.string.place_my_title),
-            subtitle = stringResource(R.string.place_future_note),
-            icon = Icons.Filled.Place,
+        Text(
+            text = stringResource(R.string.place_future_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
         when {
             loadError != null -> RetryRow(
                 message = describeFirestoreError(context, loadError!!),
@@ -137,19 +121,28 @@ fun PlacesScreen(onBack: () -> Unit) {
                             },
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        // The honest active-status line.
                         Text(
                             text = stringResource(R.string.place_status),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedButton(onClick = {
-                                editorFor = place
-                            }) {
+                            OutlinedButton(
+                                onClick = { editorFor = place },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("place_edit_button_${place.id}"),
+                            ) {
                                 Text(stringResource(R.string.cmn_edit))
                             }
-                            OutlinedButton(onClick = { deleting = place }) {
+                            OutlinedButton(
+                                onClick = { deleting = place },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("place_remove_button_${place.id}"),
+                            ) {
                                 Text(stringResource(R.string.place_remove))
                             }
                         }
@@ -158,8 +151,6 @@ fun PlacesScreen(onBack: () -> Unit) {
             }
         }
 
-        // The cap is honest, not a surprise: the button itself goes
-        // disabled and the limit note says why.
         val atCap = (places?.size ?: 0) >= MAX_SAVED_PLACES
         if (atCap) {
             Text(
@@ -170,7 +161,7 @@ fun PlacesScreen(onBack: () -> Unit) {
         }
         BigButton(
             text = stringResource(R.string.place_add),
-            enabled = !atCap,
+            enabled = !atCap && !busy,
             onClick = {
                 editorFor = SavedPlace(
                     id = "", name = "",
@@ -180,7 +171,9 @@ fun PlacesScreen(onBack: () -> Unit) {
                     cooldownMinutes = 15,
                 )
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("places_add_button"),
         )
 
         if (notice != null) {
@@ -199,7 +192,6 @@ fun PlacesScreen(onBack: () -> Unit) {
         }
     }
 
-    // ── the add/edit editor ──
     editorFor?.let { editing ->
         PlaceEditorDialog(
             existing = editing.id.isNotBlank(),
@@ -228,29 +220,31 @@ fun PlacesScreen(onBack: () -> Unit) {
         )
     }
 
-    // ── delete confirmation ──
     deleting?.let { place ->
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.place_del_title)) },
             text = { Text(stringResource(R.string.place_del_body)) },
             confirmButton = {
-                TextButton(onClick = {
-                    val toDelete = place
-                    deleting = null
-                    busy = true
-                    scope.launch {
-                        try {
-                            deleteSavedPlace(context, places.orEmpty(), toDelete.id)
-                            places = readSavedPlaces()
-                            opError = null
-                        } catch (e: Exception) {
-                            opError = describeFirestoreError(context, e)
-                        } finally {
-                            busy = false
+                TextButton(
+                    onClick = {
+                        val toDelete = place
+                        deleting = null
+                        busy = true
+                        scope.launch {
+                            try {
+                                deleteSavedPlace(context, places.orEmpty(), toDelete.id)
+                                places = readSavedPlaces()
+                                opError = null
+                            } catch (e: Exception) {
+                                opError = describeFirestoreError(context, e)
+                            } finally {
+                                busy = false
+                            }
                         }
-                    }
-                }) {
+                    },
+                    modifier = Modifier.testTag("place_delete_confirm_button"),
+                ) {
                     Text(stringResource(R.string.place_remove))
                 }
             },
@@ -263,11 +257,6 @@ fun PlacesScreen(onBack: () -> Unit) {
     }
 }
 
-/**
- * The editor: name, radius (50–1000 m), arrive/departure toggles,
- * cooldown presets — positioned at the phone's current fix (edit keeps
- * the saved position; the note explains the truth either way).
- */
 @Composable
 private fun PlaceEditorDialog(
     existing: Boolean,
@@ -281,7 +270,6 @@ private fun PlaceEditorDialog(
     var arrive by remember { mutableStateOf(initial.arriveOn) }
     var depart by remember { mutableStateOf(initial.departOn) }
     var cooldown by remember { mutableStateOf(initial.cooldownMinutes) }
-    // The phone's current fix (add flow); null → the honest no-fix line.
     var fix by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var fixTried by remember { mutableStateOf(false) }
     LaunchedEffect(initial.id) {
@@ -307,6 +295,7 @@ private fun PlaceEditorDialog(
                     label = { Text(stringResource(R.string.place_name)) },
                     placeholder = { Text(stringResource(R.string.place_name_hint)) },
                     singleLine = true,
+                    modifier = Modifier.testTag("place_name_input"),
                 )
                 if (!existing) {
                     Text(
@@ -331,7 +320,7 @@ private fun PlaceEditorDialog(
                     value = radius,
                     onValueChange = { radius = it },
                     valueRange = 50f..1000f,
-                    steps = 18, // 50 m steps across 50–1000
+                    steps = 18,
                 )
                 ToggleLine(
                     label = stringResource(R.string.place_arrive),
@@ -347,7 +336,10 @@ private fun PlaceEditorDialog(
                     text = stringResource(R.string.place_cooldown),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                ) {
                     listOf(5, 15, 30, 60, 120).forEach { mins ->
                         com.family.remote.support.ui.components.AppChip(
                             selected = cooldown == mins,
@@ -375,6 +367,7 @@ private fun PlaceEditorDialog(
                     )
                 },
                 enabled = name.isNotBlank() && (existing || fix != null),
+                modifier = Modifier.testTag("place_save_button"),
             ) {
                 Text(stringResource(R.string.place_save))
             }
@@ -396,7 +389,9 @@ private fun ToggleLine(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
     ) {
         Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onCheckedChange)

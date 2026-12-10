@@ -155,16 +155,13 @@ internal fun AppNavHost(
     addVm: AddViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val go: (String) -> Unit = remember(nav) { { route -> goRoute(nav, route) } }
-    val back: () -> Unit = remember(nav) { { nav.popBackStack() } }
-    // v2 (Phase 5): the flag-gated start — a returning user goes straight
-    // HOME; a first-timer lands on the welcome screen (journey §1).
-    val start = androidx.compose.ui.platform.LocalContext.current.let { ctx ->
-        remember(nav) { Onboarding.startRoute(OnboardingBus.isDone(ctx)) }
+    val go: (String) -> Unit = remember(nav, homeVm) {
+        { route -> goValidatedRoute(nav, homeVm, route) }
     }
+    val back: () -> Unit = remember(nav) { { nav.popBackStack() } }
     NavHost(
         navController = nav,
-        startDestination = start,
+        startDestination = AppRoutes.HOME,
         modifier = modifier,
         enterTransition = { fadeIn(tween(TAB_MS)) },
         exitTransition = { fadeOut(tween(TAB_MS)) },
@@ -172,33 +169,6 @@ internal fun AppNavHost(
         popExitTransition = { fadeOut(tween(TAB_MS)) },
     ) {
         // ── Tab HOME (W2: the REAL screens, one shared HomeViewModel) ───
-        // ── v2 (Phase 5): the onboarding subtree (once; flag-gated start) ──
-        composable(AppRoutes.ONBOARDING_WELCOME) {
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            OnboardingWelcomeScreen(
-                onNext = { go(AppRoutes.ONBOARDING_ROLE) },
-                onSkip = {
-                    // Word-of-mouth users: flag set, straight to Home (the
-                    // senior tier stays the default).
-                    OnboardingBus.markDone(ctx, role = null)
-                    nav.navigate(AppRoutes.HOME) {
-                        popUpTo(AppRoutes.ONBOARDING_WELCOME) { inclusive = true }
-                    }
-                },
-            )
-        }
-        composable(AppRoutes.ONBOARDING_ROLE) {
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            OnboardingRoleScreen(
-                onChoose = { role ->
-                    OnboardingBus.markDone(ctx, role)
-                    nav.navigate(AppRoutes.HOME) {
-                        popUpTo(AppRoutes.ONBOARDING_WELCOME) { inclusive = true }
-                    }
-                },
-            )
-        }
-
         composable(AppRoutes.HOME) {
             HomeTab(user = user, vm = homeVm, onOpenRoute = go)
         }

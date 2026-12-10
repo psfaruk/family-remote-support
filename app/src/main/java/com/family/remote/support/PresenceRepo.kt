@@ -93,6 +93,29 @@ suspend fun counterpartDeviceModel(uid: String): String {
     }
 }
 
+/**
+ * Resolve a paired counterpart's current deviceId from their live presence doc.
+ * Used when watching/checking a family helper's location (reverse direction),
+ * because a RelationshipView only stores `recipientDeviceId`.
+ */
+suspend fun counterpartDeviceId(uid: String): String? {
+    if (uid.isBlank()) return null
+    return try {
+        Fb.db.collection(PRESENCE_COLLECTION)
+            .whereEqualTo("uid", uid)
+            .limit(1)
+            .get()
+            .awaitWithTimeout("reading the linked phone's device id")
+            .documents.firstOrNull()
+            ?.getString("deviceId")
+            ?.takeIf { it.isNotBlank() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+}
+
 /** One heartbeat write for this device (merge — the document is upserted). */
 suspend fun sendHeartbeat(uid: String, deviceId: String, model: String) {
     Fb.db.collection(PRESENCE_COLLECTION)

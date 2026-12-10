@@ -17,11 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.R
 
@@ -29,8 +30,6 @@ import com.family.remote.support.R
  * Shared navigation chrome. Kept separate from route registration and
  * feature screens so visual shell changes cannot alter navigation behavior.
  */
-// ── Bottom navigation ─────────────────────────────────────────────────────
-
 @Composable
 internal fun AppBottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
     NavigationBar(
@@ -38,89 +37,44 @@ internal fun AppBottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 2.dp,
     ) {
+        val itemColors = NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedTextColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         NavigationBarItem(
             selected = selected == AppTab.HOME,
             onClick = { onSelect(AppTab.HOME) },
             icon = { Icon(Icons.Filled.Home, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_home)) },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = MaterialTheme.colorScheme.primary,
-                selectedTextColor = MaterialTheme.colorScheme.primary,
-                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+            label = { Text(stringResource(R.string.nav_home), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            colors = itemColors,
+            modifier = Modifier.testTag("nav_tab_home"),
         )
         NavigationBarItem(
             selected = selected == AppTab.FAMILY,
             onClick = { onSelect(AppTab.FAMILY) },
             icon = { Icon(Icons.Filled.Person, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_family)) },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = MaterialTheme.colorScheme.primary,
-                selectedTextColor = MaterialTheme.colorScheme.primary,
-                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+            label = { Text(stringResource(R.string.nav_family), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            colors = itemColors,
+            modifier = Modifier.testTag("nav_tab_family"),
         )
         NavigationBarItem(
             selected = selected == AppTab.TRACKING,
             onClick = { onSelect(AppTab.TRACKING) },
             icon = { Icon(Icons.Filled.LocationOn, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_tracking)) },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = MaterialTheme.colorScheme.primary,
-                selectedTextColor = MaterialTheme.colorScheme.primary,
-                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+            label = { Text(stringResource(R.string.nav_tracking), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            colors = itemColors,
+            modifier = Modifier.testTag("nav_tab_tracking"),
         )
         NavigationBarItem(
             selected = selected == AppTab.SETTINGS,
             onClick = { onSelect(AppTab.SETTINGS) },
             icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_settings)) },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = MaterialTheme.colorScheme.primary,
-                selectedTextColor = MaterialTheme.colorScheme.primary,
-                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+            label = { Text(stringResource(R.string.nav_settings), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            colors = itemColors,
+            modifier = Modifier.testTag("nav_tab_settings"),
         )
-    }
-}
-
-@Composable
-internal fun PresenceChip(online: Boolean) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (online) MaterialTheme.colorScheme.secondaryContainer
-        else MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.padding(end = 4.dp),
-    ) {
-        Row(
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .background(
-                        if (online) MaterialTheme.colorScheme.secondary
-                        else MaterialTheme.colorScheme.outline,
-                        CircleShape,
-                    ),
-            )
-            Text(
-                text = stringResource(if (online) R.string.pres_online else R.string.pres_offline),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (online) MaterialTheme.colorScheme.onSecondaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }

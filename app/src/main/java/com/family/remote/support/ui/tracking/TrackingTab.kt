@@ -1,5 +1,6 @@
 package com.family.remote.support.ui.tracking
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,11 +16,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,56 +29,52 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.family.remote.support.LiveLocationView
 import com.family.remote.support.LocFreshness
+import com.family.remote.support.MovementClassifier
+import com.family.remote.support.MovementKind
 import com.family.remote.support.Nicknames
 import com.family.remote.support.PermChecklist
 import com.family.remote.support.R
+import com.family.remote.support.RelationshipView
+import com.family.remote.support.cleanupExpiredOwnHistory
+import com.family.remote.support.counterpartDeviceId
 import com.family.remote.support.describeFirestoreError
+import com.family.remote.support.flushPendingHistoryDeletion
+import com.family.remote.support.flushPendingLocationAuthz
 import com.family.remote.support.locationFreshnessKind
 import com.family.remote.support.readPermChecklist
-import com.family.remote.support.watchLiveLocation
 import com.family.remote.support.ui.components.AppChip
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.EmptyState
-import com.family.remote.support.ui.components.rememberLiveLocationWatcher
 import com.family.remote.support.ui.components.ErrorPanel
-import com.family.remote.support.ui.components.Fmt
-import com.family.remote.support.ui.components.LocationSharingControls
-import com.family.remote.support.ui.components.LoadingSkeleton
-import com.family.remote.support.ui.components.RetryRow
-import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.FeatureCard
 import com.family.remote.support.ui.components.FeatureTone
+import com.family.remote.support.ui.components.Fmt
+import com.family.remote.support.ui.components.LoadingSkeleton
+import com.family.remote.support.ui.components.LocationSharingControls
 import com.family.remote.support.ui.components.PremiumPageHeader
+import com.family.remote.support.ui.components.RetryRow
+import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.TextActionButton
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.relTime
+import com.family.remote.support.ui.components.rememberLiveLocationWatcher
 import com.family.remote.support.ui.components.tickingNow
 import com.family.remote.support.ui.home.HomeViewModel
 import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
 
 /**
- * ui/tracking/TrackingTab.kt — the Live Location tab. v0.59 (usability
- * phase 2) — the REAL MAP EXPERIENCE (the redesign's #1 deferred item):
- *   1) the map owns the main space — [TrackingMap] with the selected
- *      member's marker (freshness-honest), zoom/recenter, OSM attribution;
- *   2) a member selector (chips from the shared rel set) + the selected
- *      member's facts (freshness, last-updated, accuracy, Details link);
- *   3) OwnSharingCard — the owner's own sharing: the scope picker (share
- *      once / for a set time / until stopped / with history), start/stop,
- *      interval, the in-flow permission ask and setup checklist.
- *
- * Quota discipline (§75): renders from the ONE shared [HomeViewModel]
- * listener set and opens EXACTLY ONE screen-scoped single-doc watcher —
- * the SELECTED member's liveLocations doc (the TrackingDetailScreen
- * pattern), disposed on selection change/leave. The sharing toggle/scope/
- * interval write only when the user acts. An old coordinate is never
- * labeled LIVE (shared [locationFreshnessKind]).
+ * ui/tracking/TrackingTab.kt — the Live Location tab:
+ *   1) Page header + member selector chips
+ *   2) Map card ([TrackingMap] for the selected family/guest link)
+ *   3) Selected member live status, movement estimate, and details action
+ *   4) Saved places & alerts entry
+ *   5) Own sharing controls (scope, recipients, upload errors, own history, setup check)
  */
 @Composable
 fun TrackingTab(
@@ -89,11 +87,14 @@ fun TrackingTab(
     val ui by vm.ui.collectAsState()
     val locale = appLocale()
 
+    LaunchedEffect(user.uid) {
+        flushPendingLocationAuthz(context)
+        cleanupExpiredOwnHistory(context)
+        flushPendingHistoryDeletion(context)
+    }
+
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
-    // Local device facts — refreshed on every ON_RESUME (audit P12, same
-    // pattern as HomeTab): returning from system settings must never show
-    // a stale permission checklist.
-    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
@@ -110,9 +111,6 @@ fun TrackingTab(
         return
     }
 
-    // v0.59 (usability audit §5) — the error branch Home and Family have
-    // had since the redesign: a first-load failure with nothing on screen
-    // gets the retry panel, not a silent half-empty tab.
     if (ui.error != null && ui.rels.isEmpty()) {
         Column(
             modifier = modifier
@@ -127,85 +125,125 @@ fun TrackingTab(
         return
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        PremiumPageHeader(
+            title = stringResource(R.string.nav_tracking),
+            subtitle = if (ui.rels.isEmpty()) {
+                stringResource(R.string.loc_empty_body)
+            } else {
+                stringResource(R.string.loc_title)
+            },
+            icon = Icons.Filled.LocationOn,
+        )
+
         if (ui.rels.isEmpty()) {
-            // ── empty family: calm honest state + the pairing CTA; own
-            // sharing stays usable (map needs a paired member to show).
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                PremiumPageHeader(
-                    title = stringResource(R.string.nav_tracking),
-                    subtitle = stringResource(R.string.loc_empty_body),
-                    icon = Icons.Filled.LocationOn,
-                )
-                ui.error?.let {
-                    ErrorPanel(
-                        message = describeFirestoreError(context, it),
-                        onRetry = vm::retry,
-                    )
-                }
-                EmptyState(
-                    icon = Icons.Filled.Person,
-                    title = stringResource(R.string.loc_empty_title),
-                    body = stringResource(R.string.loc_empty_body),
-                )
-                BigButton(
-                    // v2 (F10): the dedicated empty-state CTA — nav_add_device
-                    // is the pairing chooser's label, not this screen's.
-                    text = stringResource(R.string.loc_empty_cta),
-                    onClick = { onOpenRoute(AppRoutes.ADD) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OwnSharingCard(
-                    perms = perms,
-                    onOpenWizard = { wizardOpen = true },
+            ui.error?.let {
+                ErrorPanel(
+                    message = describeFirestoreError(context, it),
+                    onRetry = vm::retry,
                 )
             }
+            EmptyState(
+                icon = Icons.Filled.Person,
+                title = stringResource(R.string.loc_empty_title),
+                body = stringResource(R.string.loc_empty_body),
+            )
+            BigButton(
+                text = stringResource(R.string.loc_empty_cta),
+                onClick = { onOpenRoute(AppRoutes.ADD) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("tracking_empty_add_button"),
+            )
+            WideOutlinedButton(
+                text = stringResource(R.string.place_my_title),
+                onClick = { onOpenRoute(AppRoutes.TRACKING_PLACES) },
+                modifier = Modifier.testTag("tracking_places_button"),
+            )
+            OwnSharingCard(
+                perms = perms,
+                rels = ui.rels,
+                myUid = user.uid,
+                onOpenWizard = { wizardOpen = true },
+                onOpenOwnHistory = { onOpenRoute(AppRoutes.trackingHistory("own")) },
+            )
         } else {
-            // ── the map surface (v0.59 phase 2): the map owns the main
-            // space; selector chips + the selected member's info panel +
-            // the owner's own-sharing controls live in the bottom stack.
-            // Selection state survives rotation; watcher is scoped to the
-            // SELECTED member only (quota: one single-doc listener).
             var selectedRelId by rememberSaveable { mutableStateOf<String?>(null) }
             val selected = ui.rels.firstOrNull { it.id == selectedRelId }
                 ?: ui.rels.first()
 
-            // v2 (Phase 8, F2): the ONE shared watcher composable (this
-            // block used to be TrackingDetailScreen's copy — audit F2).
-            val trackedUid = selected.recipientUid
-            val trackedDeviceId = selected.recipientDeviceId
+            val isHelper = selected.helperUid == user.uid
+            val trackedUid = if (isHelper) selected.recipientUid else selected.helperUid
+            var resolvedDeviceId by remember(trackedUid) { mutableStateOf<String?>(null) }
+            LaunchedEffect(trackedUid, isHelper) {
+                resolvedDeviceId = if (!isHelper && trackedUid.isNotBlank()) {
+                    counterpartDeviceId(trackedUid)
+                } else {
+                    null
+                }
+            }
+            val trackedDeviceId = if (isHelper) selected.recipientDeviceId else resolvedDeviceId
             val watch = rememberLiveLocationWatcher(trackedUid, trackedDeviceId)
             val live = watch.live
             val watchError = watch.error
 
             val now = tickingNow(30_000L)
-            val counterpart = if (selected.helperUid == user.uid) {
-                selected.recipientEmail
-            } else {
-                selected.helperEmail
-            }
+            val counterpart = if (isHelper) selected.recipientEmail else selected.helperEmail
             val name = Nicknames.displayName(context, selected.id, counterpart, counterpart)
 
-            Box(
+            ui.error?.let {
+                ErrorPanel(
+                    message = describeFirestoreError(context, it),
+                    onRetry = vm::retry,
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.loc_list_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            ) {
+                ui.rels.forEach { rel ->
+                    val relEmail = if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail
+                    val relName = Nicknames.displayName(context, rel.id, relEmail, relEmail)
+                    AppChip(
+                        selected = rel.id == selected.id,
+                        onClick = { selectedRelId = rel.id },
+                        label = relName,
+                        modifier = Modifier.testTag("tracking_member_chip_${rel.id}"),
+                    )
+                }
+            }
+
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
+                ),
+                shadowElevation = 2.dp,
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .height(300.dp)
+                    .testTag("tracking_map_card"),
             ) {
                 if (watchError != null) {
-                    Column(
+                    Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         RetryRow(
-                            message = describeFirestoreError(context, watchError!!),
+                            message = describeFirestoreError(context, watchError),
                             onRetry = { watch.retry() },
                         )
                     }
@@ -218,124 +256,103 @@ fun TrackingTab(
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                PremiumPageHeader(
-                    title = stringResource(R.string.nav_tracking),
-                    subtitle = stringResource(R.string.loc_title),
-                    icon = Icons.Filled.LocationOn,
-                )
-                ui.error?.let {
-                    ErrorPanel(
-                        message = describeFirestoreError(context, it),
-                        onRetry = vm::retry,
-                    )
-                }
-
-                // ── the member selector (chips, ≥48dp, from the shared
-                // HomeViewModel rel set — no new listeners) ──
-                Text(
-                    text = stringResource(R.string.loc_list_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                ) {
-                    ui.rels.forEach { rel ->
-                        val relName = Nicknames.displayName(
-                            context, rel.id,
-                            if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail,
-                            if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail,
-                        )
-                        AppChip(
-                            selected = rel.id == selected.id,
-                            onClick = { selectedRelId = rel.id },
-                            label = relName,
-                        )
-                    }
-                }
-
-                // ── the selected member's facts (freshness-honest) ──
-                SectionCard(title = name, icon = Icons.Filled.LocationOn) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        when {
-                            live != null -> {
-                                val view = live!!
-                                val freshness = locationFreshnessKind(view.updatedAtMillis, now)
-                                Text(
-                                    text = stringResource(
-                                        when (freshness) {
-                                            LocFreshness.LIVE -> R.string.loc_fresh_live
-                                            LocFreshness.STALE -> R.string.loc_fresh_stale
-                                            LocFreshness.OFFLINE -> R.string.loc_fresh_offline
-                                        }
+            SectionCard(title = name, icon = Icons.Filled.LocationOn) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when {
+                        live != null -> {
+                            val view = live
+                            val freshness = locationFreshnessKind(view.updatedAtMillis, now)
+                            Text(
+                                text = stringResource(
+                                    when (freshness) {
+                                        LocFreshness.LIVE -> R.string.loc_fresh_live
+                                        LocFreshness.STALE -> R.string.loc_fresh_stale
+                                        LocFreshness.OFFLINE -> R.string.loc_fresh_offline
+                                    }
+                                ),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (freshness == LocFreshness.LIVE) {
+                                    MaterialTheme.colorScheme.tertiary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.loc_updated,
+                                    stringResource(
+                                        R.string.loc_updated_meta,
+                                        Fmt.clockTime(view.updatedAtMillis, locale),
+                                        relTime(view.updatedAtMillis, now),
                                     ),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = if (freshness == LocFreshness.LIVE) {
-                                        MaterialTheme.colorScheme.tertiary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                )
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                text = stringResource(R.string.loc_acc_m, view.accuracyMeters),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            val estimate = MovementClassifier.classifyLive(
+                                speedMetersPerSecond = view.speedMetersPerSecond,
+                                observedAtMillis = view.updatedAtMillis,
+                                nowMillis = now,
+                            )
+                            if (estimate != null) {
+                                val moveText = if (estimate.insufficientEvidence) {
+                                    stringResource(R.string.ins_unknown)
+                                } else {
+                                    val kindLabel = when (estimate.kind) {
+                                        MovementKind.WALK -> stringResource(R.string.ins_walk)
+                                        MovementKind.CYCLE -> stringResource(R.string.ins_cycle)
+                                        MovementKind.VEHICLE -> stringResource(R.string.ins_vehicle)
+                                        MovementKind.STILL -> stringResource(R.string.ins_still)
+                                    }
+                                    stringResource(R.string.ins_move, kindLabel) + " · " +
+                                        stringResource(R.string.ins_conf, stringResource(R.string.ins_conf_moderate))
+                                }
                                 Text(
-                                    text = stringResource(
-                                        R.string.loc_updated,
-                                        stringResource(
-                                            R.string.loc_updated_meta,
-                                            Fmt.clockTime(view.updatedAtMillis, locale),
-                                            relTime(view.updatedAtMillis, now),
-                                        ),
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                                Text(
-                                    text = stringResource(R.string.loc_acc_m, view.accuracyMeters),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-                            selected.status == "ACTIVE" && selected.guestLive ->
-                                Text(
-                                    text = stringResource(R.string.loc_never),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    text = moveText,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                            else -> Text(
-                                text = stringResource(R.string.loc_status_unavailable),
+                            }
+                        }
+                        selected.status == "ACTIVE" && selected.guestLive ->
+                            Text(
+                                text = stringResource(R.string.loc_never),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                        }
-                        TextActionButton(
-                            text = stringResource(R.string.cmn_details),
-                            onClick = { onOpenRoute(AppRoutes.trackingDetail(selected.id)) },
+                        else -> Text(
+                            text = stringResource(R.string.loc_status_unavailable),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    TextActionButton(
+                        text = stringResource(R.string.cmn_details),
+                        onClick = { onOpenRoute(AppRoutes.trackingDetail(selected.id)) },
+                        modifier = Modifier.testTag("tracking_member_details_button"),
+                    )
                 }
-
-                // ── the places & alerts entry (v0.59 phase 3): the
-                // screen is one tap from where sharing is managed ──
-                WideOutlinedButton(
-                    text = stringResource(R.string.place_my_title),
-                    onClick = { onOpenRoute(AppRoutes.TRACKING_PLACES) },
-                )
-
-                // ── the owner's own sharing (scope picker lives inside) ──
-                OwnSharingCard(
-                    perms = perms,
-                    onOpenWizard = { wizardOpen = true },
-                )
             }
+
+            WideOutlinedButton(
+                text = stringResource(R.string.place_my_title),
+                onClick = { onOpenRoute(AppRoutes.TRACKING_PLACES) },
+                modifier = Modifier.testTag("tracking_places_button"),
+            )
+
+            OwnSharingCard(
+                perms = perms,
+                rels = ui.rels,
+                myUid = user.uid,
+                onOpenWizard = { wizardOpen = true },
+                onOpenOwnHistory = { onOpenRoute(AppRoutes.trackingHistory("own")) },
+            )
         }
     }
 
-    // The permission wizard, MODAL in this tab (NAVIGATION_MAP §3: Back
-    // dismisses without leaving the flow — never a route jump again).
     if (wizardOpen) {
         com.family.remote.support.PermissionWizard(
             visible = true,
@@ -347,7 +364,10 @@ fun TrackingTab(
 @Composable
 private fun OwnSharingCard(
     perms: PermChecklist,
+    rels: List<RelationshipView>,
+    myUid: String,
     onOpenWizard: () -> Unit,
+    onOpenOwnHistory: () -> Unit,
 ) {
     SectionCard(
         title = stringResource(R.string.loc_share_title),
@@ -358,11 +378,12 @@ private fun OwnSharingCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            // The shared sequence: status → start/stop → interval →
-            // the in-flow location permission ask.
-            LocationSharingControls()
+            LocationSharingControls(
+                rels = rels,
+                myUid = myUid,
+                onOpenOwnHistory = onOpenOwnHistory,
+            )
 
-            // The setup checklist — the wizard opens right here now.
             FeatureCard(
                 icon = Icons.Filled.CheckCircle,
                 title = stringResource(R.string.sg_setup),
@@ -373,6 +394,7 @@ private fun OwnSharingCard(
                 },
                 onClick = onOpenWizard,
                 tone = FeatureTone.PRIMARY,
+                modifier = Modifier.testTag("tracking_setup_card"),
             )
         }
     }
