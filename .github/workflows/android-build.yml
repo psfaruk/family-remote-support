@@ -26,6 +26,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # google-services.json is no longer committed to this PUBLIC repo — it is
+      # injected at build time from the GOOGLE_SERVICES_JSON_B64 secret
+      # (base64 of the Firebase console config). The google-services Gradle
+      # plugin hard-fails without it, even for testReleaseUnitTest.
+      - name: Decode google-services.json from Secrets
+        env:
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -z "$GS_B64" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON_B64 secret is missing — the google-services Gradle plugin cannot run without app/google-services.json. Add the secret (base64 of the Firebase config) or restore the file."
+            exit 1
+          fi
+          echo "$GS_B64" | base64 -d > app/google-services.json
+          python3 -c "import json;d=json.load(open('app/google-services.json'));print('google-services.json decoded, project:', d['project_info']['project_id'])"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:

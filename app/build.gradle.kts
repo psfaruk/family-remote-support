@@ -370,12 +370,19 @@ android {
     // Release signing: uses app/release.keystore when present (decoded from
     // GitHub Secrets in CI). Falls back to debug signing so builds never break.
     val releaseKeystore = file("release.keystore")
+    // Debug signing: use the repo-local debug.keystore when present (it is NOT
+    // committed — it lives on the Owner's machine). When absent (CI, fresh
+    // clones) fall back to AGP's built-in "debug" signingConfig, which
+    // auto-generates ~/.android/debug.keystore — so assembleDebug never breaks.
+    val debugKeystore = file("${rootDir}/debug.keystore")
     signingConfigs {
-        create("debugConfig") {
-            storeFile = file("${rootDir}/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (debugKeystore.exists()) {
+            create("debugConfig") {
+                storeFile = debugKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
         if (releaseKeystore.exists()) {
             create("ciRelease") {
@@ -390,7 +397,9 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("debugConfig")
+            signingConfig = signingConfigs.getByName(
+                if (debugKeystore.exists()) "debugConfig" else "debug"
+            )
         }
         release {
             // v0.45.0 (audit P6-গ): R8 ON for release builds — the ~27.9 MB

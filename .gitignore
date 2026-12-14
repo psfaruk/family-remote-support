@@ -8,4 +8,6 @@ captures/
 .externalNativeBuild/
 .cxx/
 release.keystore
+debug.keystore
+google-services.json
 .kotlin/
