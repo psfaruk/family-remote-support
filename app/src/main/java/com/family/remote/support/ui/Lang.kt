@@ -1,7 +1,10 @@
 package com.family.remote.support.ui
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.AssetManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -93,5 +96,19 @@ object LangPrefBus {
         config.setLocale(locale)
         config.setLayoutDirection(locale)
         return context.createConfigurationContext(config)
+    }
+
+    /**
+     * Wraps [context] with localized resources while preserving [context] as
+     * the [ContextWrapper.getBaseContext] chain so Jetpack CredentialManager,
+     * Activity lookups, and startActivity calls still see the host Activity.
+     */
+    fun wrapPreservingBase(context: Context): Context {
+        val resContext = wrap(context)
+        return object : ContextWrapper(context) {
+            override fun getResources(): Resources = resContext.resources
+            override fun getAssets(): AssetManager = resContext.assets
+            override fun getTheme(): Resources.Theme = resContext.theme
+        }
     }
 }

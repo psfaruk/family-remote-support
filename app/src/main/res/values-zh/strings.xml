@@ -958,4 +958,24 @@
     <string name="priv_screen_now">屏幕共享：%1$s</string>
     <string name="priv_loc_now">位置共享：%1$s</string>
     <string name="priv_none">暂无活动</string>
+    <string name="auth_no_google_account">此设备上未找到 Google 账号，或此处无法使用 Google 登录。请使用电子邮箱和密码登录。</string>
+    <string name="auth_google_unavailable">此版本无法启动 Google 登录。请使用下方的电子邮箱和密码登录。</string>
+    <string name="sf_helper_title">此会话通过会话查看器进行管理</string>
+    <string name="sf_helper_body">您是此会话的协助者。授权和屏幕共享设置仅在接收方手机上可用。</string>
+    <string name="set_large_layout">更大、更简洁的布局</string>
+    <string name="set_large_layout_d">更大的文字和触控区域，查看更舒适。</string>
+    <string name="del_account_title">删除账号</string>
+    <string name="loc_own_history_title">我的行程记录</string>
+    <string name="loc_own_history_desc">查看或删除此手机共享保留的位置记录。</string>
+    <string name="hist_own_name">本机</string>
+    <string name="notif_popup_answer">接听</string>
+    <string name="ss_quality_mode">视频画质</string>
+    <string name="ss_qmode_auto">自动</string>
+    <string name="ss_qmode_hd">清晰高清</string>
+    <string name="ss_qmode_saver">省流模式</string>
+    <string name="ss_qmode_auto_desc">自动平衡清晰度与流畅度。</string>
+    <string name="ss_qmode_hd_desc">优先保证文字清晰可读（建议在 Wi-Fi 下使用）。</string>
+    <string name="ss_qmode_saver_desc">将视频限制在 600 kbps 以节省移动数据。</string>
+    <string name="ss_type_open">输入</string>
+    <string name="hist_map_title">行程路线</string>
 </resources>

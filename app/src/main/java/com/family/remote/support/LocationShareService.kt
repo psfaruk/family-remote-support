@@ -1,6 +1,7 @@
 package com.family.remote.support
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -396,7 +397,12 @@ class LocationShareService : Service() {
      * purpose: the §3 time gate would reject faster deliveries anyway, so
      * asking for them only burns battery.
      */
+    @SuppressLint("MissingPermission")
     private fun startLocationRequests() {
+        if (!hasLocationPermission()) {
+            stopSelf()
+            return
+        }
         val interval = effectiveIntervalMillis
         val highAccuracy = scopeKind == LocationSharingPrefs.SCOPE_ONCE ||
             interval <= LocationSharingPrefs.INTERVAL_30S

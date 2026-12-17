@@ -959,4 +959,24 @@
     <string name="priv_screen_now">Bildschirmfreigabe: %1$s</string>
     <string name="priv_loc_now">Standortfreigabe: %1$s</string>
     <string name="priv_none">nichts aktiv</string>
+    <string name="auth_no_google_account">Auf diesem Gerät wurde kein Google-Konto gefunden oder Google-Anmeldung ist hier nicht verfügbar. Bitte mit E-Mail und Passwort anmelden.</string>
+    <string name="auth_google_unavailable">Google-Anmeldung konnte in diesem Build nicht gestartet werden. Bitte unten E-Mail und Passwort verwenden.</string>
+    <string name="sf_helper_title">Diese Sitzung wird über den Sitzungs-Viewer verwaltet</string>
+    <string name="sf_helper_body">Du bist der Helfer in dieser Sitzung. Einwilligung und Einrichtung der Bildschirmfreigabe sind nur auf dem Empfänger-Telefon verfügbar.</string>
+    <string name="set_large_layout">Größeres, einfacheres Layout</string>
+    <string name="set_large_layout_d">Größerer Text und größere Touch-Ziele für komfortables Lesen.</string>
+    <string name="del_account_title">Konto löschen</string>
+    <string name="loc_own_history_title">Mein Reiseverlauf</string>
+    <string name="loc_own_history_desc">Aus der Freigabe dieses Telefons gespeicherte Standorte ansehen oder löschen.</string>
+    <string name="hist_own_name">Dieses Telefon</string>
+    <string name="notif_popup_answer">Annehmen</string>
+    <string name="ss_quality_mode">Videoqualität</string>
+    <string name="ss_qmode_auto">Automatisch</string>
+    <string name="ss_qmode_hd">Scharfes HD</string>
+    <string name="ss_qmode_saver">Datensparmodus</string>
+    <string name="ss_qmode_auto_desc">Gleicht Schärfe und Flüssigkeit automatisch aus.</string>
+    <string name="ss_qmode_hd_desc">Priorisiert scharfen, gut lesbaren Text (am besten über WLAN).</string>
+    <string name="ss_qmode_saver_desc">Begrenzt Video auf 600 kbit/s, um mobile Daten zu sparen.</string>
+    <string name="ss_type_open">Tippen</string>
+    <string name="hist_map_title">Routenverlauf</string>
 </resources>

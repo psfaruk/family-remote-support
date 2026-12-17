@@ -960,4 +960,24 @@
     <string name="priv_screen_now">مشاركة الشاشة: %1$s</string>
     <string name="priv_loc_now">مشاركة الموقع: %1$s</string>
     <string name="priv_none">لا شيء نشطًا</string>
+    <string name="auth_no_google_account">لم يتم العثور على حساب Google على هذا الجهاز أو أن تسجيل الدخول بحساب Google غير متاح هنا. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.</string>
+    <string name="auth_google_unavailable">تعذّر بدء تسجيل الدخول بحساب Google في هذا الإصدار. يرجى استخدام البريد الإلكتروني وكلمة المرور أدناه.</string>
+    <string name="sf_helper_title">تتم إدارة هذه الجلسة من عارض الجلسة</string>
+    <string name="sf_helper_body">أنت المساعد في هذه الجلسة. الموافقة وإعداد مشاركة الشاشة متاحان فقط على هاتف المستلم.</string>
+    <string name="set_large_layout">تخطيط أكبر وأبسط</string>
+    <string name="set_large_layout_d">نص وأهداف لمس أكبر لعرض مريح.</string>
+    <string name="del_account_title">حذف الحساب</string>
+    <string name="loc_own_history_title">سجل رحلاتي</string>
+    <string name="loc_own_history_desc">عرض أو حذف المواقع المحفوظة من مشاركة هذا الهاتف.</string>
+    <string name="hist_own_name">هذا الهاتف</string>
+    <string name="notif_popup_answer">رد</string>
+    <string name="ss_quality_mode">جودة الفيديو</string>
+    <string name="ss_qmode_auto">تلقائي</string>
+    <string name="ss_qmode_hd">HD واضحة</string>
+    <string name="ss_qmode_saver">توفير البيانات</string>
+    <string name="ss_qmode_auto_desc">يوازن بين الوضوح والسلاسة تلقائياً.</string>
+    <string name="ss_qmode_hd_desc">يعطي الأولوية لوضوح النصوص وقراءتها (الأفضل عبر Wi-Fi).</string>
+    <string name="ss_qmode_saver_desc">يحدد الفيديو عند 600 كيلوبت/ثانية لتوفير بيانات الجوال.</string>
+    <string name="ss_type_open">كتابة</string>
+    <string name="hist_map_title">مسار الرحلة</string>
 </resources>

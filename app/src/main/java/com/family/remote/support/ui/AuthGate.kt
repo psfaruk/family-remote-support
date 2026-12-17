@@ -1,7 +1,11 @@
 package com.family.remote.support.ui
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,8 +48,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -53,8 +60,11 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
+import androidx.credentials.exceptions.NoCredentialException
 import com.family.remote.support.BuildConfig
 import com.family.remote.support.FirestoreUnreachableException
 import com.family.remote.support.R
@@ -62,7 +72,10 @@ import com.family.remote.support.awaitWithTimeout
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.TextActionButton
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
@@ -92,8 +105,9 @@ private const val MODE_RESET = "reset"
 @Composable
 fun AuthGate(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val activityContext = remember(context) { context.findActivity() ?: context }
     val scope = rememberCoroutineScope()
-    val credentialManager = remember { CredentialManager.create(context) }
+    val credentialManager = remember(activityContext) { CredentialManager.create(activityContext) }
 
     var mode by rememberSaveable { mutableStateOf(MODE_SIGNIN) }
     var email by rememberSaveable { mutableStateOf("") }
@@ -116,16 +130,29 @@ fun AuthGate(modifier: Modifier = Modifier) {
         busy = "google"
         scope.launch {
             try {
-                val option = GetGoogleIdOption.Builder()
-                    .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
-                    .setFilterByAuthorizedAccounts(false)
+                // Prefer the explicit "Sign in with Google" picker (works even
+                // during One Tap cooldown or on devices with no cached One Tap
+                // session); fall back to GetGoogleIdOption if unsupported.
+                val signInWithGoogleReq = GetCredentialRequest.Builder()
+                    .addCredentialOption(
+                        GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                            .build()
+                    )
                     .build()
-                val request = GetCredentialRequest.Builder()
-                    .addCredentialOption(option)
-                    .build()
-                val response = credentialManager.getCredential(context, request)
-                // googleid 1.1.1: createFrom takes the credential's data
-                // Bundle (createFrom(Credential) does not exist in 1.1.1).
+                val response = try {
+                    credentialManager.getCredential(activityContext, signInWithGoogleReq)
+                } catch (primaryErr: GetCredentialException) {
+                    if (primaryErr is GetCredentialCancellationException) throw primaryErr
+                    val fallbackReq = GetCredentialRequest.Builder()
+                        .addCredentialOption(
+                            GetGoogleIdOption.Builder()
+                                .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                                .setFilterByAuthorizedAccounts(false)
+                                .build()
+                        )
+                        .build()
+                    credentialManager.getCredential(activityContext, fallbackReq)
+                }
                 val google = GoogleIdTokenCredential.createFrom(response.credential.data)
                 FirebaseAuth.getInstance()
                     .signInWithCredential(GoogleAuthProvider.getCredential(google.idToken, null))
@@ -229,6 +256,7 @@ fun AuthGate(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 52.dp)
+                        .testTag("auth_google_button")
                         .clickable(enabled = busy == null) { doGoogle() },
                 ) {
                     Row(
@@ -277,9 +305,17 @@ fun AuthGate(modifier: Modifier = Modifier) {
                     onValueChange = { email = it },
                     label = { Text(stringResource(R.string.auth_email)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = if (mode == MODE_RESET) ImeAction.Done else ImeAction.Next,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = { if (mode == MODE_RESET && busy == null) doEmail() },
+                    ),
                     enabled = busy == null,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("auth_email_input"),
                 )
                 if (mode != MODE_RESET) {
                     OutlinedTextField(
@@ -289,7 +325,13 @@ fun AuthGate(modifier: Modifier = Modifier) {
                         singleLine = true,
                         visualTransformation =
                             if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { if (busy == null) doEmail() },
+                        ),
                         trailingIcon = {
                             IconButton(onClick = { showPw = !showPw }) {
                                 Text(
@@ -302,7 +344,9 @@ fun AuthGate(modifier: Modifier = Modifier) {
                             }
                         },
                         enabled = busy == null,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("auth_password_input"),
                     )
                 }
 
@@ -346,7 +390,10 @@ fun AuthGate(modifier: Modifier = Modifier) {
                     text = actionLabel,
                     onClick = { doEmail() },
                     loading = busy == "email",
-                    modifier = Modifier.fillMaxWidth(),
+                    enabled = busy == null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("auth_submit_button"),
                 )
 
                 // ── mode links ──
@@ -389,6 +436,12 @@ fun AuthGate(modifier: Modifier = Modifier) {
     }
 }
 
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 /**
  * Map an auth failure onto the localized fe_- and auth_-prefixed strings.
  * Returns null for a plain user cancellation (the sheet dismissed — that is
@@ -397,6 +450,13 @@ fun AuthGate(modifier: Modifier = Modifier) {
 private fun friendlyAuthError(context: Context, e: Exception): String? = when {
     e is GetCredentialCancellationException -> null
     e is FirestoreUnreachableException -> context.getString(R.string.fe_no_internet)
+    e is FirebaseNetworkException -> context.getString(R.string.fe_no_internet)
+    e is FirebaseTooManyRequestsException -> context.getString(R.string.fe_too_many)
+    e is NoCredentialException -> context.getString(R.string.auth_no_google_account)
+    e is GetCredentialUnsupportedException ||
+        e is GetCredentialProviderConfigurationException ->
+        context.getString(R.string.auth_google_unavailable)
+    e is GetCredentialInterruptedException -> context.getString(R.string.fe_no_internet)
     e is FirebaseAuthException -> when (e.errorCode) {
         "ERROR_INVALID_EMAIL" -> context.getString(R.string.auth_err_email)
         "ERROR_WRONG_PASSWORD",

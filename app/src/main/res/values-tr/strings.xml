@@ -960,4 +960,24 @@
     <string name="priv_screen_now">Ekran paylaşımı: %1$s</string>
     <string name="priv_loc_now">Konum paylaşımı: %1$s</string>
     <string name="priv_none">etkin bir şey yok</string>
+    <string name="auth_no_google_account">Bu cihazda Google hesabı bulunamadı veya Google ile oturum açma burada kullanılamıyor. Lütfen e-posta ve şifre ile oturum açın.</string>
+    <string name="auth_google_unavailable">Bu derlemede Google ile oturum açma başlatılamadı. Lütfen aşağıdaki e-posta ve şifreyi kullanın.</string>
+    <string name="sf_helper_title">Bu oturum, oturum görüntüleyiciden yönetilir</string>
+    <string name="sf_helper_body">Bu oturumda yardımcı konumundasınız. Onay ve ekran paylaşımı kurulumu yalnızca alıcı telefonda kullanılabilir.</string>
+    <string name="set_large_layout">Daha büyük, daha sade düzen</string>
+    <string name="set_large_layout_d">Rahat görüntüleme için daha büyük metin ve dokunma hedefleri.</string>
+    <string name="del_account_title">Hesabı sil</string>
+    <string name="loc_own_history_title">Yolculuk geçmişim</string>
+    <string name="loc_own_history_desc">Bu telefonun paylaşımından saklanan konumları görüntüleyin veya silin.</string>
+    <string name="hist_own_name">Bu telefon</string>
+    <string name="notif_popup_answer">Yanıtla</string>
+    <string name="ss_quality_mode">Video kalitesi</string>
+    <string name="ss_qmode_auto">Otomatik</string>
+    <string name="ss_qmode_hd">Keskin HD</string>
+    <string name="ss_qmode_saver">Veri tasarrufu</string>
+    <string name="ss_qmode_auto_desc">Netlik ve akıcılığı otomatik olarak dengeler.</string>
+    <string name="ss_qmode_hd_desc">Keskin ve okunabilir metne öncelik verir (Wi-Fi üzerinde en iyisidir).</string>
+    <string name="ss_qmode_saver_desc">Mobil veriden tasarruf etmek için videoyu 600 kbps ile sınırlar.</string>
+    <string name="ss_type_open">Yaz</string>
+    <string name="hist_map_title">Yolculuk rotası</string>
 </resources>

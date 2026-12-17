@@ -959,4 +959,24 @@
     <string name="priv_screen_now">Compartir pantalla: %1$s</string>
     <string name="priv_loc_now">Compartir ubicación: %1$s</string>
     <string name="priv_none">nada activo</string>
+    <string name="auth_no_google_account">No se encontró ninguna cuenta de Google en este dispositivo o el inicio de sesión con Google no está disponible aquí. Inicia sesión con correo y contraseña.</string>
+    <string name="auth_google_unavailable">No se pudo iniciar el acceso con Google en esta compilación. Usa correo electrónico y contraseña abajo.</string>
+    <string name="sf_helper_title">Esta sesión se gestiona desde el visor de sesión</string>
+    <string name="sf_helper_body">Eres el ayudante en esta sesión. El consentimiento y la configuración para compartir pantalla solo están disponibles en el teléfono receptor.</string>
+    <string name="set_large_layout">Diseño más grande y sencillo</string>
+    <string name="set_large_layout_d">Texto y áreas táctiles más grandes para una lectura cómoda.</string>
+    <string name="del_account_title">Eliminar cuenta</string>
+    <string name="loc_own_history_title">Mi historial de recorridos</string>
+    <string name="loc_own_history_desc">Ver o eliminar las ubicaciones guardadas de lo compartido desde este teléfono.</string>
+    <string name="hist_own_name">Este teléfono</string>
+    <string name="notif_popup_answer">Responder</string>
+    <string name="ss_quality_mode">Calidad de video</string>
+    <string name="ss_qmode_auto">Automático</string>
+    <string name="ss_qmode_hd">HD nítido</string>
+    <string name="ss_qmode_saver">Ahorro de datos</string>
+    <string name="ss_qmode_auto_desc">Equilibra nitidez y fluidez automáticamente.</string>
+    <string name="ss_qmode_hd_desc">Prioriza texto nítido y legible (mejor con Wi-Fi).</string>
+    <string name="ss_qmode_saver_desc">Limita el video a 600 kbps para ahorrar datos móviles.</string>
+    <string name="ss_type_open">Escribir</string>
+    <string name="hist_map_title">Ruta del recorrido</string>
 </resources>

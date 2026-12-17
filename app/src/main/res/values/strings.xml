@@ -365,6 +365,8 @@
     <!-- Phase 19.2 (v0.28.0): MainActivity + pairing-error extraction -->
     <string name="auth_cancelled">Sign-in cancelled or failed</string>
     <string name="auth_failed">Sign-in failed. Please try again.</string>
+    <string name="auth_no_google_account">No Google account found on this device or Google sign-in is unavailable here. Please sign in with email and password.</string>
+    <string name="auth_google_unavailable">Google sign-in could not start on this build. Please use email and password below.</string>
     <string name="auth_reset_sent">Password-reset link sent to %1$s — check the email (including spam).</string>
     <string name="so_cleanup_failed">Signed out — but a network problem prevented removing this phone\'s presence/push token. Later, sign in with internet and sign out again to clean up.</string>
     <string name="so_cleanup_ok">Sign-out complete — this phone\'s presence and push token were removed from the server.</string>

@@ -959,4 +959,24 @@
     <string name="priv_screen_now">Compartilhamento de tela: %1$s</string>
     <string name="priv_loc_now">Compartilhamento de localização: %1$s</string>
     <string name="priv_none">nada ativo</string>
+    <string name="auth_no_google_account">Nenhuma conta Google foi encontrada neste dispositivo ou o login com o Google não está disponível aqui. Entre com e-mail e senha.</string>
+    <string name="auth_google_unavailable">Não foi possível iniciar o login com o Google nesta compilação. Use e-mail e senha abaixo.</string>
+    <string name="sf_helper_title">Esta sessão é gerenciada pelo visualizador da sessão</string>
+    <string name="sf_helper_body">Você é o ajudante nesta sessão. O consentimento e a configuração do compartilhamento de tela estão disponíveis apenas no telefone destinatário.</string>
+    <string name="set_large_layout">Layout maior e mais simples</string>
+    <string name="set_large_layout_d">Texto e áreas de toque maiores para leitura confortável.</string>
+    <string name="del_account_title">Excluir conta</string>
+    <string name="loc_own_history_title">Meu histórico de trajetos</string>
+    <string name="loc_own_history_desc">Ver ou excluir localizações mantidas do compartilhamento deste telefone.</string>
+    <string name="hist_own_name">Este telefone</string>
+    <string name="notif_popup_answer">Atender</string>
+    <string name="ss_quality_mode">Qualidade de vídeo</string>
+    <string name="ss_qmode_auto">Automático</string>
+    <string name="ss_qmode_hd">HD nítido</string>
+    <string name="ss_qmode_saver">Economia de dados</string>
+    <string name="ss_qmode_auto_desc">Equilibra nitidez e fluidez automaticamente.</string>
+    <string name="ss_qmode_hd_desc">Prioriza texto nítido e legível (melhor no Wi-Fi).</string>
+    <string name="ss_qmode_saver_desc">Limita o vídeo a 600 kbps para economizar dados móveis.</string>
+    <string name="ss_type_open">Digitar</string>
+    <string name="hist_map_title">Rota do trajeto</string>
 </resources>

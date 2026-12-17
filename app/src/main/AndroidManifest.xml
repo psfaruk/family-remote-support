@@ -5,6 +5,9 @@
     <!-- Phase 5: QR pairing-code scan (CameraX + ML Kit). Runtime prompt happens
          in the scan dialog; the app works fully without it (code typing). -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <!-- v0.6.1: saving the pairing QR into the public Download folder on
          Android 8–9 only. Android 10+ uses MediaStore (no permission). -->
     <uses-permission

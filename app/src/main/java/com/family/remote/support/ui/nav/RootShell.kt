@@ -264,7 +264,7 @@ fun RootShell() {
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     AnimatedVisibility(
-                        visible = showIncomingPopup && incomingAsk != null,
+                        visible = showIncomingPopup,
                         enter = slideInVertically { -it } + fadeIn(),
                         exit = slideOutVertically { -it } + fadeOut(),
                     ) {

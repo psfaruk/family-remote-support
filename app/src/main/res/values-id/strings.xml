@@ -959,4 +959,24 @@
     <string name="priv_screen_now">Berbagi layar: %1$s</string>
     <string name="priv_loc_now">Berbagi lokasi: %1$s</string>
     <string name="priv_none">tidak ada yang aktif</string>
+    <string name="auth_no_google_account">Tidak ada akun Google yang ditemukan di perangkat ini atau login Google tidak tersedia di sini. Silakan masuk dengan email dan kata sandi.</string>
+    <string name="auth_google_unavailable">Login Google tidak dapat dimulai pada build ini. Silakan gunakan email dan kata sandi di bawah.</string>
+    <string name="sf_helper_title">Sesi ini dikelola dari penampil sesi</string>
+    <string name="sf_helper_body">Anda adalah pembantu untuk sesi ini. Persetujuan dan pengaturan berbagi layar hanya tersedia di ponsel penerima.</string>
+    <string name="set_large_layout">Tata letak lebih besar dan sederhana</string>
+    <string name="set_large_layout_d">Teks dan target sentuh lebih besar agar nyaman dilihat.</string>
+    <string name="del_account_title">Hapus akun</string>
+    <string name="loc_own_history_title">Riwayat perjalanan saya</string>
+    <string name="loc_own_history_desc">Lihat atau hapus lokasi yang disimpan dari berbagi ponsel ini.</string>
+    <string name="hist_own_name">Ponsel ini</string>
+    <string name="notif_popup_answer">Jawab</string>
+    <string name="ss_quality_mode">Kualitas video</string>
+    <string name="ss_qmode_auto">Otomatis</string>
+    <string name="ss_qmode_hd">HD Tajam</string>
+    <string name="ss_qmode_saver">Penghemat data</string>
+    <string name="ss_qmode_auto_desc">Menyeimbangkan kejernihan dan kelancaran secara otomatis.</string>
+    <string name="ss_qmode_hd_desc">Memprioritaskan teks yang tajam dan terbaca (terbaik di Wi-Fi).</string>
+    <string name="ss_qmode_saver_desc">Membatasi video pada 600 kbps untuk menghemat data seluler.</string>
+    <string name="ss_type_open">Ketik</string>
+    <string name="hist_map_title">Rute perjalanan</string>
 </resources>

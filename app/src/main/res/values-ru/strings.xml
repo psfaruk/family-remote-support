@@ -960,4 +960,24 @@
     <string name="priv_screen_now">Доступ к экрану: %1$s</string>
     <string name="priv_loc_now">Передача геолокации: %1$s</string>
     <string name="priv_none">ничего активного</string>
+    <string name="auth_no_google_account">На этом устройстве не найден аккаунт Google или вход через Google здесь недоступен. Пожалуйста, войдите с помощью электронной почты и пароля.</string>
+    <string name="auth_google_unavailable">Не удалось запустить вход через Google в этой сборке. Используйте электронную почту и пароль ниже.</string>
+    <string name="sf_helper_title">Этот сеанс управляется из окна просмотра сеанса</string>
+    <string name="sf_helper_body">Вы являетесь помощником в этом сеансе. Согласие и настройка демонстрации экрана доступны только на телефоне получателя.</string>
+    <string name="set_large_layout">Более крупный и простой макет</string>
+    <string name="set_large_layout_d">Крупный текст и большие области нажатия для удобного просмотра.</string>
+    <string name="del_account_title">Удалить аккаунт</string>
+    <string name="loc_own_history_title">Моя история поездок</string>
+    <string name="loc_own_history_desc">Просмотр или удаление местоположений, сохранённых при передаче с этого телефона.</string>
+    <string name="hist_own_name">Этот телефон</string>
+    <string name="notif_popup_answer">Ответить</string>
+    <string name="ss_quality_mode">Качество видео</string>
+    <string name="ss_qmode_auto">Авто</string>
+    <string name="ss_qmode_hd">Чёткое HD</string>
+    <string name="ss_qmode_saver">Экономия трафика</string>
+    <string name="ss_qmode_auto_desc">Автоматически балансирует чёткость и плавность.</string>
+    <string name="ss_qmode_hd_desc">Приоритет чёткому читаемому тексту (лучше по Wi-Fi).</string>
+    <string name="ss_qmode_saver_desc">Ограничивает видео до 600 кбит/с для экономии мобильного трафика.</string>
+    <string name="ss_type_open">Ввести</string>
+    <string name="hist_map_title">Маршрут поездки</string>
 </resources>

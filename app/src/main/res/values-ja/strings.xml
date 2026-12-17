@@ -959,4 +959,24 @@
     <string name="priv_screen_now">画面共有：%1$s</string>
     <string name="priv_loc_now">位置情報共有：%1$s</string>
     <string name="priv_none">アクティブなし</string>
+    <string name="auth_no_google_account">この端末でGoogleアカウントが見つからないか、ここではGoogleログインを利用できません。メールアドレスとパスワードでログインしてください。</string>
+    <string name="auth_google_unavailable">このビルドではGoogleログインを開始できませんでした。下のメールアドレスとパスワードをご利用ください。</string>
+    <string name="sf_helper_title">このセッションはセッションビューアから管理されます</string>
+    <string name="sf_helper_body">あなたはこのセッションのサポーターです。同意および画面共有の設定は受信側のスマートフォンでのみ利用できます。</string>
+    <string name="set_large_layout">大きくてシンプルなレイアウト</string>
+    <string name="set_large_layout_d">見やすく押しやすい大きな文字とタップ領域にします。</string>
+    <string name="del_account_title">アカウントを削除</string>
+    <string name="loc_own_history_title">自分の移動履歴</string>
+    <string name="loc_own_history_desc">このスマートフォンの共有から保存された位置情報を表示または削除します。</string>
+    <string name="hist_own_name">このスマートフォン</string>
+    <string name="notif_popup_answer">応答</string>
+    <string name="ss_quality_mode">動画画質</string>
+    <string name="ss_qmode_auto">自動</string>
+    <string name="ss_qmode_hd">高精細HD</string>
+    <string name="ss_qmode_saver">データ節約</string>
+    <string name="ss_qmode_auto_desc">鮮明さと滑らかさを自動でバランス調整します。</string>
+    <string name="ss_qmode_hd_desc">文字の読みやすさを優先します（Wi-Fi推奨）。</string>
+    <string name="ss_qmode_saver_desc">モバイルデータを節約するため動画を600 kbpsに制限します。</string>
+    <string name="ss_type_open">入力</string>
+    <string name="hist_map_title">移動ルート</string>
 </resources>

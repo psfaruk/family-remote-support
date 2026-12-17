@@ -959,4 +959,24 @@
     <string name="priv_screen_now">Partage d\'écran : %1$s</string>
     <string name="priv_loc_now">Partage de position : %1$s</string>
     <string name="priv_none">rien d\'actif</string>
+    <string name="auth_no_google_account">Aucun compte Google trouvé sur cet appareil ou la connexion Google n\'est pas disponible ici. Veuillez vous connecter par e-mail et mot de passe.</string>
+    <string name="auth_google_unavailable">La connexion Google n\'a pas pu démarrer sur cette version. Veuillez utiliser l\'e-mail et le mot de passe ci-dessous.</string>
+    <string name="sf_helper_title">Cette session est gérée depuis la visionneuse de session</string>
+    <string name="sf_helper_body">Vous êtes l\'assistant pour cette session. Le consentement et la configuration du partage d\'écran ne sont disponibles que sur le téléphone destinataire.</string>
+    <string name="set_large_layout">Mise en page plus grande et plus simple</string>
+    <string name="set_large_layout_d">Texte et zones tactiles plus grands pour une lecture confortable.</string>
+    <string name="del_account_title">Supprimer le compte</string>
+    <string name="loc_own_history_title">Mon historique de trajets</string>
+    <string name="loc_own_history_desc">Voir ou supprimer les positions conservées depuis le partage de ce téléphone.</string>
+    <string name="hist_own_name">Ce téléphone</string>
+    <string name="notif_popup_answer">Répondre</string>
+    <string name="ss_quality_mode">Qualité vidéo</string>
+    <string name="ss_qmode_auto">Auto</string>
+    <string name="ss_qmode_hd">HD nette</string>
+    <string name="ss_qmode_saver">Économie de données</string>
+    <string name="ss_qmode_auto_desc">Équilibre automatiquement netteté et fluidité.</string>
+    <string name="ss_qmode_hd_desc">Privilégie un texte net et lisible (idéal en Wi-Fi).</string>
+    <string name="ss_qmode_saver_desc">Plafonne la vidéo à 600 kbit/s pour économiser les données mobiles.</string>
+    <string name="ss_type_open">Saisir</string>
+    <string name="hist_map_title">Itinéraire du trajet</string>
 </resources>

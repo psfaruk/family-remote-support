@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
                 // change up through their own wrap()).
                 val baseCtx = androidx.compose.ui.platform.LocalContext.current
                 val langTag by LangPrefBus.tag.collectAsState()
-                val localized = remember(langTag) { LangPrefBus.wrap(baseCtx) }
+                val localized = remember(baseCtx, langTag) { LangPrefBus.wrapPreservingBase(baseCtx) }
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalContext provides localized,
                 ) {

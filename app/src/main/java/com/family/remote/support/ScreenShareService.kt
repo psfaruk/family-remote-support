@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.content.IntentCompat
 import com.family.remote.support.ui.LangPrefBus
 import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.firestore.ListenerRegistration
@@ -62,7 +63,7 @@ class ScreenShareService : Service() {
         val uid = intent.getStringExtra(EXTRA_UID)
         val peerUid = intent.getStringExtra(EXTRA_PEER_UID)
         val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
-        val projectionData = intent.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
+        val projectionData = IntentCompat.getParcelableExtra(intent, EXTRA_RESULT_DATA, Intent::class.java)
 
         startInForeground()
         if (sessionId.isNullOrBlank() || uid.isNullOrBlank() || peerUid.isNullOrBlank() ||

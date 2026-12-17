@@ -960,4 +960,24 @@
     <string name="priv_screen_now">اسکرین شیئر: %1$s</string>
     <string name="priv_loc_now">لوکیشن شیئر: %1$s</string>
     <string name="priv_none">کوئی فعال نہیں</string>
+    <string name="auth_no_google_account">اس ڈیوائس پر کوئی Google اکاؤنٹ نہیں ملا یا یہاں Google سائن ان دستیاب نہیں ہے۔ براہِ کرم ای میل اور پاس ورڈ کے ساتھ سائن ان کریں۔</string>
+    <string name="auth_google_unavailable">اس بلڈ پر Google سائن ان شروع نہیں ہو سکا۔ براہِ کرم نیچے ای میل اور پاس ورڈ استعمال کریں۔</string>
+    <string name="sf_helper_title">اس سیشن کا انتظام سیشن ویوئر سے کیا جاتا ہے</string>
+    <string name="sf_helper_body">آپ اس سیشن میں مددگار ہیں۔ رضامندی اور اسکرین شیئرنگ سیٹ اپ صرف وصول کنندہ فون پر دستیاب ہیں۔</string>
+    <string name="set_large_layout">بڑا، سادہ لے آؤٹ</string>
+    <string name="set_large_layout_d">آرام دہ دیکھنے کے لیے بڑا متن اور ٹچ اہداف۔</string>
+    <string name="del_account_title">اکاؤنٹ حذف کریں</string>
+    <string name="loc_own_history_title">میرے سفر کی سرگزشت</string>
+    <string name="loc_own_history_desc">اس فون کی شیئرنگ سے محفوظ کردہ مقامات دیکھیں یا حذف کریں۔</string>
+    <string name="hist_own_name">یہ فون</string>
+    <string name="notif_popup_answer">جواب دیں</string>
+    <string name="ss_quality_mode">ویڈیو کا معیار</string>
+    <string name="ss_qmode_auto">خودکار</string>
+    <string name="ss_qmode_hd">واضح HD</string>
+    <string name="ss_qmode_saver">ڈیٹا سیور</string>
+    <string name="ss_qmode_auto_desc">صفائی اور روانی کے درمیان خودکار توازن رکھتا ہے۔</string>
+    <string name="ss_qmode_hd_desc">واضح اور پڑھنے کے قابل متن کو ترجیح دیتا ہے (Wi-Fi پر بہترین)۔</string>
+    <string name="ss_qmode_saver_desc">موبائل ڈیٹا بچانے کے لیے ویڈیو کو 600 kbps تک محدود کرتا ہے۔</string>
+    <string name="ss_type_open">ٹائپ کریں</string>
+    <string name="hist_map_title">سفر کا راستہ</string>
 </resources>
