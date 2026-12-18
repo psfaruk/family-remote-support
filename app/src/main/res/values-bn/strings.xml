@@ -1075,4 +1075,50 @@
     <string name="cd_refresh">রিফ্রেশ করুন</string>
     <string name="cd_clear_all">সব নোটিফিকেশন মুছুন</string>
     <string name="cd_dropdown">পরিবারের সদস্য বদলান</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">এই ফোন</string>
+    <string name="conn_partner_phone">অন্য ফোন</string>
+    <string name="conn_role_asking">সাহায্য চাইছে</string>
+    <string name="conn_role_reviewing">আপনি অনুমতি দেবেন</string>
+    <string name="conn_role_helping">দূর থেকে সাহায্য</string>
+    <string name="conn_role_receiving">স্ক্রিন শেয়ার হচ্ছে</string>
+    <string name="conn_role_sharing_loc">লোকেশন শেয়ার হচ্ছে</string>
+    <string name="conn_role_viewing_loc">লোকেশন দেখছে</string>
+    <string name="conn_role_creator">কোড তৈরি করে</string>
+    <string name="conn_role_scanner">স্ক্যান বা কোড দেয়</string>
+    <string name="conn_bridge_waiting">অপেক্ষমাণ</string>
+    <string name="conn_bridge_linked">সংযুক্ত</string>
+    <string name="conn_bridge_live">এখন লাইভ</string>
+    <string name="conn_bridge_pending">অনুমতি প্রয়োজন</string>
+
+    <string name="pipe_step_request">১. অনুরোধ</string>
+    <string name="pipe_step_approve">২. অনুমতি</string>
+    <string name="pipe_step_live">৩. লাইভ</string>
+    <string name="pipe_pair_create">১. কোড</string>
+    <string name="pipe_pair_scan">২. স্ক্যান / কোড</string>
+    <string name="pipe_pair_done">৩. যুক্ত</string>
+
+    <string name="trans_title_live">স্ক্রিনে এখন যা চালু আছে</string>
+    <string name="trans_loc_active_banner">আপনার লাইভ লোকেশন শেয়ার হচ্ছে</string>
+    <string name="trans_loc_recipients_fmt">যাঁরা দেখছেন: %1$s</string>
+    <string name="trans_loc_notif_bar">সিস্টেম নোটিফিকেশন চালু আছে · গোপনে কিছু চলছে না</string>
+    <string name="trans_loc_stop_now">শেয়ার বন্ধ</string>
+    <string name="trans_loc_manage">পরিচালনা</string>
+    <string name="trans_screen_capture_note">প্রতি সেশনে স্ক্রিন শেয়ার শুরু করতে আপনার আলাদা ট্যাপ লাগবে</string>
+    <string name="trans_touch_on">রিমোট টাচ: চালু</string>
+    <string name="trans_touch_watch_only">শুধু দেখা (টাচ বন্ধ)</string>
+    <string name="trans_screen_live">স্ক্রিন ভিডিও: চালু</string>
+    <string name="trans_screen_off">স্ক্রিন ভিডিও: অপেক্ষায়</string>
+    <string name="trans_perm_notif_on">অ্যালার্ট: চালু</string>
+    <string name="trans_perm_notif_off">অ্যালার্ট: বন্ধ</string>
+    <string name="trans_pair_safety_banner">দুটি ফোন যুক্ত হলেই গোপনে স্ক্রিন বা লোকেশন যায় না — প্রতিবার আগে স্ক্রিনে অনুমতি নেওয়া হয়।</string>
+    <string name="trans_member_perm_title">এই দুই ফোনের অনুমতি ও শেয়ারিং অবস্থা</string>
+    <string name="trans_open_notif_settings">নোটিফিকেশন সেটিংস খুলুন</string>
+    <string name="trans_consent_what_shared">অনুমতি দিলে %1$s এই সেশনে আপনার স্ক্রিন দেখতে পারবেন (রিমোট অ্যাসিস্ট চালু থাকলে ট্যাপও করতে পারবেন)। ১ ট্যাপেই বন্ধ করা যাবে।</string>
+    <string name="trans_no_hidden_access">স্ক্রিনের স্পষ্ট কার্ড ও সিস্টেম নোটিফিকেশন ছাড়া গোপনে ব্যাকগ্রাউন্ডে কিছুই শেয়ার হয় না।</string>
+    <string name="trans_sharing_prep_check">শুরু করার আগে স্বচ্ছতা যাচাই:</string>
+    <string name="trans_check_gps">লোকেশন অনুমতি প্রস্তুত</string>
+    <string name="trans_check_notif">চালু অবস্থায় স্থায়ী নোটিফিকেশন স্ক্রিনে দেখানো হবে</string>
+    <string name="trans_incoming_sub">স্ক্রিন দেখা ও রিমোট সহায়তার অনুরোধ</string>
 </resources>

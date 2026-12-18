@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -29,8 +31,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
@@ -84,11 +85,17 @@ import com.family.remote.support.SessionView
 import com.family.remote.support.ShareState
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.localizedMessage
+import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.LocalWarningColor
 import com.family.remote.support.ui.components.AppChip
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.ConnectionTone
 import com.family.remote.support.ui.components.InfoSheet
-import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
+import com.family.remote.support.ui.components.SecondaryPillButton
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.delay
@@ -106,6 +113,7 @@ import org.webrtc.SurfaceViewRenderer
  *  • RecipientShareCard & LiveRecipientStack: MediaProjection consent, live
  *    self-preview, assist state feedback, and one-tap stop controls.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HelperViewerSection(
     session: SessionView,
@@ -113,6 +121,7 @@ fun HelperViewerSection(
     vm: HomeViewModel,
 ) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val scope = rememberCoroutineScope()
 
     val engineState by ScreenShareEngine.state.collectAsState()
@@ -142,21 +151,56 @@ fun HelperViewerSection(
         if (!watching) fullScreen = false
     }
 
-    SectionCard(
-        title = stringResource(R.string.lh_live_title),
-        icon = Icons.Filled.Call,
+    WhiteCard(
+        borderColor = if (watching) brand.greenFg.copy(alpha = 0.4f) else brand.cardBorder,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = info ?: stringResource(R.string.ss_info_preparing_viewer),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (engineState == ShareState.LIVE && !netInfo.isNullOrBlank()) {
-                Text(
-                    text = netInfo!!,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                PastelCircleIcon(
+                    icon = AppIcons.Headset,
+                    bgColor = if (watching) brand.greenBg else brand.blueBg,
+                    iconTint = if (watching) brand.greenFg else brand.blueFg,
+                    size = 40.dp,
+                    iconSize = 20.dp,
                 )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.lh_live_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = info ?: stringResource(R.string.ss_info_preparing_viewer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                PermissionStatusPill(
+                    label = stringResource(
+                        if (engineState == ShareState.LIVE) R.string.trans_screen_live else R.string.trans_screen_off,
+                    ),
+                    icon = AppIcons.Smartphone,
+                    tone = if (engineState == ShareState.LIVE) ConnectionTone.GREEN else ConnectionTone.BLUE,
+                )
+                if (engineState == ShareState.LIVE && !netInfo.isNullOrBlank()) {
+                    PermissionStatusPill(
+                        label = netInfo!!,
+                        icon = AppIcons.ShieldCheck,
+                        tone = ConnectionTone.BLUE,
+                    )
+                }
             }
 
             if (!watching) {
@@ -947,22 +991,15 @@ fun LiveRecipientStack(
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    Text(
-        text = stringResource(if (assistReady) R.string.ss_assist_on else R.string.ss_assist_off),
-        style = MaterialTheme.typography.bodySmall,
-        color = if (assistReady) {
-            MaterialTheme.colorScheme.tertiary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        textAlign = if (centered) TextAlign.Center else null,
-        modifier = Modifier.fillMaxWidth(),
+    PermissionStatusPill(
+        label = stringResource(if (assistReady) R.string.trans_touch_on else R.string.trans_touch_watch_only),
+        icon = AppIcons.Accessibility,
+        tone = if (assistReady) ConnectionTone.GREEN else ConnectionTone.AMBER,
     )
     if (showAssistGuide && !assistReady) {
-        WideOutlinedButton(
+        SecondaryPillButton(
             text = stringResource(R.string.btn_turn_on_assist),
             onClick = { guideOpen = true },
-            modifier = Modifier.fillMaxWidth(),
         )
         if (guideOpen) {
             com.family.remote.support.AssistSetupGuide(
@@ -978,9 +1015,11 @@ fun LiveRecipientStack(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecipientShareCard(session: SessionView, user: FirebaseUser) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
 
     val engineState by ScreenShareEngine.state.collectAsState()
     val info by ScreenShareEngine.info.collectAsState()
@@ -1012,16 +1051,37 @@ fun RecipientShareCard(session: SessionView, user: FirebaseUser) {
         }
     }
 
-    SectionCard(
-        title = stringResource(R.string.btn_share_screen),
-        icon = Icons.Filled.Call,
+    WhiteCard(
+        borderColor = if (sharing) brand.greenFg.copy(alpha = 0.4f) else brand.cardBorder,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = stringResource(R.string.ss_share_warn),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                PastelCircleIcon(
+                    icon = AppIcons.Smartphone,
+                    bgColor = if (sharing) brand.greenBg else brand.blueBg,
+                    iconTint = if (sharing) brand.greenFg else brand.blueFg,
+                    size = 40.dp,
+                    iconSize = 20.dp,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.btn_share_screen),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(R.string.ss_share_warn),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
 
             if (!sharing) {
                 BigButton(
@@ -1037,6 +1097,21 @@ fun RecipientShareCard(session: SessionView, user: FirebaseUser) {
                 )
             } else {
                 var assistNow by remember { mutableStateOf(AssistSetup.isAssistEnabled(context)) }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    PermissionStatusPill(
+                        label = stringResource(R.string.trans_screen_live),
+                        icon = AppIcons.Smartphone,
+                        tone = ConnectionTone.GREEN,
+                    )
+                    PermissionStatusPill(
+                        label = stringResource(R.string.trans_loc_notif_bar),
+                        icon = AppIcons.ShieldCheck,
+                        tone = ConnectionTone.BLUE,
+                    )
+                }
                 LiveRecipientStack(
                     info = info,
                     frameStats = frameStats,

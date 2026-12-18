@@ -1066,4 +1066,50 @@
     <string name="cd_refresh">刷新</string>
     <string name="cd_clear_all">清除所有通知</string>
     <string name="cd_dropdown">切换家庭成员</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">本机</string>
+    <string name="conn_partner_phone">对方手机</string>
+    <string name="conn_role_asking">正在请求协助</string>
+    <string name="conn_role_reviewing">等待您的决定</string>
+    <string name="conn_role_helping">正在远程协助</string>
+    <string name="conn_role_receiving">正在共享屏幕</string>
+    <string name="conn_role_sharing_loc">正在共享位置</string>
+    <string name="conn_role_viewing_loc">正在查看位置</string>
+    <string name="conn_role_creator">显示配对码</string>
+    <string name="conn_role_scanner">扫码或输入</string>
+    <string name="conn_bridge_waiting">等待中</string>
+    <string name="conn_bridge_linked">已连接</string>
+    <string name="conn_bridge_live">正在实时连接</string>
+    <string name="conn_bridge_pending">需要权限</string>
+
+    <string name="pipe_step_request">1. 发起请求</string>
+    <string name="pipe_step_approve">2. 确认权限</string>
+    <string name="pipe_step_live">3. 实时连接</string>
+    <string name="pipe_pair_create">1. 生成配对码</string>
+    <string name="pipe_pair_scan">2. 扫码 / 输入</string>
+    <string name="pipe_pair_done">3. 已绑定</string>
+
+    <string name="trans_title_live">当前屏幕活动状态</string>
+    <string name="trans_loc_active_banner">您的实时位置正在共享中</string>
+    <string name="trans_loc_recipients_fmt">可见对象：%1$s</string>
+    <string name="trans_loc_notif_bar">状态通知已开启 · 不会在后台悄悄运行</string>
+    <string name="trans_loc_stop_now">停止共享</string>
+    <string name="trans_loc_manage">管理</string>
+    <string name="trans_screen_capture_note">每次共享屏幕都需要您亲自点击确认</string>
+    <string name="trans_touch_on">远程触控：已开启</string>
+    <string name="trans_touch_watch_only">仅观看（触控已关闭）</string>
+    <string name="trans_screen_live">屏幕画面：实时传输中</string>
+    <string name="trans_screen_off">屏幕画面：待机中</string>
+    <string name="trans_perm_notif_on">提醒通知：已开启</string>
+    <string name="trans_perm_notif_off">提醒通知：已关闭</string>
+    <string name="trans_pair_safety_banner">配对仅用于关联手机 — 屏幕画面与位置绝不会悄悄共享。每次会话都会先在屏幕上征求同意。</string>
+    <string name="trans_member_perm_title">两部手机之间的权限与共享状态</string>
+    <string name="trans_open_notif_settings">打开通知设置</string>
+    <string name="trans_consent_what_shared">如果您允许，%1$s 可在本次会话中查看您的屏幕（且仅在远程协助开启时可点击）。可随时一键停止。</string>
+    <string name="trans_no_hidden_access">如果没有屏幕状态卡片和系统通知，后台绝不会悄悄共享任何内容。</string>
+    <string name="trans_sharing_prep_check">开始前的透明度检查：</string>
+    <string name="trans_check_gps">定位权限已就绪</string>
+    <string name="trans_check_notif">共享期间系统状态通知会持续显示</string>
+    <string name="trans_incoming_sub">屏幕查看与远程协助请求</string>
 </resources>

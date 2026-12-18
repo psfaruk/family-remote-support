@@ -1067,4 +1067,49 @@
     <string name="cd_refresh">Muat ulang</string>
     <string name="cd_clear_all">Hapus semua notifikasi</string>
     <string name="cd_dropdown">Ganti anggota keluarga</string>
+
+    <string name="conn_this_phone">Ponsel Ini</string>
+    <string name="conn_partner_phone">Ponsel Lain</string>
+    <string name="conn_role_asking">Meminta bantuan</string>
+    <string name="conn_role_reviewing">Keputusan Anda</string>
+    <string name="conn_role_helping">Membantu jarak jauh</string>
+    <string name="conn_role_receiving">Berbagi layar</string>
+    <string name="conn_role_sharing_loc">Berbagi lokasi</string>
+    <string name="conn_role_viewing_loc">Melihat lokasi</string>
+    <string name="conn_role_creator">Menampilkan kode</string>
+    <string name="conn_role_scanner">Pindai atau masukkan</string>
+    <string name="conn_bridge_waiting">Menunggu</string>
+    <string name="conn_bridge_linked">Terhubung</string>
+    <string name="conn_bridge_live">Aktif sekarang</string>
+    <string name="conn_bridge_pending">Perlu izin</string>
+
+    <string name="pipe_step_request">1. Permintaan</string>
+    <string name="pipe_step_approve">2. Izin</string>
+    <string name="pipe_step_live">3. Langsung</string>
+    <string name="pipe_pair_create">1. Buat Kode</string>
+    <string name="pipe_pair_scan">2. Pindai / Masuk</string>
+    <string name="pipe_pair_done">3. Tertaut</string>
+
+    <string name="trans_title_live">Aktif di layar sekarang</string>
+    <string name="trans_loc_active_banner">Lokasi langsung Anda sedang dibagikan</string>
+    <string name="trans_loc_recipients_fmt">Terlihat oleh: %1$s</string>
+    <string name="trans_loc_notif_bar">Notifikasi status aktif · Tidak ada yang diam-diam</string>
+    <string name="trans_loc_stop_now">Hentikan Berbagi</string>
+    <string name="trans_loc_manage">Kelola</string>
+    <string name="trans_screen_capture_note">Tangkapan layar meminta ketukan Anda setiap sesi</string>
+    <string name="trans_touch_on">Sentuhan Jarak Jauh: AKTIF</string>
+    <string name="trans_touch_watch_only">Hanya Lihat (Sentuh NONAKTIF)</string>
+    <string name="trans_screen_live">Video Layar: LANGSUNG</string>
+    <string name="trans_screen_off">Video Layar: Siaga</string>
+    <string name="trans_perm_notif_on">Peringatan: AKTIF</string>
+    <string name="trans_perm_notif_off">Peringatan: NONAKTIF</string>
+    <string name="trans_pair_safety_banner">Pemasangan hanya menautkan ponsel — layar dan lokasi tidak pernah dibagikan diam-diam. Setiap sesi meminta izin di layar lebih dulu.</string>
+    <string name="trans_member_perm_title">Izin &amp; berbagi antara kedua ponsel ini</string>
+    <string name="trans_open_notif_settings">Buka Pengaturan Notifikasi</string>
+    <string name="trans_consent_what_shared">Jika diizinkan, %1$s dapat melihat layar Anda selama sesi ini (dan mengetuk hanya jika Bantuan Jarak Jauh aktif). Hentikan kapan saja dengan 1 ketukan.</string>
+    <string name="trans_no_hidden_access">Tidak ada yang dibagikan diam-diam di latar belakang tanpa kartu status di layar dan notifikasi sistem.</string>
+    <string name="trans_sharing_prep_check">Pemeriksaan transparansi sebelum mulai:</string>
+    <string name="trans_check_gps">Izin lokasi siap</string>
+    <string name="trans_check_notif">Notifikasi status sistem tetap terlihat saat berbagi</string>
+    <string name="trans_incoming_sub">Permintaan tampilan layar &amp; dukungan jarak jauh</string>
 </resources>

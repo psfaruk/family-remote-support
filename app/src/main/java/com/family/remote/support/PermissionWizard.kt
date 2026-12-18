@@ -2,7 +2,9 @@ package com.family.remote.support
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -11,28 +13,28 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -51,6 +54,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
+import com.family.remote.support.ui.LocalBrandColors
+import com.family.remote.support.ui.components.AppIcons
+import com.family.remote.support.ui.components.ConnectionTone
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
+import com.family.remote.support.ui.components.PrimaryPillButton
+import com.family.remote.support.ui.components.SecondaryPillButton
+import com.family.remote.support.ui.components.TransparencyDisclosureCard
+import com.family.remote.support.ui.components.WhiteCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -132,73 +144,116 @@ fun readPermChecklist(context: Context): PermChecklist {
 /** Battery-optimization exemption: heartbeats + session alerts stay timely. */
 @SuppressLint("BatteryLife")
 fun requestBatteryExemption(context: Context) {
-    try {
-        context.startActivity(
-            Intent(
-                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                Uri.parse("package:${context.packageName}")
-            )
-        )
-    } catch (_: Exception) {
+    val specific = Intent(
+        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        Uri.parse("package:${context.packageName}")
+    )
+    val general = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    val activity = context.unwrapActivitySafely()
+    if (activity != null) {
         try {
-            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            activity.startActivity(specific)
+            return
+        } catch (_: Exception) {
+        }
+        try {
+            activity.startActivity(general)
+        } catch (_: Exception) {
+        }
+    } else {
+        try {
+            context.startActivity(specific.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        } catch (_: Exception) {
+        }
+        try {
+            context.startActivity(general.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) {
         }
     }
 }
 
+private tailrec fun Context.unwrapActivitySafely(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.unwrapActivitySafely()
+    else -> null
+}
+
 /**
  * v0.9.5 — the SHARED Bengali step-by-step guide shown before opening
- * system accessibility settings. This is the fix for the 28 Oct session:
- * the recipient had switched on Android's built-in "Accessibility menu
- * shortcut" (wrong switch) because nothing told them which line to pick.
- * The guide names the exact line, warns against the wrong one, and then
- * opens Settings with our service row highlighted (AssistSetup).
+ * system accessibility settings.
  */
 @Composable
 fun AssistSetupGuide(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
+    val brand = LocalBrandColors.current
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Card(
+        WhiteCard(
+            shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(14.dp),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.pw_guide_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PastelCircleIcon(
+                        icon = AppIcons.Accessibility,
+                        bgColor = brand.blueBg,
+                        iconTint = brand.blueFg,
+                        size = 44.dp,
+                        iconSize = 22.dp,
+                    )
+                    Text(
+                        text = stringResource(R.string.pw_guide_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 Text(
                     text = stringResource(R.string.pw_guide_intro),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                GuideStep(
-                    num = stringResource(R.string.pw_step_1),
-                    text = stringResource(R.string.pw_guide_step1_text)
-                )
-                GuideStep(
-                    num = stringResource(R.string.pw_step_2),
-                    text = stringResource(R.string.pw_guide_step2_text)
-                )
-                GuideStep(
-                    num = stringResource(R.string.pw_step_3),
-                    text = stringResource(R.string.pw_guide_step3_text)
-                )
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, brand.cardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(12.dp),
+                    ) {
+                        GuideStep(
+                            num = stringResource(R.string.pw_step_1),
+                            text = stringResource(R.string.pw_guide_step1_text)
+                        )
+                        GuideStep(
+                            num = stringResource(R.string.pw_step_2),
+                            text = stringResource(R.string.pw_guide_step2_text)
+                        )
+                        GuideStep(
+                            num = stringResource(R.string.pw_step_3),
+                            text = stringResource(R.string.pw_guide_step3_text)
+                        )
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
                         text = stringResource(R.string.pw_guide_warning),
@@ -213,25 +268,17 @@ fun AssistSetupGuide(onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Button(
+                PrimaryPillButton(
+                    text = stringResource(R.string.pw_open_settings),
                     onClick = {
                         onDismiss()
                         AssistSetup.openAssistSettings(ctx)
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                ) {
-                    Text(stringResource(R.string.pw_open_settings), fontWeight = FontWeight.SemiBold)
-                }
-                OutlinedButton(
+                )
+                SecondaryPillButton(
+                    text = stringResource(R.string.pw_later),
                     onClick = onDismiss,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(stringResource(R.string.pw_later))
-                }
+                )
             }
         }
     }
@@ -239,15 +286,29 @@ fun AssistSetupGuide(onDismiss: () -> Unit) {
 
 @Composable
 private fun GuideStep(num: String, text: String) {
-    Row(verticalAlignment = Alignment.Top) {
+    val brand = LocalBrandColors.current
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(26.dp)
+                .background(brand.blueBg, CircleShape),
+        ) {
+            Text(
+                text = num,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = brand.blueFg,
+            )
+        }
         Text(
-            text = num,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(end = 10.dp)
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
         )
-        Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -262,16 +323,13 @@ fun PermissionWizard(
 ) {
     if (!visible) return
     val ctx = LocalContext.current
+    val brand = LocalBrandColors.current
     var st by remember { mutableStateOf(readPermChecklist(ctx)) }
     var showAssistGuide by remember { mutableStateOf(false) }
 
     // Live refresh while open (covers return from Settings + switch flips).
     LaunchedEffect(Unit) {
         while (true) {
-            // v0.44.0 (smooth-app wave) — the checklist reads
-            // Settings.Secure + PowerManager over binder calls; the poll
-            // now hops to IO so the main thread only ever receives the
-            // value (same 1.5 s cadence, zero visual change).
             st = withContext(Dispatchers.IO) { readPermChecklist(ctx) }
             delay(1500)
         }
@@ -288,10 +346,11 @@ fun PermissionWizard(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Card(
+        WhiteCard(
+            shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(14.dp),
         ) {
             Column(
                 modifier = Modifier
@@ -300,15 +359,29 @@ fun PermissionWizard(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.pw_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                // Phase 11.6 — visible progress: x of 4 at a glance.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PastelCircleIcon(
+                        icon = AppIcons.ShieldCheck,
+                        bgColor = brand.blueBg,
+                        iconTint = brand.blueFg,
+                        size = 44.dp,
+                        iconSize = 22.dp,
+                    )
+                    Text(
+                        text = stringResource(R.string.pw_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 LinearProgressIndicator(
                     progress = { st.doneCount / 4f },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(CircleShape),
                 )
                 Text(
                     text = stringResource(R.string.pw_intro),
@@ -317,28 +390,28 @@ fun PermissionWizard(
                 )
 
                 if (st.allDone) {
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = brand.greenBg,
+                        border = BorderStroke(1.dp, brand.greenFg.copy(alpha = 0.28f)),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        // Phase 11.6 — friendly success moment (docs §12).
                         Row(
                             modifier = Modifier.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.CheckCircle,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tint = brand.greenFg,
                                 modifier = Modifier.size(22.dp)
                             )
                             Text(
                                 text = stringResource(R.string.pw_all_done),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = brand.greenFg
                             )
                         }
                     }
@@ -346,7 +419,8 @@ fun PermissionWizard(
                     Text(
                         text = stringResource(R.string.pw_progress, st.doneCount, st.missingNames(ctx)),
                         style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = brand.amberFg,
                     )
                 }
 
@@ -387,32 +461,38 @@ fun PermissionWizard(
                     onAction = { requestBatteryExemption(ctx) }
                 )
 
-                Text(
-                    text = stringResource(R.string.pw_screen_share_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                TransparencyDisclosureCard(
+                    title = stringResource(R.string.pw_screen_share_note),
+                    tone = ConnectionTone.BLUE,
+                    note = stringResource(R.string.trans_no_hidden_access),
+                    badges = {
+                        PermissionStatusPill(
+                            label = stringResource(R.string.trans_screen_capture_note),
+                            icon = AppIcons.ShieldCheck,
+                            tone = ConnectionTone.BLUE,
+                        )
+                        PermissionStatusPill(
+                            label = stringResource(
+                                if (st.notifications) R.string.trans_perm_notif_on else R.string.trans_perm_notif_off,
+                            ),
+                            icon = Icons.Filled.Notifications,
+                            tone = if (st.notifications) ConnectionTone.GREEN else ConnectionTone.AMBER,
+                        )
+                    },
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+                HorizontalDivider(color = brand.cardBorder)
 
                 if (st.allDone) {
-                    Button(
+                    PrimaryPillButton(
+                        text = stringResource(R.string.pw_done_btn),
                         onClick = onDismiss,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 52.dp)
-                    ) {
-                        Text(stringResource(R.string.pw_done_btn), fontWeight = FontWeight.SemiBold)
-                    }
+                    )
                 } else {
-                    OutlinedButton(
+                    SecondaryPillButton(
+                        text = stringResource(R.string.pw_later),
                         onClick = onDismiss,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                    ) {
-                        Text(stringResource(R.string.pw_later))
-                    }
+                    )
                 }
             }
         }
@@ -431,44 +511,42 @@ private fun PermRow(
     actionLabel: String,
     onAction: () -> Unit
 ) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (done) MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.surfaceVariant
-        )
+    val brand = LocalBrandColors.current
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = if (done) brand.greenBg.copy(alpha = 0.55f) else brand.slateBg.copy(alpha = 0.6f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (done) brand.greenFg.copy(alpha = 0.25f) else brand.cardBorder,
+        ),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // v0.64 (a11y): spoken word for the ✓ badge (hoisted once).
             val doneWord = stringResource(R.string.cd_done)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Phase 11.6 — numbered step bubble; turns into a ✓ badge
-                // when that permission is done.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Box(
                     modifier = Modifier
                         .size(30.dp)
                         .background(
-                            color = if (done) {
-                                MaterialTheme.colorScheme.tertiaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            },
+                            color = if (done) brand.greenBg else brand.blueBg,
                             shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     if (done) {
-                        // v0.64 (usability phase 6, a11y): the bare ✓ gets a
-                        // spoken word, not a glyph name.
                         Text(
                             text = "✓",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            color = brand.greenFg,
                             modifier = Modifier.semantics {
                                 contentDescription = doneWord
                             }
@@ -478,7 +556,7 @@ private fun PermRow(
                             text = step,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = brand.blueFg
                         )
                     }
                 }
@@ -486,16 +564,12 @@ private fun PermRow(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .weight(1f)
+                    modifier = Modifier.weight(1f)
                 )
-                Text(
-                    text = if (done) stringResource(R.string.pw_status_done) else stringResource(R.string.pw_status_pending),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (done) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.error
+                PermissionStatusPill(
+                    label = if (done) stringResource(R.string.pw_status_done) else stringResource(R.string.pw_status_pending),
+                    icon = if (done) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+                    tone = if (done) ConnectionTone.GREEN else ConnectionTone.AMBER,
                 )
             }
             Text(
@@ -504,14 +578,10 @@ private fun PermRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (!done) {
-                OutlinedButton(
+                SecondaryPillButton(
+                    text = actionLabel,
                     onClick = onAction,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(actionLabel)
-                }
+                )
             }
         }
     }

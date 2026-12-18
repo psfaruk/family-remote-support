@@ -1,5 +1,8 @@
 package com.family.remote.support.ui.settings
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,14 +77,18 @@ import com.family.remote.support.Nicknames
 import com.family.remote.support.R
 import com.family.remote.support.isNotifGranted
 import com.family.remote.support.readPermChecklist
+import com.family.remote.support.stopLocationSharing
 import com.family.remote.support.ui.DensityPrefBus
 import com.family.remote.support.ui.LangPrefBus
 import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.ThemePrefBus
 import com.family.remote.support.ui.components.AppIcons
+import com.family.remote.support.ui.components.ConnectionTone
 import com.family.remote.support.ui.components.DetailRow
+import com.family.remote.support.ui.components.PermissionStatusPill
 import com.family.remote.support.ui.components.SecondaryPillButton
 import com.family.remote.support.ui.components.SettingsTile
+import com.family.remote.support.ui.components.TransparencyDisclosureCard
 import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.home.HomeViewModel
@@ -1080,17 +1087,30 @@ private fun TestNotifRow() {
     )
 }
 
-private fun openAppNotificationSettings(context: android.content.Context) {
-    try {
-        context.startActivity(
-            Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
-        )
-    } catch (_: Exception) {
+private fun openAppNotificationSettings(context: Context) {
+    val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+    val activity = context.unwrapActivity()
+    if (activity != null) {
+        try {
+            activity.startActivity(intent)
+        } catch (_: Exception) {
+        }
+    } else {
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+        }
     }
 }
 
-private fun postTestNotification(context: android.content.Context) {
+private tailrec fun Context.unwrapActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.unwrapActivity()
+    else -> null
+}
+
+private fun postTestNotification(context: Context) {
     if (!isNotifGranted(context)) return
     AskNotifier.ensureChannel(context)
     val lc = LangPrefBus.wrap(context)
@@ -1102,7 +1122,7 @@ private fun postTestNotification(context: android.content.Context) {
         .setOnlyAlertOnce(true)
         .build()
     try {
-        val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE)
             as android.app.NotificationManager
         manager.notify(TEST_NOTIFICATION_ID, notification)
     } catch (_: SecurityException) {
@@ -1115,6 +1135,9 @@ private const val TEST_NOTIFICATION_ID = 475001
 private fun PrivacyNowLines(user: FirebaseUser, vm: HomeViewModel) {
     val context = LocalContext.current
     val ui by vm.ui.collectAsState()
+    var sharingNow by remember { mutableStateOf(LocationSharingPrefs.isSharingEnabled(context)) }
+    val notifOn = remember { isNotifGranted(context) }
+
     val open = ui.sessions.filter { it.status == "ACTIVE" || it.status == "REQUESTED" }
     val screenLine = when (val s = open.firstOrNull()) {
         null -> stringResource(R.string.priv_none)
@@ -1124,8 +1147,8 @@ private fun PrivacyNowLines(user: FirebaseUser, vm: HomeViewModel) {
         }
     }
     val granted = LocationSharingPrefs.authzRecipients(context)
-    val locLine = if (granted.isEmpty()) {
-        stringResource(R.string.priv_none)
+    val locLine = if (!sharingNow || granted.isEmpty()) {
+        if (sharingNow) stringResource(R.string.loc_share_on) else stringResource(R.string.priv_none)
     } else {
         granted.joinToString(", ") { (uid, _) ->
             val rel = ui.rels.firstOrNull { r ->
@@ -1136,12 +1159,44 @@ private fun PrivacyNowLines(user: FirebaseUser, vm: HomeViewModel) {
             Nicknames.displayName(context, rel?.id ?: "", email, email)
         }
     }
-    Text(
-        text = stringResource(R.string.priv_screen_now, screenLine),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    Text(
-        text = stringResource(R.string.priv_loc_now, locLine),
-        style = MaterialTheme.typography.bodyMedium,
+
+    TransparencyDisclosureCard(
+        title = stringResource(R.string.trans_title_live),
+        tone = if (open.isNotEmpty() || sharingNow) ConnectionTone.GREEN else ConnectionTone.BLUE,
+        note = stringResource(R.string.trans_no_hidden_access),
+        badges = {
+            PermissionStatusPill(
+                label = stringResource(R.string.priv_screen_now, screenLine),
+                icon = AppIcons.Smartphone,
+                tone = if (open.isNotEmpty()) ConnectionTone.GREEN else ConnectionTone.SLATE,
+            )
+            PermissionStatusPill(
+                label = stringResource(R.string.priv_loc_now, locLine),
+                icon = Icons.Filled.LocationOn,
+                tone = if (sharingNow) ConnectionTone.GREEN else ConnectionTone.SLATE,
+            )
+            PermissionStatusPill(
+                label = stringResource(
+                    if (notifOn) R.string.trans_perm_notif_on else R.string.trans_perm_notif_off,
+                ),
+                icon = Icons.Filled.Notifications,
+                tone = if (notifOn) ConnectionTone.BLUE else ConnectionTone.AMBER,
+            )
+        },
+        actions = if (sharingNow) {
+            {
+                SecondaryPillButton(
+                    text = stringResource(R.string.trans_loc_stop_now),
+                    danger = true,
+                    onClick = {
+                        LocationSharingPrefs.setSharingEnabled(context, false)
+                        stopLocationSharing(context)
+                        sharingNow = false
+                    },
+                )
+            }
+        } else {
+            null
+        },
     )
 }

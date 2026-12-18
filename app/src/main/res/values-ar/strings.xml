@@ -1068,4 +1068,49 @@
     <string name="cd_refresh">تحديث</string>
     <string name="cd_clear_all">مسح جميع الإشعارات</string>
     <string name="cd_dropdown">تبديل فرد العائلة</string>
+
+    <string name="conn_this_phone">هذا الهاتف</string>
+    <string name="conn_partner_phone">الهاتف الآخر</string>
+    <string name="conn_role_asking">يطلب المساعدة</string>
+    <string name="conn_role_reviewing">قرارك</string>
+    <string name="conn_role_helping">يساعد عن بُعد</string>
+    <string name="conn_role_receiving">يشارك الشاشة</string>
+    <string name="conn_role_sharing_loc">يشارك الموقع</string>
+    <string name="conn_role_viewing_loc">يعرض الموقع</string>
+    <string name="conn_role_creator">يعرض الرمز</string>
+    <string name="conn_role_scanner">يمسح أو يُدخل</string>
+    <string name="conn_bridge_waiting">بانتظار الرد</string>
+    <string name="conn_bridge_linked">متصل</string>
+    <string name="conn_bridge_live">مباشر الآن</string>
+    <string name="conn_bridge_pending">يتطلب إذناً</string>
+
+    <string name="pipe_step_request">1. الطلب</string>
+    <string name="pipe_step_approve">2. الإذن</string>
+    <string name="pipe_step_live">3. مباشر</string>
+    <string name="pipe_pair_create">1. إنشاء رمز</string>
+    <string name="pipe_pair_scan">2. مسح / إدخال</string>
+    <string name="pipe_pair_done">3. تم الربط</string>
+
+    <string name="trans_title_live">نشط على الشاشة الآن</string>
+    <string name="trans_loc_active_banner">تتم مشاركة موقعك المباشر</string>
+    <string name="trans_loc_recipients_fmt">مرئي لـ: %1$s</string>
+    <string name="trans_loc_notif_bar">إشعار الحالة نشط · لا شيء يعمل في الخفاء</string>
+    <string name="trans_loc_stop_now">إيقاف المشاركة</string>
+    <string name="trans_loc_manage">إدارة</string>
+    <string name="trans_screen_capture_note">يطلب التقاط الشاشة موافقتك في كل جلسة</string>
+    <string name="trans_touch_on">اللمس عن بُعد: مُفعّل</string>
+    <string name="trans_touch_watch_only">مشاهدة فقط (اللمس مُعطّل)</string>
+    <string name="trans_screen_live">فيديو الشاشة: مباشر</string>
+    <string name="trans_screen_off">فيديو الشاشة: في الانتظار</string>
+    <string name="trans_perm_notif_on">التنبيهات: مُفعّلة</string>
+    <string name="trans_perm_notif_off">التنبيهات: مُعطّلة</string>
+    <string name="trans_pair_safety_banner">الاقتران يربط الهاتفين فقط — لا يتم مشاركة الشاشة أو الموقع سراً. كل جلسة تطلب إذنك على الشاشة أولاً.</string>
+    <string name="trans_member_perm_title">الأذونات والمشاركة بين هذين الهاتفين</string>
+    <string name="trans_open_notif_settings">فتح إعدادات الإشعارات</string>
+    <string name="trans_consent_what_shared">إذا سمحت، سيتمكن %1$s من رؤية شاشتك أثناء هذه الجلسة (والضغط فقط إذا كان التحكم عن بُعد مفعّلاً). يمكنك الإيقاف بضغطة واحدة.</string>
+    <string name="trans_no_hidden_access">لا تتم مشاركة أي شيء في الخلفية بدون بطاقة حالة على الشاشة وإشعار نظام.</string>
+    <string name="trans_sharing_prep_check">فحص الشفافية قبل البدء:</string>
+    <string name="trans_check_gps">إذن الموقع جاهز</string>
+    <string name="trans_check_notif">يبقى إشعار الحالة مرئياً أثناء المشاركة</string>
+    <string name="trans_incoming_sub">طلب عرض الشاشة والدعم عن بُعد</string>
 </resources>

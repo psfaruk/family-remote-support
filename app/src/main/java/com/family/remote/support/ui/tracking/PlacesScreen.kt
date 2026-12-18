@@ -6,19 +6,24 @@ import android.location.LocationManager
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,6 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.MAX_SAVED_PLACES
 import com.family.remote.support.R
@@ -48,16 +55,24 @@ import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.hasAnyLocationPermission
 import com.family.remote.support.readSavedPlaces
 import com.family.remote.support.updateSavedPlace
-import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.LocalBrandColors
+import com.family.remote.support.ui.components.AppIcons
+import com.family.remote.support.ui.components.ConnectionTone
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.LoadingSkeleton
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
+import com.family.remote.support.ui.components.PrimaryPillButton
 import com.family.remote.support.ui.components.RetryRow
-import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.SecondaryPillButton
+import com.family.remote.support.ui.components.WhiteCard
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlacesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val scope = rememberCoroutineScope()
 
     var places by remember { mutableStateOf<List<SavedPlace>?>(null) }
@@ -85,11 +100,27 @@ fun PlacesScreen(onBack: () -> Unit) {
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = stringResource(R.string.place_future_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        WhiteCard(shape = RoundedCornerShape(18.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(14.dp),
+            ) {
+                PastelCircleIcon(
+                    icon = Icons.Filled.Notifications,
+                    bgColor = brand.blueBg,
+                    iconTint = brand.blueFg,
+                    size = 38.dp,
+                    iconSize = 18.dp,
+                )
+                Text(
+                    text = stringResource(R.string.place_future_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
 
         when {
             loadError != null -> RetryRow(
@@ -97,56 +128,90 @@ fun PlacesScreen(onBack: () -> Unit) {
                 onRetry = { loadRetry++ },
             )
             places == null -> LoadingSkeleton(rows = 4)
-            places!!.isEmpty() -> EmptyState(
-                icon = Icons.Filled.Place,
-                title = stringResource(R.string.place_none),
-                body = stringResource(R.string.place_future_note),
-            )
+            places!!.isEmpty() -> WhiteCard {
+                EmptyState(
+                    icon = Icons.Filled.Place,
+                    title = stringResource(R.string.place_none),
+                    body = stringResource(R.string.place_future_note),
+                )
+            }
             else -> places!!.forEach { place ->
-                SectionCard(title = place.name, icon = Icons.Filled.LocationOn) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(
-                                R.string.place_radius_fmt, place.radiusMeters
-                            ) + " · " + stringResource(
-                                R.string.place_cooldown_min, place.cooldownMinutes
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = listOfNotNull(
-                                if (place.arriveOn) stringResource(R.string.place_arrive) else null,
-                                if (place.departOn) stringResource(R.string.place_depart) else null,
-                            ).joinToString(" · ").ifEmpty {
-                                stringResource(R.string.place_none)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                WhiteCard(shape = RoundedCornerShape(22.dp)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(16.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            PastelCircleIcon(
+                                icon = Icons.Filled.LocationOn,
+                                bgColor = brand.greenBg,
+                                iconTint = brand.greenFg,
+                                size = 40.dp,
+                                iconSize = 20.dp,
+                            )
+                            Text(
+                                text = place.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        HorizontalDivider(color = brand.cardBorder)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            PermissionStatusPill(
+                                label = stringResource(R.string.place_radius_fmt, place.radiusMeters),
+                                icon = Icons.Filled.LocationOn,
+                                tone = ConnectionTone.BLUE,
+                            )
+                            PermissionStatusPill(
+                                label = stringResource(R.string.place_cooldown_min, place.cooldownMinutes),
+                                icon = AppIcons.History,
+                                tone = ConnectionTone.SLATE,
+                            )
+                            if (place.arriveOn) {
+                                PermissionStatusPill(
+                                    label = stringResource(R.string.place_arrive),
+                                    icon = Icons.Filled.Notifications,
+                                    tone = ConnectionTone.GREEN,
+                                )
+                            }
+                            if (place.departOn) {
+                                PermissionStatusPill(
+                                    label = stringResource(R.string.place_depart),
+                                    icon = Icons.Filled.Notifications,
+                                    tone = ConnectionTone.AMBER,
+                                )
+                            }
+                        }
                         Text(
                             text = stringResource(R.string.place_status),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedButton(
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SecondaryPillButton(
+                                text = stringResource(R.string.cmn_edit),
                                 onClick = { editorFor = place },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .heightIn(min = 48.dp)
                                     .testTag("place_edit_button_${place.id}"),
-                            ) {
-                                Text(stringResource(R.string.cmn_edit))
-                            }
-                            OutlinedButton(
+                            )
+                            SecondaryPillButton(
+                                text = stringResource(R.string.place_remove),
+                                danger = true,
                                 onClick = { deleting = place },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .heightIn(min = 48.dp)
                                     .testTag("place_remove_button_${place.id}"),
-                            ) {
-                                Text(stringResource(R.string.place_remove))
-                            }
+                            )
                         }
                     }
                 }
@@ -161,8 +226,9 @@ fun PlacesScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        BigButton(
+        PrimaryPillButton(
             text = stringResource(R.string.place_add),
+            icon = Icons.Filled.Add,
             enabled = !atCap && !busy,
             onClick = {
                 editorFor = SavedPlace(
@@ -173,9 +239,7 @@ fun PlacesScreen(onBack: () -> Unit) {
                     cooldownMinutes = 15,
                 )
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("places_add_button"),
+            modifier = Modifier.testTag("places_add_button"),
         )
 
         if (notice != null) {

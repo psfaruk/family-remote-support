@@ -1067,4 +1067,49 @@
     <string name="cd_refresh">Actualiser</string>
     <string name="cd_clear_all">Effacer toutes les notifications</string>
     <string name="cd_dropdown">Changer de membre</string>
+
+    <string name="conn_this_phone">Ce téléphone</string>
+    <string name="conn_partner_phone">Autre téléphone</string>
+    <string name="conn_role_asking">Demande d’aide</string>
+    <string name="conn_role_reviewing">Votre décision</string>
+    <string name="conn_role_helping">Aide à distance</string>
+    <string name="conn_role_receiving">Partage l’écran</string>
+    <string name="conn_role_sharing_loc">Partage la position</string>
+    <string name="conn_role_viewing_loc">Voit la position</string>
+    <string name="conn_role_creator">Affiche le code</string>
+    <string name="conn_role_scanner">Scanne ou saisit</string>
+    <string name="conn_bridge_waiting">En attente</string>
+    <string name="conn_bridge_linked">Connecté</string>
+    <string name="conn_bridge_live">En direct</string>
+    <string name="conn_bridge_pending">Autorisation requise</string>
+
+    <string name="pipe_step_request">1. Demande</string>
+    <string name="pipe_step_approve">2. Permission</string>
+    <string name="pipe_step_live">3. En direct</string>
+    <string name="pipe_pair_create">1. Créer code</string>
+    <string name="pipe_pair_scan">2. Scanner / Saisir</string>
+    <string name="pipe_pair_done">3. Associé</string>
+
+    <string name="trans_title_live">Actif à l’écran maintenant</string>
+    <string name="trans_loc_active_banner">Votre position en direct est partagée</string>
+    <string name="trans_loc_recipients_fmt">Visible par : %1$s</string>
+    <string name="trans_loc_notif_bar">Notification d’état active · Rien en secret</string>
+    <string name="trans_loc_stop_now">Arrêter le partage</string>
+    <string name="trans_loc_manage">Gérer</string>
+    <string name="trans_screen_capture_note">La capture d’écran demande votre confirmation à chaque session</string>
+    <string name="trans_touch_on">Contrôle tactile : ACTIVÉ</string>
+    <string name="trans_touch_watch_only">Vue seule (Tactile DÉSACTIVÉ)</string>
+    <string name="trans_screen_live">Vidéo d’écran : EN DIRECT</string>
+    <string name="trans_screen_off">Vidéo d’écran : En veille</string>
+    <string name="trans_perm_notif_on">Alertes : ACTIVÉES</string>
+    <string name="trans_perm_notif_off">Alertes : DÉSACTIVÉES</string>
+    <string name="trans_pair_safety_banner">L’association relie seulement les téléphones — ni l’écran ni la position ne sont partagés secrètement. Chaque session demande d’abord à l’écran.</string>
+    <string name="trans_member_perm_title">Autorisations et partage entre ces téléphones</string>
+    <string name="trans_open_notif_settings">Ouvrir les paramètres de notification</string>
+    <string name="trans_consent_what_shared">Si vous acceptez, %1$s verra votre écran pendant cette session (et pourra appuyer uniquement si l’assistance à distance est activée). Arrêtez en 1 appui.</string>
+    <string name="trans_no_hidden_access">Rien n’est partagé discrètement sans carte d’état à l’écran et notification système.</string>
+    <string name="trans_sharing_prep_check">Vérification de transparence avant de démarrer :</string>
+    <string name="trans_check_gps">Autorisation de position prête</string>
+    <string name="trans_check_notif">La notification système reste visible pendant le partage</string>
+    <string name="trans_incoming_sub">Demande d’affichage d’écran et d’aide à distance</string>
 </resources>

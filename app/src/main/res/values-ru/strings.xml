@@ -1068,4 +1068,50 @@
     <string name="cd_refresh">Обновить</string>
     <string name="cd_clear_all">Очистить все уведомления</string>
     <string name="cd_dropdown">Сменить члена семьи</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">Этот телефон</string>
+    <string name="conn_partner_phone">Другой телефон</string>
+    <string name="conn_role_asking">Запрос помощи</string>
+    <string name="conn_role_reviewing">Ваше решение</string>
+    <string name="conn_role_helping">Удалённая помощь</string>
+    <string name="conn_role_receiving">Показ экрана</string>
+    <string name="conn_role_sharing_loc">Передача геоданных</string>
+    <string name="conn_role_viewing_loc">Просмотр геоданных</string>
+    <string name="conn_role_creator">Показывает код</string>
+    <string name="conn_role_scanner">Сканирует или вводит</string>
+    <string name="conn_bridge_waiting">Ожидание</string>
+    <string name="conn_bridge_linked">Подключено</string>
+    <string name="conn_bridge_live">В эфире</string>
+    <string name="conn_bridge_pending">Нужно разрешение</string>
+
+    <string name="pipe_step_request">1. Запрос</string>
+    <string name="pipe_step_approve">2. Разрешение</string>
+    <string name="pipe_step_live">3. Эфир</string>
+    <string name="pipe_pair_create">1. Создать код</string>
+    <string name="pipe_pair_scan">2. Скан / Ввод</string>
+    <string name="pipe_pair_done">3. Связано</string>
+
+    <string name="trans_title_live">Активно на экране сейчас</string>
+    <string name="trans_loc_active_banner">Ваша геопозиция передаётся в реальном времени</string>
+    <string name="trans_loc_recipients_fmt">Видят: %1$s</string>
+    <string name="trans_loc_notif_bar">Уведомление активно · Ничего не работает скрытно</string>
+    <string name="trans_loc_stop_now">Остановить доступ</string>
+    <string name="trans_loc_manage">Настроить</string>
+    <string name="trans_screen_capture_note">Захват экрана запрашивает ваше нажатие в каждой сессии</string>
+    <string name="trans_touch_on">Удалённое управление: ВКЛ</string>
+    <string name="trans_touch_watch_only">Только просмотр (управление ВЫКЛ)</string>
+    <string name="trans_screen_live">Видео экрана: В ЭФИРЕ</string>
+    <string name="trans_screen_off">Видео экрана: Ожидание</string>
+    <string name="trans_perm_notif_on">Оповещения: ВКЛ</string>
+    <string name="trans_perm_notif_off">Оповещения: ВЫКЛ</string>
+    <string name="trans_pair_safety_banner">Привязка только связывает телефоны — экран и геопозиция никогда не передаются скрытно. Каждая сессия сначала спрашивает на экране.</string>
+    <string name="trans_member_perm_title">Разрешения и обмен между этими телефонами</string>
+    <string name="trans_open_notif_settings">Открыть настройки уведомлений</string>
+    <string name="trans_consent_what_shared">Если вы разрешите, %1$s сможет видеть ваш экран в этой сессии (и нажимать, только если включена Удалённая помощь). Остановите в любой момент в 1 касание.</string>
+    <string name="trans_no_hidden_access">Ничего не передаётся скрытно в фоне без карточки на экране и системного уведомления.</string>
+    <string name="trans_sharing_prep_check">Проверка прозрачности перед началом:</string>
+    <string name="trans_check_gps">Разрешение на геолокацию готово</string>
+    <string name="trans_check_notif">Системное уведомление о статусе остаётся видимым при обмене</string>
+    <string name="trans_incoming_sub">Запрос просмотра экрана и удалённой помощи</string>
 </resources>

@@ -1068,4 +1068,50 @@
     <string name="cd_refresh">Yenile</string>
     <string name="cd_clear_all">Tüm bildirimleri temizle</string>
     <string name="cd_dropdown">Aile üyesini değiştir</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">Bu Telefon</string>
+    <string name="conn_partner_phone">Diğer Telefon</string>
+    <string name="conn_role_asking">Yardım istiyor</string>
+    <string name="conn_role_reviewing">Sizin kararınız</string>
+    <string name="conn_role_helping">Uzaktan yardım</string>
+    <string name="conn_role_receiving">Ekran paylaşılıyor</string>
+    <string name="conn_role_sharing_loc">Konum paylaşılıyor</string>
+    <string name="conn_role_viewing_loc">Konum izleniyor</string>
+    <string name="conn_role_creator">Kod gösterir</string>
+    <string name="conn_role_scanner">Tarar veya yazar</string>
+    <string name="conn_bridge_waiting">Bekleniyor</string>
+    <string name="conn_bridge_linked">Bağlandı</string>
+    <string name="conn_bridge_live">Şu an canlı</string>
+    <string name="conn_bridge_pending">İzin gerekiyor</string>
+
+    <string name="pipe_step_request">1. İstek</string>
+    <string name="pipe_step_approve">2. İzin</string>
+    <string name="pipe_step_live">3. Canlı</string>
+    <string name="pipe_pair_create">1. Kod Oluştur</string>
+    <string name="pipe_pair_scan">2. Tara / Yaz</string>
+    <string name="pipe_pair_done">3. Bağlandı</string>
+
+    <string name="trans_title_live">Şu anda ekranda aktif</string>
+    <string name="trans_loc_active_banner">Canlı konumunuz paylaşılıyor</string>
+    <string name="trans_loc_recipients_fmt">Görebilenler: %1$s</string>
+    <string name="trans_loc_notif_bar">Durum bildirimi aktif · Gizli çalışan hiçbir şey yok</string>
+    <string name="trans_loc_stop_now">Paylaşımı Durdur</string>
+    <string name="trans_loc_manage">Yönet</string>
+    <string name="trans_screen_capture_note">Ekran paylaşımı her oturumda dokunuşunuzu ister</string>
+    <string name="trans_touch_on">Uzaktan Dokunma: AÇIK</string>
+    <string name="trans_touch_watch_only">Sadece İzleme (Dokunma KAPALI)</string>
+    <string name="trans_screen_live">Ekran Videosu: CANLI</string>
+    <string name="trans_screen_off">Ekran Videosu: Beklemede</string>
+    <string name="trans_perm_notif_on">Bildirimler: AÇIK</string>
+    <string name="trans_perm_notif_off">Bildirimler: KAPALI</string>
+    <string name="trans_pair_safety_banner">Eşleştirme yalnızca telefonları bağlar — ekran ve konum asla gizlice paylaşılmaz. Her oturum önce ekranda sorar.</string>
+    <string name="trans_member_perm_title">Bu telefonlar arasındaki izinler ve paylaşım</string>
+    <string name="trans_open_notif_settings">Bildirim Ayarlarını Aç</string>
+    <string name="trans_consent_what_shared">İzin verirseniz %1$s bu oturum sırasında ekranınızı görebilir (ve yalnızca Uzaktan Yardım açıksa dokunabilir). Tek dokunuşla istediğiniz an durdurun.</string>
+    <string name="trans_no_hidden_access">Ekrandaki durum kartı ve sistem bildirimi olmadan arka planda hiçbir şey gizlice paylaşılmaz.</string>
+    <string name="trans_sharing_prep_check">Başlamadan önce şeffaflık kontrolü:</string>
+    <string name="trans_check_gps">Konum izni hazır</string>
+    <string name="trans_check_notif">Paylaşım sırasında sistem durum bildirimi görünür kalır</string>
+    <string name="trans_incoming_sub">Ekran izleme ve uzaktan destek isteği</string>
 </resources>

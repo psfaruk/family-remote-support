@@ -3,25 +3,34 @@ package com.family.remote.support.ui.components
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.LocationSharingPrefs
 import com.family.remote.support.LocationUploadReporter
@@ -43,6 +53,7 @@ import com.family.remote.support.hasAnyLocationPermission
 import com.family.remote.support.scopePlanFor
 import com.family.remote.support.startLocationSharing
 import com.family.remote.support.stopLocationSharing
+import com.family.remote.support.ui.LocalBrandColors
 import java.util.Calendar
 
 /**
@@ -50,17 +61,24 @@ import java.util.Calendar
  * controls with recipient selection, pre-share scope selection, live upload
  * error reporting, and direct access to own journey history.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LocationSharingControls(
     modifier: Modifier = Modifier,
     rels: List<RelationshipView> = emptyList(),
     myUid: String = "",
+    externalRefreshTick: Int = 0,
+    onSharingChanged: ((Boolean) -> Unit)? = null,
     onOpenOwnHistory: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
 
     var sharingOn by remember {
         mutableStateOf(LocationSharingPrefs.isSharingEnabled(context))
+    }
+    LaunchedEffect(externalRefreshTick) {
+        sharingOn = LocationSharingPrefs.isSharingEnabled(context)
     }
     var uploadStatus by remember { mutableStateOf(LocationUploadReporter.current()) }
     DisposableEffect(Unit) {
@@ -104,70 +122,74 @@ fun LocationSharingControls(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Text(
-            text = if (sharingOn) stringResource(R.string.loc_share_on)
-            else stringResource(R.string.loc_share_off),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (sharingOn) {
-                MaterialTheme.colorScheme.tertiary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
-
-        if (permDenied) {
-            Text(
-                text = stringResource(R.string.loc_denied_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            PermissionStatusPill(
+                label = if (sharingOn) stringResource(R.string.loc_share_on)
+                else stringResource(R.string.loc_share_off),
+                icon = Icons.Filled.LocationOn,
+                tone = if (sharingOn) ConnectionTone.GREEN else ConnectionTone.SLATE,
             )
-        }
-
-        if (sharingOn) {
-            val scopeLabel = when (LocationSharingPrefs.scopeKind(context)) {
-                LocationSharingPrefs.SCOPE_ONCE ->
-                    stringResource(R.string.scope_once)
-                LocationSharingPrefs.SCOPE_TEMPORARY ->
-                    stringResource(R.string.scope_temp)
-                LocationSharingPrefs.SCOPE_WITH_HISTORY ->
-                    stringResource(R.string.scope_with_history)
-                else -> stringResource(R.string.scope_until_stop)
-            }
-            Text(
-                text = stringResource(R.string.loc_scope_current, scopeLabel),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (LocationSharingPrefs.scopeKind(context) ==
-                LocationSharingPrefs.SCOPE_TEMPORARY
-            ) {
-                val expiry = LocationSharingPrefs.scopeExpiresAt(context)
-                if (expiry > 0L) {
-                    Text(
-                        text = stringResource(
-                            R.string.loc_priv_expiry,
-                            Fmt.clockTime(expiry, appLocale()),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+            if (sharingOn) {
+                val scopeLabel = when (LocationSharingPrefs.scopeKind(context)) {
+                    LocationSharingPrefs.SCOPE_ONCE ->
+                        stringResource(R.string.scope_once)
+                    LocationSharingPrefs.SCOPE_TEMPORARY ->
+                        stringResource(R.string.scope_temp)
+                    LocationSharingPrefs.SCOPE_WITH_HISTORY ->
+                        stringResource(R.string.scope_with_history)
+                    else -> stringResource(R.string.scope_until_stop)
+                }
+                PermissionStatusPill(
+                    label = stringResource(R.string.loc_scope_current, scopeLabel),
+                    icon = Icons.Filled.CheckCircle,
+                    tone = ConnectionTone.BLUE,
+                )
+                if (LocationSharingPrefs.scopeKind(context) ==
+                    LocationSharingPrefs.SCOPE_TEMPORARY
+                ) {
+                    val expiry = LocationSharingPrefs.scopeExpiresAt(context)
+                    if (expiry > 0L) {
+                        PermissionStatusPill(
+                            label = stringResource(
+                                R.string.loc_priv_expiry,
+                                Fmt.clockTime(expiry, appLocale()),
+                            ),
+                            icon = AppIcons.History,
+                            tone = ConnectionTone.AMBER,
+                        )
+                    }
+                }
+                if (uploadStatus != LocationUploadStatus.OK) {
+                    val uploadMsg = when (uploadStatus) {
+                        LocationUploadStatus.PENDING -> stringResource(R.string.up_pending)
+                        LocationUploadStatus.FAILED -> stringResource(R.string.up_failed)
+                        LocationUploadStatus.UNAVAILABLE -> stringResource(R.string.up_unavailable)
+                        LocationUploadStatus.OK -> ""
+                    }
+                    PermissionStatusPill(
+                        label = uploadMsg,
+                        icon = Icons.Filled.Warning,
+                        tone = ConnectionTone.AMBER,
                     )
                 }
             }
-            if (uploadStatus != LocationUploadStatus.OK) {
-                val uploadMsg = when (uploadStatus) {
-                    LocationUploadStatus.PENDING -> stringResource(R.string.up_pending)
-                    LocationUploadStatus.FAILED -> stringResource(R.string.up_failed)
-                    LocationUploadStatus.UNAVAILABLE -> stringResource(R.string.up_unavailable)
-                    LocationUploadStatus.OK -> ""
-                }
+        }
+
+        if (permDenied) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(
-                    text = uploadMsg,
+                    text = stringResource(R.string.loc_denied_body),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (uploadStatus == LocationUploadStatus.PENDING) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
         }
@@ -197,34 +219,19 @@ fun LocationSharingControls(
             )
         }
 
-        OutlinedButton(
+        SecondaryPillButton(
+            text = stringResource(R.string.loc_interval_label),
             onClick = { intervalOpen = true },
-            shape = MaterialTheme.shapes.small,
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.colorScheme.primary,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .testTag("loc_interval_button"),
-        ) {
-            Text(text = stringResource(R.string.loc_interval_label))
-        }
+            modifier = Modifier.testTag("loc_interval_button"),
+        )
 
         if (onOpenOwnHistory != null) {
-            OutlinedButton(
+            SecondaryPillButton(
+                text = stringResource(R.string.loc_own_history_title),
+                icon = AppIcons.History,
                 onClick = onOpenOwnHistory,
-                shape = MaterialTheme.shapes.small,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("loc_own_history_button"),
-            ) {
-                Text(text = stringResource(R.string.loc_own_history_title))
-            }
+                modifier = Modifier.testTag("loc_own_history_button"),
+            )
         }
     }
 
@@ -269,6 +276,7 @@ fun LocationSharingControls(
                         stopLocationSharing(context)
                         sharingOn = false
                         stopAskOpen = false
+                        onSharingChanged?.invoke(false)
                     },
                     modifier = Modifier.testTag("loc_stop_confirm_button"),
                 ) {
@@ -297,6 +305,45 @@ fun LocationSharingControls(
                         .heightIn(max = 440.dp)
                         .verticalScroll(rememberScrollState()),
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = brand.blueBg.copy(alpha = 0.7f),
+                        border = BorderStroke(1.dp, brand.blueFg.copy(alpha = 0.25f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(10.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.trans_sharing_prep_check),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = brand.blueFg,
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                PermissionStatusPill(
+                                    label = stringResource(R.string.trans_check_gps),
+                                    icon = Icons.Filled.LocationOn,
+                                    tone = ConnectionTone.GREEN,
+                                )
+                                PermissionStatusPill(
+                                    label = stringResource(R.string.trans_perm_notif_on),
+                                    icon = Icons.Filled.Notifications,
+                                    tone = ConnectionTone.BLUE,
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.trans_check_notif),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
                     if (activeRels.isNotEmpty()) {
                         Text(
                             text = stringResource(R.string.setup_pick_title),
@@ -413,7 +460,10 @@ fun LocationSharingControls(
                             )
                         }
                         scopeAskOpen = false
-                        actuallyStart(context) { sharingOn = it }
+                        actuallyStart(context) {
+                            sharingOn = it
+                            onSharingChanged?.invoke(it)
+                        }
                     },
                     modifier = Modifier.testTag("loc_scope_confirm_button"),
                 ) {

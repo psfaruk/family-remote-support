@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.family.remote.support.AssistSetup
 import com.family.remote.support.EndedByWho
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
@@ -68,14 +69,19 @@ import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.ConnectionTone
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
+import com.family.remote.support.ui.components.PipelineNode
 import com.family.remote.support.ui.components.PrimaryPillButton
 import com.family.remote.support.ui.components.SecondaryPillButton
 import com.family.remote.support.ui.components.StatusBadge
+import com.family.remote.support.ui.components.TransparencyDisclosureCard
+import com.family.remote.support.ui.components.TwoPhoneConnectionCard
 import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.relTime
@@ -185,6 +191,22 @@ fun SessionsScreen(
                 }
             }
         }
+
+        TwoPhoneConnectionCard(
+            leftTitle = stringResource(R.string.conn_this_phone),
+            leftRole = stringResource(R.string.conn_role_asking),
+            rightTitle = stringResource(R.string.conn_partner_phone),
+            rightRole = stringResource(R.string.conn_role_reviewing),
+            bridgeLabel = stringResource(R.string.conn_bridge_waiting),
+            bridgeTone = ConnectionTone.BLUE,
+            directionRight = true,
+            pipelineSteps = listOf(
+                PipelineNode(stringResource(R.string.pipe_step_request), active = true),
+                PipelineNode(stringResource(R.string.pipe_step_approve)),
+                PipelineNode(stringResource(R.string.pipe_step_live)),
+            ),
+            footerNote = stringResource(R.string.trans_pair_safety_banner),
+        )
 
         // ── Live / Open sessions ─────────────────────────────────────────
         if (ui.sessions.isNotEmpty()) {
@@ -442,6 +464,76 @@ fun SessionDetailScreen(
                     } else {
                         remember { ServerClock.now() }
                     }
+                val engineState by ScreenShareEngine.state.collectAsState()
+                val sharingNow = engineState !in setOf(ShareState.IDLE, ShareState.ENDED)
+                val assistReady = remember(isHelper, session.status) { AssistSetup.isAssistEnabled(context) }
+
+                val bridgeTone = when (session.status) {
+                    "ACTIVE" -> ConnectionTone.GREEN
+                    "REQUESTED" -> ConnectionTone.AMBER
+                    else -> ConnectionTone.SLATE
+                }
+                val bridgeLabel = when (session.status) {
+                    "ACTIVE" -> stringResource(R.string.conn_bridge_live)
+                    "REQUESTED" -> stringResource(
+                        if (isHelper) R.string.conn_bridge_waiting else R.string.conn_bridge_pending,
+                    )
+                    else -> stringResource(R.string.md_expired)
+                }
+
+                TwoPhoneConnectionCard(
+                    leftTitle = if (isHelper) stringResource(R.string.conn_this_phone) else name,
+                    leftRole = stringResource(
+                        if (session.status == "ACTIVE") R.string.conn_role_helping else R.string.conn_role_asking,
+                    ),
+                    rightTitle = if (isHelper) name else stringResource(R.string.conn_this_phone),
+                    rightRole = stringResource(
+                        if (session.status == "ACTIVE") R.string.conn_role_receiving else R.string.conn_role_reviewing,
+                    ),
+                    bridgeLabel = bridgeLabel,
+                    bridgeTone = bridgeTone,
+                    leftHighlight = isHelper,
+                    directionRight = true,
+                    pipelineSteps = listOf(
+                        PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                        PipelineNode(
+                            label = stringResource(R.string.pipe_step_approve),
+                            done = session.status != "REQUESTED",
+                            active = session.status == "REQUESTED",
+                        ),
+                        PipelineNode(
+                            label = stringResource(R.string.pipe_step_live),
+                            done = session.status == "ACTIVE",
+                            active = session.status == "ACTIVE",
+                        ),
+                    ),
+                )
+
+                if (session.status == "REQUESTED" || session.status == "ACTIVE") {
+                    TransparencyDisclosureCard(
+                        title = stringResource(R.string.trans_title_live),
+                        tone = if (session.status == "ACTIVE") ConnectionTone.GREEN else ConnectionTone.BLUE,
+                        note = stringResource(R.string.trans_no_hidden_access),
+                        badges = {
+                            PermissionStatusPill(
+                                label = stringResource(
+                                    if (sharingNow) R.string.trans_screen_live else R.string.trans_screen_off,
+                                ),
+                                icon = AppIcons.Smartphone,
+                                tone = if (sharingNow) ConnectionTone.GREEN else ConnectionTone.BLUE,
+                            )
+                            if (!isHelper) {
+                                PermissionStatusPill(
+                                    label = stringResource(
+                                        if (assistReady) R.string.trans_touch_on else R.string.trans_touch_watch_only,
+                                    ),
+                                    icon = AppIcons.Accessibility,
+                                    tone = if (assistReady) ConnectionTone.BLUE else ConnectionTone.AMBER,
+                                )
+                            }
+                        },
+                    )
+                }
 
                 WhiteCard {
                     Column(

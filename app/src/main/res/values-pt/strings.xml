@@ -1067,4 +1067,50 @@
     <string name="cd_refresh">Atualizar</string>
     <string name="cd_clear_all">Limpar todas as notificações</string>
     <string name="cd_dropdown">Trocar membro da família</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">Este celular</string>
+    <string name="conn_partner_phone">Outro celular</string>
+    <string name="conn_role_asking">Pedindo ajuda</string>
+    <string name="conn_role_reviewing">Sua decisão</string>
+    <string name="conn_role_helping">Ajudando à distância</string>
+    <string name="conn_role_receiving">Compartilhando tela</string>
+    <string name="conn_role_sharing_loc">Compartilhando local</string>
+    <string name="conn_role_viewing_loc">Vendo localização</string>
+    <string name="conn_role_creator">Mostra o código</string>
+    <string name="conn_role_scanner">Escaneia ou digita</string>
+    <string name="conn_bridge_waiting">Aguardando</string>
+    <string name="conn_bridge_linked">Conectado</string>
+    <string name="conn_bridge_live">Ao vivo agora</string>
+    <string name="conn_bridge_pending">Precisa de permissão</string>
+
+    <string name="pipe_step_request">1. Pedido</string>
+    <string name="pipe_step_approve">2. Permissão</string>
+    <string name="pipe_step_live">3. Ao vivo</string>
+    <string name="pipe_pair_create">1. Criar código</string>
+    <string name="pipe_pair_scan">2. Escanear / Digitar</string>
+    <string name="pipe_pair_done">3. Vinculado</string>
+
+    <string name="trans_title_live">Ativo na tela agora</string>
+    <string name="trans_loc_active_banner">Sua localização ao vivo está sendo compartilhada</string>
+    <string name="trans_loc_recipients_fmt">Visível para: %1$s</string>
+    <string name="trans_loc_notif_bar">Notificação de status ativa · Nada roda em segredo</string>
+    <string name="trans_loc_stop_now">Parar de compartilhar</string>
+    <string name="trans_loc_manage">Gerenciar</string>
+    <string name="trans_screen_capture_note">A captura de tela pede seu toque em cada sessão</string>
+    <string name="trans_touch_on">Toque remoto: ATIVO</string>
+    <string name="trans_touch_watch_only">Somente ver (Toque DESATIVADO)</string>
+    <string name="trans_screen_live">Vídeo da tela: AO VIVO</string>
+    <string name="trans_screen_off">Vídeo da tela: Em espera</string>
+    <string name="trans_perm_notif_on">Alertas: ATIVOS</string>
+    <string name="trans_perm_notif_off">Alertas: DESATIVADOS</string>
+    <string name="trans_pair_safety_banner">O pareamento apenas conecta os celulares — tela e localização nunca são compartilhadas em segredo. Cada sessão pergunta na tela primeiro.</string>
+    <string name="trans_member_perm_title">Permissões e compartilhamento entre estes celulares</string>
+    <string name="trans_open_notif_settings">Abrir configurações de notificação</string>
+    <string name="trans_consent_what_shared">Se você permitir, %1$s poderá ver sua tela durante esta sessão (e tocar apenas se a Assistência Remota estiver ativada). Pare a qualquer momento com 1 toque.</string>
+    <string name="trans_no_hidden_access">Nada é compartilhado em segredo em segundo plano sem um cartão na tela e uma notificação do sistema.</string>
+    <string name="trans_sharing_prep_check">Verificação de transparência antes de iniciar:</string>
+    <string name="trans_check_gps">Permissão de localização pronta</string>
+    <string name="trans_check_notif">A notificação de status do sistema permanece visível ao compartilhar</string>
+    <string name="trans_incoming_sub">Solicitação de visualização de tela e suporte remoto</string>
 </resources>

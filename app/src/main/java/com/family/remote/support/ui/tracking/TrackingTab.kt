@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -35,6 +36,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -68,15 +70,14 @@ import com.family.remote.support.locationFreshnessKind
 import com.family.remote.support.readPermChecklist
 import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.components.AppIcons
-import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.ErrorPanel
+import com.family.remote.support.ui.components.LiveLocationDisclosureBanner
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.LocationSharingControls
 import com.family.remote.support.ui.components.PastelCircleIcon
 import com.family.remote.support.ui.components.PrimaryPillButton
 import com.family.remote.support.ui.components.RetryRow
-import com.family.remote.support.ui.components.SectionCard
 import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.rememberLiveLocationWatcher
 import com.family.remote.support.ui.components.tickingNow
@@ -132,6 +133,8 @@ fun TrackingTab(
         return
     }
 
+    var sharingTick by remember { mutableIntStateOf(0) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -159,11 +162,20 @@ fun TrackingTab(
                 onClick = { onOpenRoute(AppRoutes.ADD) },
                 modifier = Modifier.testTag("tracking_empty_add_button"),
             )
+            androidx.compose.runtime.key(sharingTick) {
+                LiveLocationDisclosureBanner(
+                    myUid = user.uid,
+                    rels = ui.rels,
+                    onStopped = { sharingTick++ },
+                )
+            }
             PlacesEntryCard(onOpen = { onOpenRoute(AppRoutes.TRACKING_PLACES) })
             OwnSharingCard(
                 perms = perms,
                 rels = ui.rels,
                 myUid = user.uid,
+                sharingTick = sharingTick,
+                onSharingChanged = { sharingTick++ },
                 onOpenPermissions = { onOpenRoute(AppRoutes.ADD_PERMISSIONS) },
                 onOpenOwnHistory = { onOpenRoute(AppRoutes.trackingHistory("own")) },
             )
@@ -273,6 +285,14 @@ fun TrackingTab(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+
+            androidx.compose.runtime.key(sharingTick) {
+                LiveLocationDisclosureBanner(
+                    myUid = user.uid,
+                    rels = ui.rels,
+                    onStopped = { sharingTick++ },
+                )
             }
 
             // ── 2. Rounded Map Card ──
@@ -393,6 +413,8 @@ fun TrackingTab(
                 perms = perms,
                 rels = ui.rels,
                 myUid = user.uid,
+                sharingTick = sharingTick,
+                onSharingChanged = { sharingTick++ },
                 onOpenPermissions = { onOpenRoute(AppRoutes.ADD_PERMISSIONS) },
                 onOpenOwnHistory = { onOpenRoute(AppRoutes.trackingHistory("own")) },
             )
@@ -489,22 +511,51 @@ private fun OwnSharingCard(
     perms: PermChecklist,
     rels: List<RelationshipView>,
     myUid: String,
+    sharingTick: Int,
+    onSharingChanged: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenOwnHistory: () -> Unit,
 ) {
     val brand = LocalBrandColors.current
-    SectionCard(
-        title = stringResource(R.string.loc_share_title),
-        icon = Icons.Filled.LocationOn,
-        infoText = stringResource(R.string.loc_share_body),
-    ) {
+    WhiteCard(shape = RoundedCornerShape(22.dp)) {
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
         ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PastelCircleIcon(
+                    icon = Icons.Filled.LocationOn,
+                    bgColor = brand.blueBg,
+                    iconTint = brand.blueFg,
+                    size = 42.dp,
+                    iconSize = 20.dp,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.loc_share_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(R.string.loc_share_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            HorizontalDivider(color = brand.cardBorder)
+
             LocationSharingControls(
                 rels = rels,
                 myUid = myUid,
+                externalRefreshTick = sharingTick,
+                onSharingChanged = { onSharingChanged() },
                 onOpenOwnHistory = onOpenOwnHistory,
             )
 

@@ -1067,4 +1067,50 @@
     <string name="cd_refresh">Actualizar</string>
     <string name="cd_clear_all">Borrar todas las notificaciones</string>
     <string name="cd_dropdown">Cambiar miembro familiar</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">Este teléfono</string>
+    <string name="conn_partner_phone">Otro teléfono</string>
+    <string name="conn_role_asking">Pidiendo ayudar</string>
+    <string name="conn_role_reviewing">Tu decisión</string>
+    <string name="conn_role_helping">Ayudando remotamente</string>
+    <string name="conn_role_receiving">Compartiendo pantalla</string>
+    <string name="conn_role_sharing_loc">Compartiendo ubicación</string>
+    <string name="conn_role_viewing_loc">Viendo ubicación</string>
+    <string name="conn_role_creator">Muestra código</string>
+    <string name="conn_role_scanner">Escanea o escribe</string>
+    <string name="conn_bridge_waiting">Esperando</string>
+    <string name="conn_bridge_linked">Conectado</string>
+    <string name="conn_bridge_live">En vivo ahora</string>
+    <string name="conn_bridge_pending">Necesita permiso</string>
+
+    <string name="pipe_step_request">1. Solicitud</string>
+    <string name="pipe_step_approve">2. Permiso</string>
+    <string name="pipe_step_live">3. En vivo</string>
+    <string name="pipe_pair_create">1. Crear código</string>
+    <string name="pipe_pair_scan">2. Escanear / Escribir</string>
+    <string name="pipe_pair_done">3. Vinculado</string>
+
+    <string name="trans_title_live">Activo en pantalla ahora mismo</string>
+    <string name="trans_loc_active_banner">Tu ubicación en vivo se está compartiendo</string>
+    <string name="trans_loc_recipients_fmt">Visible para: %1$s</string>
+    <string name="trans_loc_notif_bar">Notificación de estado activa · Nada corre en secreto</string>
+    <string name="trans_loc_stop_now">Dejar de compartir</string>
+    <string name="trans_loc_manage">Gestionar</string>
+    <string name="trans_screen_capture_note">La captura de pantalla pide tu toque en cada sesión</string>
+    <string name="trans_touch_on">Toque remoto: ACTIVADO</string>
+    <string name="trans_touch_watch_only">Solo ver (Toque DESACTIVADO)</string>
+    <string name="trans_screen_live">Video de pantalla: EN VIVO</string>
+    <string name="trans_screen_off">Video de pantalla: En espera</string>
+    <string name="trans_perm_notif_on">Alertas: ACTIVADAS</string>
+    <string name="trans_perm_notif_off">Alertas: DESACTIVADAS</string>
+    <string name="trans_pair_safety_banner">Vincular solo enlaza teléfonos: la pantalla y la ubicación nunca se comparten en silencio. Cada sesión pregunta en pantalla primero.</string>
+    <string name="trans_member_perm_title">Permisos y compartición entre estos teléfonos</string>
+    <string name="trans_open_notif_settings">Abrir ajustes de notificaciones</string>
+    <string name="trans_consent_what_shared">Si lo permites, %1$s podrá ver tu pantalla durante esta sesión (y tocar solo si la Asistencia Remota está activada). Detenlo cuando quieras con 1 toque.</string>
+    <string name="trans_no_hidden_access">Nada se comparte en silencio en segundo plano sin una tarjeta en pantalla y una notificación del sistema.</string>
+    <string name="trans_sharing_prep_check">Comprobación de transparencia antes de empezar:</string>
+    <string name="trans_check_gps">Permiso de ubicación listo</string>
+    <string name="trans_check_notif">La notificación de estado del sistema permanece visible al compartir</string>
+    <string name="trans_incoming_sub">Solicitud de vista de pantalla y soporte remoto</string>
 </resources>

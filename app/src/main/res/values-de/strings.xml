@@ -1067,4 +1067,49 @@
     <string name="cd_refresh">Aktualisieren</string>
     <string name="cd_clear_all">Alle Benachrichtigungen löschen</string>
     <string name="cd_dropdown">Familienmitglied wechseln</string>
+
+    <string name="conn_this_phone">Dieses Telefon</string>
+    <string name="conn_partner_phone">Anderes Telefon</string>
+    <string name="conn_role_asking">Fragt um Hilfe</string>
+    <string name="conn_role_reviewing">Ihre Entscheidung</string>
+    <string name="conn_role_helping">Hilft aus der Ferne</string>
+    <string name="conn_role_receiving">Teilt Bildschirm</string>
+    <string name="conn_role_sharing_loc">Teilt Standort</string>
+    <string name="conn_role_viewing_loc">Sieht Standort</string>
+    <string name="conn_role_creator">Zeigt Code</string>
+    <string name="conn_role_scanner">Scannt oder tippt</string>
+    <string name="conn_bridge_waiting">Wartet</string>
+    <string name="conn_bridge_linked">Verbunden</string>
+    <string name="conn_bridge_live">Jetzt live</string>
+    <string name="conn_bridge_pending">Berechtigung nötig</string>
+
+    <string name="pipe_step_request">1. Anfrage</string>
+    <string name="pipe_step_approve">2. Erlaubnis</string>
+    <string name="pipe_step_live">3. Live</string>
+    <string name="pipe_pair_create">1. Code erstellen</string>
+    <string name="pipe_pair_scan">2. Scannen / Eingeben</string>
+    <string name="pipe_pair_done">3. Verknüpft</string>
+
+    <string name="trans_title_live">Aktuell auf dem Bildschirm aktiv</string>
+    <string name="trans_loc_active_banner">Ihr Live-Standort wird geteilt</string>
+    <string name="trans_loc_recipients_fmt">Sichtbar für: %1$s</string>
+    <string name="trans_loc_notif_bar">Statusbenachrichtigung aktiv · Nichts läuft heimlich</string>
+    <string name="trans_loc_stop_now">Teilen beenden</string>
+    <string name="trans_loc_manage">Verwalten</string>
+    <string name="trans_screen_capture_note">Bildschirmaufnahme fragt bei jeder Sitzung nach</string>
+    <string name="trans_touch_on">Fernsteuerung: EIN</string>
+    <string name="trans_touch_watch_only">Nur ansehen (Tippen AUS)</string>
+    <string name="trans_screen_live">Bildschirmvideo: LIVE</string>
+    <string name="trans_screen_off">Bildschirmvideo: Bereit</string>
+    <string name="trans_perm_notif_on">Hinweise: EIN</string>
+    <string name="trans_perm_notif_off">Hinweise: AUS</string>
+    <string name="trans_pair_safety_banner">Koppeln verknüpft nur Geräte — Bildschirm und Standort werden nie heimlich geteilt. Jede Sitzung fragt zuerst sichtbar nach.</string>
+    <string name="trans_member_perm_title">Berechtigungen &amp; Freigaben zwischen diesen Geräten</string>
+    <string name="trans_open_notif_settings">Benachrichtigungen öffnen</string>
+    <string name="trans_consent_what_shared">Wenn Sie zustimmen, sieht %1$s Ihren Bildschirm während dieser Sitzung (und tippt nur bei aktiver Fernhilfe). Jederzeit mit 1 Tipp stoppbar.</string>
+    <string name="trans_no_hidden_access">Nichts läuft im Hintergrund ohne sichtbare Statuskarte und Systembenachrichtigung.</string>
+    <string name="trans_sharing_prep_check">Transparenz-Check vor dem Start:</string>
+    <string name="trans_check_gps">Standortberechtigung bereit</string>
+    <string name="trans_check_notif">Systembenachrichtigung bleibt beim Teilen sichtbar</string>
+    <string name="trans_incoming_sub">Anfrage für Bildschirmansicht &amp; Fernhilfe</string>
 </resources>

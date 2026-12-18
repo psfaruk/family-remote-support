@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +38,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.family.remote.support.AssistSetup
 import com.family.remote.support.Nicknames
 import com.family.remote.support.NotificationsLog
 import com.family.remote.support.PresenceView
@@ -79,18 +83,22 @@ import com.family.remote.support.ui.LocalWarningColor
 import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.ConnectionTone
 import com.family.remote.support.ui.components.CountdownChip
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.KindChip
+import com.family.remote.support.ui.components.LiveLocationDisclosureBanner
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
+import com.family.remote.support.ui.components.PipelineNode
 import com.family.remote.support.ui.components.PresenceKind
 import com.family.remote.support.ui.components.PrimaryPillButton
+import com.family.remote.support.ui.components.SecondaryPillButton
 import com.family.remote.support.ui.components.StatusBadge
-import com.family.remote.support.ui.components.TextActionButton
+import com.family.remote.support.ui.components.TwoPhoneConnectionCard
 import com.family.remote.support.ui.components.WhiteCard
-import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.notifEventLabel
 import com.family.remote.support.ui.components.presenceMeta
@@ -161,6 +169,16 @@ fun HomeTab(
 
             // ── 1. Hero Card (frosted top banner + scenic hillside illustration) ──
             HomeHeroCard(who = who)
+
+            var bannerTick by remember { mutableIntStateOf(0) }
+            LiveLocationDisclosureBanner(
+                myUid = user.uid,
+                rels = ui.rels,
+                onManageTracking = { onOpenRoute(AppRoutes.TRACKING) },
+                onStopped = { bannerTick++ },
+            )
+            // Keep bannerTick read so recomposition refreshes immediately after Stop.
+            if (bannerTick < 0) Spacer(Modifier.height(0.dp))
 
             ui.error?.let {
                 ErrorPanel(
@@ -706,14 +724,12 @@ private fun SetupIncompleteBanner(
     doneCount: Int,
     onClick: () -> Unit,
 ) {
-    val warning = LocalWarningColor.current
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = warning.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, warning.copy(alpha = 0.45f)),
+    val brand = LocalBrandColors.current
+    WhiteCard(
+        shape = RoundedCornerShape(20.dp),
+        borderColor = brand.amberFg.copy(alpha = 0.45f),
         modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(20.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .testTag("home_setup_banner"),
     ) {
@@ -722,22 +738,16 @@ private fun SetupIncompleteBanner(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
+                .heightIn(min = 60.dp)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(warning.copy(alpha = 0.18f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Warning,
-                    contentDescription = stringResource(R.string.sg_setup),
-                    tint = warning,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+            PastelCircleIcon(
+                icon = Icons.Filled.Warning,
+                bgColor = brand.amberBg,
+                iconTint = brand.amberFg,
+                size = 40.dp,
+                iconSize = 20.dp,
+            )
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -745,6 +755,7 @@ private fun SetupIncompleteBanner(
                 Text(
                     text = stringResource(R.string.home_setup_pending, doneCount),
                     style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = stringResource(R.string.home_setup_pending_sub),
@@ -755,15 +766,17 @@ private fun SetupIncompleteBanner(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = warning,
+                tint = brand.amberFg,
             )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (String) -> Unit) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val scope = rememberCoroutineScope()
     val locale = appLocale()
     val now = tickingNow()
@@ -794,28 +807,34 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
         }
     }
 
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
-        modifier = Modifier.fillMaxWidth(),
+    WhiteCard(
+        shape = RoundedCornerShape(22.dp),
+        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                PastelCircleIcon(
+                    icon = AppIcons.Headset,
+                    bgColor = brand.blueBg,
+                    iconTint = brand.blueFg,
+                    size = 42.dp,
+                    iconSize = 22.dp,
+                )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.cons_body, helperName),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = if (session.recipientDeviceModel.isNotBlank()) {
@@ -824,7 +843,7 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
                             session.helperEmail
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 CountdownChip(
@@ -833,18 +852,47 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
                     remainingMillis = left,
                 )
             }
-            Text(
-                text = stringResource(R.string.cons_advice),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+
+            TwoPhoneConnectionCard(
+                leftTitle = helperName,
+                leftRole = stringResource(R.string.conn_role_asking),
+                rightTitle = stringResource(R.string.conn_this_phone),
+                rightRole = stringResource(R.string.conn_role_reviewing),
+                bridgeLabel = stringResource(R.string.conn_bridge_pending),
+                bridgeTone = ConnectionTone.AMBER,
+                leftHighlight = false,
+                directionRight = true,
+                pipelineSteps = listOf(
+                    PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                    PipelineNode(stringResource(R.string.pipe_step_approve), active = true),
+                    PipelineNode(stringResource(R.string.pipe_step_live)),
+                ),
             )
-            if (session.kind == REL_KIND_GUEST) {
-                Text(
-                    text = stringResource(R.string.cons_guest_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                PermissionStatusPill(
+                    label = stringResource(R.string.trans_screen_capture_note),
+                    icon = AppIcons.ShieldCheck,
+                    tone = ConnectionTone.BLUE,
                 )
+                if (session.kind == REL_KIND_GUEST) {
+                    PermissionStatusPill(
+                        label = stringResource(R.string.ph_kind_guest_short),
+                        icon = Icons.Filled.Info,
+                        tone = ConnectionTone.AMBER,
+                    )
+                }
             }
+
+            Text(
+                text = stringResource(R.string.trans_consent_what_shared, helperName),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
             if (error != null) {
                 Surface(
                     shape = MaterialTheme.shapes.small,
@@ -859,7 +907,8 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BigButton(
                     text = stringResource(R.string.sf_consent_open),
                     onClick = { onOpenRoute(AppRoutes.sessionFlow(session.id)) },
@@ -867,8 +916,9 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
                         .weight(1f)
                         .testTag("home_consent_allow_button"),
                 )
-                WideOutlinedButton(
+                SecondaryPillButton(
                     text = stringResource(R.string.btn_deny),
+                    danger = true,
                     onClick = { act { vm.deny(session.id) } },
                     enabled = !busy,
                     modifier = Modifier
@@ -880,6 +930,7 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LiveHintCard(
     session: SessionView,
@@ -888,6 +939,7 @@ private fun LiveHintCard(
     onOpenRoute: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val scope = rememberCoroutineScope()
     val locale = appLocale()
     val now = tickingNow()
@@ -899,25 +951,28 @@ private fun LiveHintCard(
     val counterpartName =
         Nicknames.displayName(context, session.relId, counterpartEmail, counterpartEmail)
     val left = session.sessionEndsAtMillis - now
+    val engineState by ScreenShareEngine.state.collectAsState()
+    val videoLive = engineState == ShareState.LIVE || engineState == ShareState.CONNECTING
+    val assistReady = remember(isHelper) { AssistSetup.isAssistEnabled(context) }
 
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
-        modifier = Modifier.fillMaxWidth(),
+    WhiteCard(
+        shape = RoundedCornerShape(22.dp),
+        borderColor = brand.greenFg.copy(alpha = 0.45f),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .background(MaterialTheme.colorScheme.secondary, CircleShape),
+                PastelCircleIcon(
+                    icon = AppIcons.Headset,
+                    bgColor = brand.greenBg,
+                    iconTint = brand.greenFg,
+                    size = 40.dp,
+                    iconSize = 20.dp,
                 )
                 Text(
                     text = if (isHelper) {
@@ -926,7 +981,8 @@ private fun LiveHintCard(
                         stringResource(R.string.feed_active_mine, counterpartName)
                     },
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
@@ -936,9 +992,48 @@ private fun LiveHintCard(
                         Fmt.mmss(left, locale),
                     ),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                    color = brand.greenFg,
                 )
             }
+
+            TwoPhoneConnectionCard(
+                leftTitle = if (isHelper) stringResource(R.string.conn_this_phone) else counterpartName,
+                leftRole = stringResource(R.string.conn_role_helping),
+                rightTitle = if (isHelper) counterpartName else stringResource(R.string.conn_this_phone),
+                rightRole = stringResource(R.string.conn_role_receiving),
+                bridgeLabel = stringResource(R.string.conn_bridge_live),
+                bridgeTone = ConnectionTone.GREEN,
+                leftHighlight = isHelper,
+                directionRight = true,
+                pipelineSteps = listOf(
+                    PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                    PipelineNode(stringResource(R.string.pipe_step_approve), done = true),
+                    PipelineNode(stringResource(R.string.pipe_step_live), done = true, active = true),
+                ),
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                PermissionStatusPill(
+                    label = stringResource(
+                        if (videoLive) R.string.trans_screen_live else R.string.trans_screen_off,
+                    ),
+                    icon = AppIcons.Smartphone,
+                    tone = if (videoLive) ConnectionTone.GREEN else ConnectionTone.BLUE,
+                )
+                if (!isHelper) {
+                    PermissionStatusPill(
+                        label = stringResource(
+                            if (assistReady) R.string.trans_touch_on else R.string.trans_touch_watch_only,
+                        ),
+                        icon = AppIcons.Accessibility,
+                        tone = if (assistReady) ConnectionTone.BLUE else ConnectionTone.AMBER,
+                    )
+                }
+            }
+
             Text(
                 text = if (isHelper) {
                     stringResource(R.string.lh_helper_note, counterpartName, session.recipientDeviceModel)
@@ -946,16 +1041,16 @@ private fun LiveHintCard(
                     stringResource(R.string.lh_recipient_note)
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (error != null) {
                 Text(
                     text = error!!,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (isHelper) {
                     BigButton(
                         text = stringResource(R.string.btn_return_session),
@@ -965,11 +1060,11 @@ private fun LiveHintCard(
                             .testTag("home_return_session_button"),
                     )
                 }
-                WideOutlinedButton(
+                SecondaryPillButton(
                     text = stringResource(R.string.btn_end_session),
                     danger = true,
                     onClick = {
-                        if (busy) return@WideOutlinedButton
+                        if (busy) return@SecondaryPillButton
                         scope.launch {
                             busy = true
                             error = null
@@ -996,6 +1091,7 @@ private fun LiveHintCard(
 @Composable
 private fun AwaitingCard(session: SessionView, vm: HomeViewModel) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val scope = rememberCoroutineScope()
     val locale = appLocale()
     val now = tickingNow()
@@ -1009,19 +1105,33 @@ private fun AwaitingCard(session: SessionView, vm: HomeViewModel) {
         LaunchedEffect(session.id) { vm.expireIfStale(session) }
     }
 
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = LocalWarningColor.current.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, LocalWarningColor.current.copy(alpha = 0.4f)),
-        modifier = Modifier.fillMaxWidth(),
+    WhiteCard(
+        shape = RoundedCornerShape(22.dp),
+        borderColor = brand.amberFg.copy(alpha = 0.45f),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            TwoPhoneConnectionCard(
+                leftTitle = stringResource(R.string.conn_this_phone),
+                leftRole = stringResource(R.string.conn_role_asking),
+                rightTitle = name,
+                rightRole = stringResource(R.string.conn_role_reviewing),
+                bridgeLabel = stringResource(R.string.conn_bridge_waiting),
+                bridgeTone = ConnectionTone.AMBER,
+                leftHighlight = true,
+                directionRight = true,
+                pipelineSteps = listOf(
+                    PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                    PipelineNode(stringResource(R.string.pipe_step_approve), active = true),
+                    PipelineNode(stringResource(R.string.pipe_step_live)),
+                ),
+            )
             Text(
                 text = stringResource(R.string.aw_title, name, Fmt.mmss(left, locale)),
                 style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
             )
             Text(
                 text = stringResource(
@@ -1039,11 +1149,11 @@ private fun AwaitingCard(session: SessionView, vm: HomeViewModel) {
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            TextActionButton(
+            SecondaryPillButton(
                 text = stringResource(R.string.btn_cancel_request),
-                error = true,
+                danger = true,
+                enabled = !busy,
                 onClick = {
-                    if (busy) return@TextActionButton
                     scope.launch {
                         busy = true
                         error = null

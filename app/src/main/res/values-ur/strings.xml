@@ -1068,4 +1068,50 @@
     <string name="cd_refresh">تازہ کریں</string>
     <string name="cd_clear_all">تمام اطلاعات صاف کریں</string>
     <string name="cd_dropdown">خاندان کا رکن بدلیں</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">یہ فون</string>
+    <string name="conn_partner_phone">دوسرا فون</string>
+    <string name="conn_role_asking">مدد طلب کی جا رہی ہے</string>
+    <string name="conn_role_reviewing">آپ کا فیصلہ</string>
+    <string name="conn_role_helping">دور سے مدد جاری</string>
+    <string name="conn_role_receiving">اسکرین شیئر ہو رہی ہے</string>
+    <string name="conn_role_sharing_loc">مقام شیئر ہو رہا ہے</string>
+    <string name="conn_role_viewing_loc">مقام دیکھا جا رہا ہے</string>
+    <string name="conn_role_creator">کوڈ دکھاتا ہے</string>
+    <string name="conn_role_scanner">اسکین یا درج کرتا ہے</string>
+    <string name="conn_bridge_waiting">انتظار</string>
+    <string name="conn_bridge_linked">منسلک</string>
+    <string name="conn_bridge_live">ابھی لائیو</string>
+    <string name="conn_bridge_pending">اجازت درکار ہے</string>
+
+    <string name="pipe_step_request">1. درخواست</string>
+    <string name="pipe_step_approve">2. اجازت</string>
+    <string name="pipe_step_live">3. لائیو</string>
+    <string name="pipe_pair_create">1. کوڈ بنائیں</string>
+    <string name="pipe_pair_scan">2. اسکین / درج</string>
+    <string name="pipe_pair_done">3. منسلک</string>
+
+    <string name="trans_title_live">اس وقت اسکرین پر فعال ہے</string>
+    <string name="trans_loc_active_banner">آپ کا لائیو مقام شیئر ہو رہا ہے</string>
+    <string name="trans_loc_recipients_fmt">دیکھنے والے: %1$s</string>
+    <string name="trans_loc_notif_bar">اسٹیٹس اطلاع فعال · کچھ بھی خفیہ نہیں چلتا</string>
+    <string name="trans_loc_stop_now">شیئرنگ روکیں</string>
+    <string name="trans_loc_manage">انتظام</string>
+    <string name="trans_screen_capture_note">اسکرین کیپچر ہر سیشن میں آپ کے ٹچ کی اجازت مانگتا ہے</string>
+    <string name="trans_touch_on">ریموٹ ٹچ: آن</string>
+    <string name="trans_touch_watch_only">صرف دیکھنا (ٹچ آف)</string>
+    <string name="trans_screen_live">اسکرین ویڈیو: لائیو</string>
+    <string name="trans_screen_off">اسکرین ویڈیو: اسٹینڈ بائی</string>
+    <string name="trans_perm_notif_on">اطلاعات: آن</string>
+    <string name="trans_perm_notif_off">اطلاعات: آف</string>
+    <string name="trans_pair_safety_banner">جوڑنا صرف فونز کو لنک کرتا ہے — اسکرین اور مقام کبھی خفیہ طور پر شیئر نہیں ہوتے۔ ہر سیشن پہلے اسکرین پر پوچھتا ہے۔</string>
+    <string name="trans_member_perm_title">ان فونز کے درمیان اجازتیں اور شیئرنگ</string>
+    <string name="trans_open_notif_settings">اطلاعات کی ترتیبات کھولیں</string>
+    <string name="trans_consent_what_shared">اگر آپ اجازت دیں تو %1$s اس سیشن کے دوران آپ کی اسکرین دیکھ سکتا ہے (اور صرف ریموٹ اسسٹ آن ہونے پر ٹچ کر سکتا ہے)۔ کسی بھی وقت ایک ٹچ سے روکیں۔</string>
+    <string name="trans_no_hidden_access">اسکرین کارڈ اور سسٹم اطلاع کے بغیر پس منظر میں کچھ بھی خفیہ شیئر نہیں ہوتا۔</string>
+    <string name="trans_sharing_prep_check">شروع کرنے سے پہلے شفافیت کی جانچ:</string>
+    <string name="trans_check_gps">مقام کی اجازت تیار ہے</string>
+    <string name="trans_check_notif">شیئرنگ کے دوران سسٹم اسٹیٹس اطلاع نظر آتی رہتی ہے</string>
+    <string name="trans_incoming_sub">اسکرین دیکھنے اور ریموٹ مدد کی درخواست</string>
 </resources>

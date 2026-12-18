@@ -2,31 +2,39 @@ package com.family.remote.support.ui.home
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,18 +53,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.family.remote.support.AssistSetup
+import com.family.remote.support.AssistSetupGuide
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
+import com.family.remote.support.REL_KIND_GUEST
 import com.family.remote.support.ScreenShareEngine
 import com.family.remote.support.ScreenShareService
 import com.family.remote.support.SessionException
@@ -68,64 +81,29 @@ import com.family.remote.support.isNotifGranted
 import com.family.remote.support.localizedMessage
 import com.family.remote.support.readPermChecklist
 import com.family.remote.support.requestBatteryExemption
+import com.family.remote.support.ui.LocalBrandColors
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.BigButton
-import com.family.remote.support.ui.home.LiveRecipientStack
+import com.family.remote.support.ui.components.ConnectionTone
+import com.family.remote.support.ui.components.CountdownChip
 import com.family.remote.support.ui.components.EventBannerHost
 import com.family.remote.support.ui.components.Fmt
-import com.family.remote.support.ui.components.WideOutlinedButton
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
+import com.family.remote.support.ui.components.PipelineNode
+import com.family.remote.support.ui.components.PrimaryPillButton
+import com.family.remote.support.ui.components.SecondaryPillButton
+import com.family.remote.support.ui.components.TransparencyDisclosureCard
+import com.family.remote.support.ui.components.TwoPhoneConnectionCard
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.tickingNow
+import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * ui/home/SessionFlowScreen.kt — v0.53.0 (worklog §100): the SEQUENTIAL
- * FULL-SCREEN session flow — the Owner's architecture directive, verbatim:
- *
- *   "আমি চাই প্রত্যেকটি পারমিশন এর জন্য আলাদা আলাদা উইন্ডো থাকবে।
- *    প্রত্যেকটি উইন্ডো স্ক্রিন এ ফিট থাকবে।"
- *   ("I want a separate window for EACH permission. Every window fits
- *    the screen.")
- *
- * What was wrong (the 7 Nov session): the recipient's path was a pile of
- * cards crammed onto Home + a deep link that landed on the session DETAIL
- * screen (which had NO allow button at all) → the user was forced to press
- * Back, find the consent card on page 1, grant, then navigate forward to
- * the share step again. Permissions also surfaced at the WRONG moment
- * (the wizard fired at pairing time / from status cards, not at the step
- * that actually needs them).
- *
- * This screen is one state machine rendered as ONE WINDOW AT A TIME, each
- * window filling the whole screen (the route is immersive — AppNav hides
- * the top and bottom bars). The fixed frame mirrors the Owner's mental
- * model of "pages 1..5":
- *
- *   Window 1  CONSENT     — the ask itself (Allow & set up / Deny)
- *   Window 2  NOTIFICATIONS — only if missing (auto-skipped otherwise)
- *   Window 3  ASSIST      — the touch-control permission, only if missing
- *   Window 4  BATTERY     — only if missing
- *   Window 5  SHARE / LIVE — the projection consent, then the live status
- *
- * Rules that make it feel right:
- *   • A granted permission NEVER shows its window again (auto-skip).
- *   • Each window re-checks its own permission live (ON_RESUME + a 1.2 s
- *     poll while open — the proven PermissionWizard cadence) and advances
- *     BY ITSELF the moment it turns green. The user never navigates back
- *     to re-grant anything; Back/✕ only ever EXITS the flow.
- *   • Exiting mid-flow loses nothing: the session stays ACTIVE and the
- *     Home tab + session detail host a "Continue setup" launcher that
- *     re-enters exactly where the state machine now stands.
- *
- * Threading/ownership: reads [HomeViewModel]'s ONE listener set (same
- * contract as SessionDetailScreen, incl. the cold-deep-link one-shot
- * [getSession] fill); observes the engine's StateFlows (never starts
- * anything itself except through the same public API the cards used).
- */
-// ═══════════════════════════════════════════════════════════════════
-
-/** The five fixed windows — the Owner's "pages 1..5". */
 private enum class FlowWin(val stepNo: Int) {
     CONSENT(1),
     NOTIF(2),
@@ -135,11 +113,6 @@ private enum class FlowWin(val stepNo: Int) {
     LIVE(5),
 }
 
-/**
- * The flow host. Hosted by AppNav at the immersive route
- * `home/session-flow/{id}`; [onExit] pops back to wherever it was opened
- * from (Home, session detail, or a notification deep link).
- */
 @Composable
 fun SessionFlowScreen(
     sessionId: String,
@@ -151,9 +124,6 @@ fun SessionFlowScreen(
     val context = LocalContext.current
     val ui by vm.ui.collectAsState()
 
-    // Live sets first; a cold deep link falls back to a one-shot read
-    // (same contract as SessionDetailScreen — a notification tap can land
-    // here before any listener ever delivered this id).
     var fetched by remember(sessionId) { mutableStateOf<SessionView?>(null) }
     var fetching by remember(sessionId) { mutableStateOf(false) }
     val session = ui.sessions.firstOrNull { it.id == sessionId }
@@ -170,11 +140,6 @@ fun SessionFlowScreen(
         }
     }
 
-    // ── live permission state: ON_RESUME + per-window refresh (F11 fix) ──
-    // The old 1.2 s poll ran for the WHOLE flow — including the LIVE window,
-    // where no permission can change. Every real permission change flows
-    // through ON_RESUME (grant dialogs / settings return) or a window
-    // transition of this very state machine; both are now covered.
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -187,20 +152,16 @@ fun SessionFlowScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // ── the engine's own truth drives SHARE ↔ LIVE ──
     val engineState by ScreenShareEngine.state.collectAsState()
     val info by ScreenShareEngine.info.collectAsState()
     val frameStats by ScreenShareEngine.frameStats.collectAsState()
     val sharing = engineState !in setOf(ShareState.IDLE, ShareState.ENDED)
 
-    // Assist may be deliberately skipped this round (the honest escape —
-    // the helper can still WATCH, and the LIVE window keeps offering it).
     var assistSkipped by rememberSaveable(sessionId) { mutableStateOf(false) }
 
-    // ── the state machine: which window is on screen RIGHT NOW ──
     val status = session?.status
     val win: FlowWin? = when {
-        session == null -> null // still loading below
+        session == null -> null
         status == "REQUESTED" -> FlowWin.CONSENT
         status == "ACTIVE" -> when {
             sharing -> FlowWin.LIVE
@@ -209,244 +170,296 @@ fun SessionFlowScreen(
             !perms.battery -> FlowWin.BATTERY
             else -> FlowWin.SHARE
         }
-        else -> null // DENIED / EXPIRED / ENDED / CANCELLED → exit below
+        else -> null
     }
 
-    // v2 (F11): re-read the checklist exactly when the state machine moves
-    // to a new window (the binder reads hop to IO — the v0.44.0 pattern).
     LaunchedEffect(win) {
         perms = withContext(Dispatchers.IO) { readPermChecklist(context) }
     }
 
-    // The session is gone (answered elsewhere, ended, timed out) → leave
-    // the flow once; Home shows the honest follow-up state.
     LaunchedEffect(sessionId, status) {
         if (session != null && status != "REQUESTED" && status != "ACTIVE") {
             onExit()
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+    val headerTitle = when (win) {
+        FlowWin.CONSENT -> stringResource(R.string.cons_label)
+        FlowWin.NOTIF -> stringResource(R.string.pw_perm_notif)
+        FlowWin.ASSIST -> stringResource(R.string.pw_perm_assist_title)
+        FlowWin.BATTERY -> stringResource(R.string.pw_perm_battery)
+        FlowWin.SHARE -> stringResource(R.string.sf_share_title)
+        FlowWin.LIVE -> stringResource(R.string.lh_live_title)
+        null -> stringResource(R.string.ra_title)
+    }
+
+    val helperName = session?.let {
+        Nicknames.displayName(context, it.relId, it.helperEmail, it.helperEmail)
+    } ?: stringResource(R.string.conn_partner_phone)
+
+    when {
+        session == null && fetching -> FlowChrome(
+            title = headerTitle,
+            stepNo = null,
+            onOpenRoute = onOpenRoute,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+        session != null && session.helperUid == user.uid -> FlowChrome(
+            title = stringResource(R.string.ra_title),
+            stepNo = null,
+            onClose = onExit,
+            onOpenRoute = onOpenRoute,
+        ) {
+            FlowMessageBody(
+                icon = AppIcons.Headset,
+                title = stringResource(R.string.sf_helper_title),
+                body = stringResource(R.string.sf_helper_body),
+            ) {
+                PrimaryPillButton(
+                    text = stringResource(R.string.btn_return_session),
+                    onClick = { onOpenRoute(AppRoutes.homeSession(session.id)) },
+                )
+            }
+        }
+        session == null || win == null -> FlowChrome(
+            title = stringResource(R.string.ra_title),
+            stepNo = null,
+            onOpenRoute = onOpenRoute,
+        ) {
+            FlowMessageBody(
+                icon = Icons.Filled.Call,
+                title = stringResource(R.string.sess_not_found),
+                body = stringResource(R.string.sess_not_found_h),
+            ) {
+                PrimaryPillButton(
+                    text = stringResource(R.string.cmn_ok),
+                    onClick = onExit,
+                )
+            }
+        }
+        else -> FlowChrome(
+            title = headerTitle,
+            stepNo = win.stepNo,
+            onClose = onExit,
+            onOpenRoute = onOpenRoute,
+        ) {
+            when (win) {
+                FlowWin.CONSENT -> ConsentWindow(
+                    session = session,
+                    helperName = helperName,
+                    vm = vm,
+                )
+                FlowWin.NOTIF -> NotifWindow(helperName = helperName)
+                FlowWin.ASSIST -> AssistWindow(
+                    helperName = helperName,
+                    onSkip = { assistSkipped = true },
+                )
+                FlowWin.BATTERY -> BatteryWindow(helperName = helperName)
+                FlowWin.SHARE -> ShareWindow(session = session, helperName = helperName, user = user)
+                FlowWin.LIVE -> LiveWindow(
+                    session = session,
+                    helperName = helperName,
+                    vm = vm,
+                    info = info,
+                    frameStats = frameStats,
+                    onExit = onExit,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FlowChrome(
+    title: String,
+    stepNo: Int?,
+    onClose: (() -> Unit)? = null,
+    onOpenRoute: (String) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val brand = LocalBrandColors.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
     ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 600.dp),
-            ) {
-                // v2 (F8): the flow's OWN banner slot — the shell suppresses its
-                // banner on immersive routes (by design), which used to make
-                // events during a live flow invisible. The flow still owns its
-                // full-screen permission windows — the banner only ever appears
-                // above them, never inside the projection consent itself.
-                EventBannerHost(
-                    onOpenRoute = onOpenRoute,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(brand.headerStart, brand.headerEnd),
+                    )
                 )
-                Box(modifier = Modifier.weight(1f)) {
-        when {
-            session == null && fetching -> FlowChrome(stepNo = null) {
-                Box(
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                if (stepNo != null) {
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.22f),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sf_step_of, stepNo, 5),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = brand.onHeader,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = brand.onHeader,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (onClose != null) {
+                    IconButton(onClick = onClose) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.cd_exit_flow),
+                            tint = brand.onHeader,
+                        )
+                    }
+                }
+            }
+        }
+
+        Box(
+            contentAlignment = Alignment.TopCenter,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(brand.headerEnd),
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center,
+                        .navigationBarsPadding(),
                 ) {
-                    CircularProgressIndicator()
-                }
-            }
-            session != null && session.helperUid == user.uid -> FlowChrome(stepNo = null, onClose = onExit) {
-                FlowMessageBody(
-                    title = stringResource(R.string.sf_helper_title),
-                    body = stringResource(R.string.sf_helper_body),
-                ) {
-                    BigButton(
-                        text = stringResource(R.string.btn_return_session),
-                        onClick = {
-                            onOpenRoute(
-                                com.family.remote.support.ui.nav.AppRoutes.homeSession(session.id)
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-            session == null || win == null -> FlowChrome(stepNo = null) {
-                FlowMessageBody(
-                    title = stringResource(R.string.sess_not_found),
-                    body = stringResource(R.string.sess_not_found_h),
-                ) {
-                    BigButton(
-                        text = stringResource(R.string.cmn_ok),
-                        onClick = onExit,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-            else -> FlowChrome(
-                stepNo = win.stepNo,
-                onClose = onExit,
-            ) {
-                when (win) {
-                    FlowWin.CONSENT -> ConsentWindow(
-                        session = session,
-                        vm = vm,
-                        onExit = onExit,
-                    )
-                    FlowWin.NOTIF -> NotifWindow()
-                    FlowWin.ASSIST -> AssistWindow(
-                        onSkip = { assistSkipped = true },
-                    )
-                    FlowWin.BATTERY -> BatteryWindow()
-                    FlowWin.SHARE -> ShareWindow(session = session, user = user)
-                    FlowWin.LIVE -> LiveWindow(
-                        session = session,
-                        vm = vm,
-                        info = info,
-                        frameStats = frameStats,
-                        onExit = onExit,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 620.dp),
+                    ) {
+                        EventBannerHost(
+                            onOpenRoute = onOpenRoute,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .widthIn(max = 620.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        content()
+                    }
                 }
             }
         }
-            } // Box (banner slot + flow body)
-        } // Column
-        } // Box (safeDrawing + centered width)
     }
 }
 
-// ── the flow chrome (step chip + optional close) ──────────────────────────
-
-/**
- * Every window shares this frame: a thin top row with the fixed-position
- * step chip ("Step 3 of 5" — granted windows are simply never shown, the
- * number never lies about where you are) and the ✕ that EXITS the flow
- * (Back is never required to PROCEED — only ever to leave).
- */
-@Composable
-private fun FlowChrome(
-    stepNo: Int?,
-    onClose: (() -> Unit)? = null,
-    content: @Composable () -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        ) {
-            if (stepNo != null) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                ) {
-                    Text(
-                        text = stringResource(R.string.sf_step_of, stepNo, 5),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            if (onClose != null) {
-                // v0.59 (usability audit §5): the ✕ EXITS the flow — it is
-                // not "cancel". A dedicated contentDescription so TalkBack
-                // says the true action.
-                IconButton(onClick = onClose) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.cd_exit_flow),
-                    )
-                }
-            }
-        }
-        content()
-    }
-}
-
-/** A centered, scrollable body shared by the simple message windows. */
 @Composable
 private fun FlowMessageBody(
+    icon: ImageVector,
     title: String,
     body: String? = null,
+    headerCard: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
 ) {
+    val brand = LocalBrandColors.current
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(
-            imageVector = Icons.Filled.Call,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(56.dp),
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-        )
-        if (body != null) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+        if (headerCard != null) {
+            headerCard()
         }
-        if (actions != null) {
-            Spacer(modifier = Modifier.height(28.dp))
+
+        WhiteCard(shape = RoundedCornerShape(22.dp)) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(18.dp),
             ) {
-                actions()
+                PastelCircleIcon(
+                    icon = icon,
+                    bgColor = brand.blueBg,
+                    iconTint = brand.blueFg,
+                    size = 64.dp,
+                    iconSize = 32.dp,
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+                if (body != null) {
+                    Text(
+                        text = body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                if (actions != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        actions()
+                    }
+                }
             }
         }
     }
 }
 
-// ── Window 1: CONSENT — the ask itself, full screen ───────────────────────
-
-/**
- * The incoming REQUESTED ask as its OWN window: who asks, the answer
- * window countdown, the guest note, and the two honest buttons. "Allow &
- * set up" grants AND the state machine walks on to the permission windows
- * — one continuous forward path, never a detour back to page 1.
- */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ConsentWindow(
     session: SessionView,
+    helperName: String,
     vm: HomeViewModel,
-    onExit: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val locale = appLocale()
-    val now = tickingNow() // 1 s — the answer window
+    val now = tickingNow()
 
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-
-    val helperName =
-        Nicknames.displayName(context, session.relId, session.helperEmail, session.helperEmail)
     val left = session.respondDeadlineMillis - now
 
     fun act(block: suspend () -> Unit) {
@@ -466,9 +479,37 @@ private fun ConsentWindow(
     }
 
     FlowMessageBody(
-        title = stringResource(R.string.cons_label),
-        body = stringResource(R.string.cons_body, helperName),
+        icon = AppIcons.Headset,
+        title = stringResource(R.string.cons_body, helperName),
+        body = stringResource(R.string.trans_consent_what_shared, helperName),
+        headerCard = {
+            TwoPhoneConnectionCard(
+                leftTitle = helperName,
+                leftRole = stringResource(R.string.conn_role_asking),
+                rightTitle = stringResource(R.string.conn_this_phone),
+                rightRole = stringResource(R.string.conn_role_reviewing),
+                bridgeLabel = stringResource(R.string.conn_bridge_pending),
+                bridgeTone = ConnectionTone.AMBER,
+                leftHighlight = false,
+                directionRight = true,
+                pipelineSteps = listOf(
+                    PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                    PipelineNode(stringResource(R.string.pipe_step_approve), active = true),
+                    PipelineNode(stringResource(R.string.pipe_step_live)),
+                ),
+            )
+        },
     ) {
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            CountdownChip(
+                timeText = Fmt.mmss(left, locale),
+                label = stringResource(R.string.cd_expires),
+                remainingMillis = left,
+            )
+        }
         Text(
             text = session.helperEmail +
                 (if (session.recipientDeviceModel.isNotBlank()) {
@@ -481,14 +522,7 @@ private fun ConsentWindow(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            text = stringResource(R.string.cons_expiry, Fmt.mmss(left, locale)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (session.kind == com.family.remote.support.REL_KIND_GUEST) {
+        if (session.kind == REL_KIND_GUEST) {
             Text(
                 text = stringResource(R.string.cons_guest_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -517,122 +551,147 @@ private fun ConsentWindow(
             loading = busy,
             modifier = Modifier.fillMaxWidth(),
         )
-        WideOutlinedButton(
+        SecondaryPillButton(
             text = stringResource(R.string.btn_deny),
+            danger = true,
             onClick = { act { vm.deny(session.id) } },
             enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
-// ── Window 2: NOTIFICATIONS — own window, only when missing ───────────────
-
-/**
- * Why here and not at pairing time: the ask that JUST arrived is the
- * moment the user understands what notifications are FOR. One tap; the
- * poll sees the grant and the window walks on by itself.
- */
 @Composable
-private fun NotifWindow() {
+private fun NotifWindow(helperName: String) {
+    val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { _ ->
-        // The ON_RESUME observer + the 1.2 s poll advance the window;
-        // nothing else to do here but wait honestly.
-    }
+    ) { _ -> }
 
     FlowMessageBody(
+        icon = Icons.Filled.Notifications,
         title = stringResource(R.string.pw_perm_notif),
         body = stringResource(R.string.pw_perm_notif_desc) + "\n\n" +
             stringResource(R.string.sf_why_now),
+        headerCard = {
+            TwoPhoneConnectionCard(
+                leftTitle = helperName,
+                leftRole = stringResource(R.string.conn_role_asking),
+                rightTitle = stringResource(R.string.conn_this_phone),
+                rightRole = stringResource(R.string.conn_role_reviewing),
+                bridgeLabel = stringResource(R.string.conn_bridge_pending),
+                bridgeTone = ConnectionTone.BLUE,
+                leftHighlight = false,
+                directionRight = true,
+                pipelineSteps = listOf(
+                    PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                    PipelineNode(stringResource(R.string.pipe_step_approve), active = true),
+                    PipelineNode(stringResource(R.string.pipe_step_live)),
+                ),
+            )
+        },
     ) {
-        BigButton(
+        PrimaryPillButton(
             text = stringResource(R.string.pw_allow_btn),
             onClick = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    openFlowNotificationSettings(context)
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
+        )
+        SecondaryPillButton(
+            text = stringResource(R.string.trans_open_notif_settings),
+            onClick = { openFlowNotificationSettings(context) },
         )
     }
 }
 
-// ── Window 3: ASSIST — the touch-control permission, own window ───────────
-
-/**
- * The accessibility gate as its OWN full-screen window: the shared
- * Bengali step guide (the SAME [com.family.remote.support.AssistSetupGuide]
- * the wizard uses — one variant, ever), the honest skip ("the helper can
- * only watch"), and the auto-advance the moment the user returns from
- * Settings with the service on. NO back-and-forth: the window itself is
- * the place the permission belongs.
- */
 @Composable
-private fun AssistWindow(onSkip: () -> Unit) {
+private fun AssistWindow(helperName: String, onSkip: () -> Unit) {
     val context = LocalContext.current
     var guideOpen by remember { mutableStateOf(false) }
 
     FlowMessageBody(
+        icon = AppIcons.Accessibility,
         title = stringResource(R.string.pw_perm_assist_title),
         body = stringResource(R.string.pw_perm_assist_desc) + "\n\n" +
             stringResource(R.string.sf_why_now),
+        headerCard = {
+            TwoPhoneConnectionCard(
+                leftTitle = helperName,
+                leftRole = stringResource(R.string.conn_role_asking),
+                rightTitle = stringResource(R.string.conn_this_phone),
+                rightRole = stringResource(R.string.conn_role_reviewing),
+                bridgeLabel = stringResource(R.string.conn_bridge_pending),
+                bridgeTone = ConnectionTone.BLUE,
+                leftHighlight = false,
+                directionRight = true,
+                pipelineSteps = listOf(
+                    PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                    PipelineNode(stringResource(R.string.pipe_step_approve), active = true),
+                    PipelineNode(stringResource(R.string.pipe_step_live)),
+                ),
+            )
+        },
     ) {
-        BigButton(
+        PrimaryPillButton(
             text = stringResource(R.string.btn_turn_on_assist),
             onClick = { guideOpen = true },
-            modifier = Modifier.fillMaxWidth(),
         )
-        WideOutlinedButton(
+        SecondaryPillButton(
             text = stringResource(R.string.sf_assist_later),
             onClick = onSkip,
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 
     if (guideOpen) {
-        com.family.remote.support.AssistSetupGuide(
+        AssistSetupGuide(
             onDismiss = {
                 guideOpen = false
-                // Returning from Settings re-checks via ON_RESUME + poll;
-                // assist on ⇒ this window is skipped from now on.
-                com.family.remote.support.AssistSetup.isAssistEnabled(context)
+                AssistSetup.isAssistEnabled(context)
             },
         )
     }
 }
 
-// ── Window 4: BATTERY — own window, only when missing ─────────────────────
-
-/** The heartbeats/alerts exemption — same auto-advance contract. */
 @Composable
-private fun BatteryWindow() {
+private fun BatteryWindow(helperName: String) {
     val context = LocalContext.current
     FlowMessageBody(
+        icon = AppIcons.BatteryBolt,
         title = stringResource(R.string.pw_perm_battery),
         body = stringResource(R.string.pw_perm_battery_desc) + "\n\n" +
             stringResource(R.string.sf_why_now),
+        headerCard = {
+            TwoPhoneConnectionCard(
+                leftTitle = helperName,
+                leftRole = stringResource(R.string.conn_role_asking),
+                rightTitle = stringResource(R.string.conn_this_phone),
+                rightRole = stringResource(R.string.conn_role_reviewing),
+                bridgeLabel = stringResource(R.string.conn_bridge_pending),
+                bridgeTone = ConnectionTone.BLUE,
+                leftHighlight = false,
+                directionRight = true,
+                pipelineSteps = listOf(
+                    PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                    PipelineNode(stringResource(R.string.pipe_step_approve), active = true),
+                    PipelineNode(stringResource(R.string.pipe_step_live)),
+                ),
+            )
+        },
     ) {
-        BigButton(
+        PrimaryPillButton(
             text = stringResource(R.string.pw_allow_btn),
             onClick = { requestBatteryExemption(context) },
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
-// ── Window 5a: SHARE — the projection consent, at the step it belongs ─────
-
-/**
- * The one gate Android mandates per session (it can never be
- * pre-granted — the wizard has always said so honestly). It now lives
- * HERE — at window 5, the moment the earlier windows have made it
- * meaningful — not as a button buried mid-scroll on Home.
- */
 @Composable
-private fun ShareWindow(session: SessionView, user: FirebaseUser) {
+private fun ShareWindow(session: SessionView, helperName: String, user: FirebaseUser) {
     val context = LocalContext.current
+    val assistEnabled = remember { AssistSetup.isAssistEnabled(context) }
     val projectionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -645,102 +704,164 @@ private fun ShareWindow(session: SessionView, user: FirebaseUser) {
                 resultCode = result.resultCode,
                 data = result.data!!,
             )
-            // The engine flips to PREPARING → sharing=true → LIVE window.
         }
     }
 
     FlowMessageBody(
+        icon = AppIcons.Smartphone,
         title = stringResource(R.string.sf_share_title),
         body = stringResource(R.string.ss_share_warn),
+        headerCard = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                TwoPhoneConnectionCard(
+                    leftTitle = helperName,
+                    leftRole = stringResource(R.string.conn_role_helping),
+                    rightTitle = stringResource(R.string.conn_this_phone),
+                    rightRole = stringResource(R.string.conn_role_receiving),
+                    bridgeLabel = stringResource(R.string.conn_bridge_pending),
+                    bridgeTone = ConnectionTone.BLUE,
+                    leftHighlight = false,
+                    directionRight = false,
+                    pipelineSteps = listOf(
+                        PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                        PipelineNode(stringResource(R.string.pipe_step_approve), done = true),
+                        PipelineNode(stringResource(R.string.pipe_step_live), active = true),
+                    ),
+                )
+                TransparencyDisclosureCard(
+                    title = stringResource(R.string.trans_title_live),
+                    tone = ConnectionTone.BLUE,
+                    note = stringResource(R.string.trans_no_hidden_access),
+                    badges = {
+                        PermissionStatusPill(
+                            label = stringResource(R.string.trans_screen_capture_note),
+                            icon = AppIcons.ShieldCheck,
+                            tone = ConnectionTone.BLUE,
+                        )
+                        PermissionStatusPill(
+                            label = stringResource(
+                                if (assistEnabled) R.string.trans_touch_on else R.string.trans_touch_watch_only,
+                            ),
+                            icon = AppIcons.Accessibility,
+                            tone = if (assistEnabled) ConnectionTone.GREEN else ConnectionTone.AMBER,
+                        )
+                    },
+                )
+            }
+        },
     ) {
-        BigButton(
+        PrimaryPillButton(
             text = stringResource(R.string.btn_share_screen),
             onClick = {
                 val mpm = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE)
-                    as? MediaProjectionManager ?: return@BigButton
+                    as? MediaProjectionManager ?: return@PrimaryPillButton
                 projectionLauncher.launch(mpm.createScreenCaptureIntent())
             },
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
-// ── Window 5b: LIVE — the live sharing status, full screen ────────────────
-
-/**
- * While sharing: the engine's own status line, the honest self-preview
- * (the SAME [SelfPreview] surface the share card uses), the assist truth
- * with its one-tap fix, the frame stats, Stop sharing (back to window 5a
- * — the state machine does it) and End session.
- */
 @Composable
 private fun LiveWindow(
     session: SessionView,
+    helperName: String,
     vm: HomeViewModel,
     info: String?,
     frameStats: String?,
     onExit: () -> Unit,
 ) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-
-    // (The assist truth + its ON_RESUME refresh live inside
-    // LiveRecipientStack — v2 Phase 8, F3.)
-
-    val helperName =
-        Nicknames.displayName(context, session.relId, session.helperEmail, session.helperEmail)
+    var assistOn by remember { mutableStateOf(AssistSetup.isAssistEnabled(context)) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .background(MaterialTheme.colorScheme.tertiary, CircleShape),
-            )
-            Text(
-                text = stringResource(R.string.loc_fresh_live),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.tertiary,
-            )
-        }
-        Text(
-            text = stringResource(R.string.feed_active_mine, helperName),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-        )
-        // v2 (Phase 8, F3): the ONE live-recipient stack — the same
-        // composable RecipientShareCard renders; this window's third copy
-        // of the stack is gone (audit F3). The assist truth is always
-        // visible here (the ASSIST window was skippable, the truth is not);
-        // the one-tap guide rides showAssistGuide = true.
-        LiveRecipientStack(
-            info = info,
-            frameStats = frameStats,
-            showAssistGuide = true,
-            centered = true,
+        TwoPhoneConnectionCard(
+            leftTitle = helperName,
+            leftRole = stringResource(R.string.conn_role_helping),
+            rightTitle = stringResource(R.string.conn_this_phone),
+            rightRole = stringResource(R.string.conn_role_receiving),
+            bridgeLabel = stringResource(R.string.conn_bridge_live),
+            bridgeTone = ConnectionTone.GREEN,
+            leftHighlight = false,
+            directionRight = false,
+            pipelineSteps = listOf(
+                PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                PipelineNode(stringResource(R.string.pipe_step_approve), done = true),
+                PipelineNode(stringResource(R.string.pipe_step_live), done = true, active = true),
+            ),
         )
 
-        Text(
-            text = stringResource(R.string.sf_live_next),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+        TransparencyDisclosureCard(
+            title = stringResource(R.string.trans_title_live),
+            tone = ConnectionTone.GREEN,
+            note = stringResource(R.string.trans_loc_notif_bar),
+            badges = {
+                PermissionStatusPill(
+                    label = stringResource(R.string.trans_screen_live),
+                    icon = AppIcons.Smartphone,
+                    tone = ConnectionTone.GREEN,
+                )
+                PermissionStatusPill(
+                    label = stringResource(
+                        if (assistOn) R.string.trans_touch_on else R.string.trans_touch_watch_only,
+                    ),
+                    icon = AppIcons.Accessibility,
+                    tone = if (assistOn) ConnectionTone.BLUE else ConnectionTone.AMBER,
+                )
+            },
         )
+
+        WhiteCard(borderColor = brand.greenFg.copy(alpha = 0.3f)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(16.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CheckCircle,
+                        contentDescription = null,
+                        tint = brand.greenFg,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.feed_active_mine, helperName),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = brand.greenFg,
+                    )
+                }
+
+                LiveRecipientStack(
+                    info = info,
+                    frameStats = frameStats,
+                    showAssistGuide = true,
+                    centered = true,
+                    onAssistReadyChanged = { assistOn = it },
+                )
+
+                Text(
+                    text = stringResource(R.string.sf_live_next),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
 
         if (error != null) {
             Surface(
@@ -763,7 +884,7 @@ private fun LiveWindow(
             onClick = { ScreenShareService.stop(context.applicationContext) },
             modifier = Modifier.fillMaxWidth(),
         )
-        WideOutlinedButton(
+        SecondaryPillButton(
             text = stringResource(R.string.btn_end_session),
             danger = true,
             enabled = !busy,
@@ -783,36 +904,65 @@ private fun LiveWindow(
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
-// ── the launcher card (Home + session detail, when NOT sharing) ───────────
-
-/**
- * v0.53.0 — the re-entry door after the flow was exited (or after an ask
- * was allowed the old way): a compact card whose single button walks back
- * INTO the state machine exactly where it stands — granted windows are
- * skipped, so this usually lands straight on the Share window.
- */
 @Composable
 fun SessionFlowLauncher(onOpen: () -> Unit) {
-    com.family.remote.support.ui.components.SectionCard(
-        title = stringResource(R.string.sf_continue_title),
-        icon = Icons.Filled.Call,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = stringResource(R.string.sf_continue_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            BigButton(
+    val brand = LocalBrandColors.current
+    WhiteCard(borderColor = brand.blueFg.copy(alpha = 0.35f)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PastelCircleIcon(
+                    icon = AppIcons.Headset,
+                    bgColor = brand.blueBg,
+                    iconTint = brand.blueFg,
+                    size = 42.dp,
+                    iconSize = 22.dp,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.sf_continue_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(R.string.sf_continue_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            PrimaryPillButton(
                 text = stringResource(R.string.sf_continue_btn),
                 onClick = onOpen,
-                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
+}
+
+private fun openFlowNotificationSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    }
+    val activity = context.unwrapActivity()
+    if (activity != null) {
+        runCatching { activity.startActivity(intent) }
+    } else {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+    }
+}
+
+private tailrec fun Context.unwrapActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.unwrapActivity()
+    else -> null
 }

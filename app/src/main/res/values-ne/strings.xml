@@ -1068,4 +1068,50 @@
     <string name="cd_refresh">रिफ्रेस गर्नुहोस्</string>
     <string name="cd_clear_all">सबै सूचना मेटाउनुहोस्</string>
     <string name="cd_dropdown">परिवार सदस्य बदल्नुहोस्</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">यो फोन</string>
+    <string name="conn_partner_phone">अर्को फोन</string>
+    <string name="conn_role_asking">मद्दत माग्दै</string>
+    <string name="conn_role_reviewing">तपाईंको निर्णय</string>
+    <string name="conn_role_helping">टाढैबाट मद्दत गर्दै</string>
+    <string name="conn_role_receiving">स्क्रिन सेयर हुँदै</string>
+    <string name="conn_role_sharing_loc">स्थान सेयर हुँदै</string>
+    <string name="conn_role_viewing_loc">स्थान हेरिँदै</string>
+    <string name="conn_role_creator">कोड देखाउँछ</string>
+    <string name="conn_role_scanner">स्क्यान वा टाइप गर्छ</string>
+    <string name="conn_bridge_waiting">प्रतीक्षामा</string>
+    <string name="conn_bridge_linked">जोडिएको</string>
+    <string name="conn_bridge_live">अहिले लाइभ</string>
+    <string name="conn_bridge_pending">अनुमति चाहिन्छ</string>
+
+    <string name="pipe_step_request">१. अनुरोध</string>
+    <string name="pipe_step_approve">२. अनुमति</string>
+    <string name="pipe_step_live">३. लाइभ</string>
+    <string name="pipe_pair_create">१. कोड बनाउनुहोस्</string>
+    <string name="pipe_pair_scan">२. स्क्यान / टाइप</string>
+    <string name="pipe_pair_done">३. जोडियो</string>
+
+    <string name="trans_title_live">अहिले स्क्रिनमा सक्रिय छ</string>
+    <string name="trans_loc_active_banner">तपाईंको लाइभ स्थान सेयर भइरहेको छ</string>
+    <string name="trans_loc_recipients_fmt">हेर्न सक्ने: %1$s</string>
+    <string name="trans_loc_notif_bar">स्थिति सूचना सक्रिय · गोप्य रूपमा केही चल्दैन</string>
+    <string name="trans_loc_stop_now">सेयर रोक्नुहोस्</string>
+    <string name="trans_loc_manage">व्यवस्थापन</string>
+    <string name="trans_screen_capture_note">स्क्रिन सेयर गर्न हरेक सत्रमा तपाईंको अनुमति चाहिन्छ</string>
+    <string name="trans_touch_on">रिमोट टच: चालु</string>
+    <string name="trans_touch_watch_only">हेर्ने मात्र (टच बन्द)</string>
+    <string name="trans_screen_live">स्क्रिन भिडियो: लाइभ</string>
+    <string name="trans_screen_off">स्क्रिन भिडियो: प्रतीक्षामा</string>
+    <string name="trans_perm_notif_on">सूचना: चालु</string>
+    <string name="trans_perm_notif_off">सूचना: बन्द</string>
+    <string name="trans_pair_safety_banner">जोडा बनाउँदा फोन मात्र जोडिन्छ — स्क्रिन वा स्थान कहिल्यै गोप्य रूपमा सेयर हुँदैन। हरेक सत्रमा पहिले स्क्रिनमा सोधिन्छ।</string>
+    <string name="trans_member_perm_title">यी फोनहरू बीचको अनुमति र सेयरिङ</string>
+    <string name="trans_open_notif_settings">सूचना सेटिङ्स खोल्नुहोस्</string>
+    <string name="trans_consent_what_shared">तपाईंले अनुमति दिएमा, %1$s ले यो सत्रमा तपाईंको स्क्रिन देख्न सक्नुहुन्छ (र रिमोट असिस्ट चालु भएमा मात्र टच गर्न सक्नुहुन्छ)। १ ट्यापमै जहिले पनि रोक्नुहोस्।</string>
+    <string name="trans_no_hidden_access">स्क्रिन कार्ड र सिस्टम सूचना बिना पृष्ठभूमिमा गोप्य रूपमा केही सेयर हुँदैन।</string>
+    <string name="trans_sharing_prep_check">सुरु गर्नु अघि पारदर्शिता जाँच:</string>
+    <string name="trans_check_gps">स्थान अनुमति तयार छ</string>
+    <string name="trans_check_notif">सेयर भइरहँदा सिस्टम स्थिति सूचना सधैं देखिन्छ</string>
+    <string name="trans_incoming_sub">स्क्रिन हेर्ने र रिमोट मद्दत अनुरोध</string>
 </resources>

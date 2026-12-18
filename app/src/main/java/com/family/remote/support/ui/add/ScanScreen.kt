@@ -2,29 +2,28 @@ package com.family.remote.support.ui.add
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,33 +38,35 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.QrScanDialog
 import com.family.remote.support.R
-import com.family.remote.support.RelationshipView
+import com.family.remote.support.REL_KIND_FAMILY
 import com.family.remote.support.REL_KIND_GUEST
 import com.family.remote.support.RedemptionException
+import com.family.remote.support.RelationshipView
 import com.family.remote.support.describeFirestoreError
+import com.family.remote.support.ui.LocalBrandColors
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.ConnectionTone
 import com.family.remote.support.ui.components.ErrorPanel
-import com.family.remote.support.ui.components.SectionCard
-import com.family.remote.support.ui.components.WideOutlinedButton
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
+import com.family.remote.support.ui.components.PipelineNode
+import com.family.remote.support.ui.components.PrimaryPillButton
+import com.family.remote.support.ui.components.SecondaryPillButton
+import com.family.remote.support.ui.components.TransparencyDisclosureCard
+import com.family.remote.support.ui.components.TwoPhoneConnectionCard
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/**
- * ui/add/ScanScreen.kt — the HELPER side of pairing (W3; FRONTEND_UI_PLAN_BN
- * §2.3): scan the other phone's QR through the existing [QrScanDialog]
- * (CameraX + ML Kit), or type/paste the 32-char code — then the role
- * preview sheet (Phase 12's rs_* contract: what the code will make you,
- * the three feature rows, the honest legacy note), then the one-shot
- * atomic redemption with the 200 ms ✓-pop and the permission-wizard
- * shortcut. Manual entry is imePadding-ed; errors are shown INSIDE the
- * sheet so the code stays editable for a retry.
- */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ScanScreen(
     user: FirebaseUser,
@@ -74,6 +75,7 @@ fun ScanScreen(
     onOpenRoute: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val scope = rememberCoroutineScope()
 
     var scanOpen by rememberSaveable { mutableStateOf(false) }
@@ -89,65 +91,103 @@ fun ScanScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .imePadding()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (redeemed == null) {
-            Text(
-                text = stringResource(R.string.ph_role_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            TwoPhoneConnectionCard(
+                leftTitle = stringResource(R.string.conn_partner_phone),
+                leftRole = stringResource(R.string.conn_role_creator),
+                rightTitle = stringResource(R.string.conn_this_phone),
+                rightRole = stringResource(R.string.conn_role_scanner),
+                bridgeLabel = stringResource(R.string.conn_bridge_waiting),
+                bridgeTone = ConnectionTone.BLUE,
+                leftHighlight = false,
+                directionRight = true,
+                pipelineSteps = listOf(
+                    PipelineNode(stringResource(R.string.pipe_pair_create), done = true),
+                    PipelineNode(stringResource(R.string.pipe_pair_scan), active = true),
+                    PipelineNode(stringResource(R.string.pipe_pair_done)),
+                ),
+                footerNote = stringResource(R.string.ph_role_hint),
             )
 
-            BigButton(
+            PrimaryPillButton(
                 text = stringResource(R.string.btn_scan_short),
+                icon = AppIcons.QrScan,
                 onClick = { scanOpen = true },
-                leading = {
-                    Icon(
-                        imageVector = Icons.Filled.Phone,
-                        contentDescription = null,
+                modifier = Modifier.testTag("scan_camera_button"),
+            )
+
+            WhiteCard {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(16.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        PastelCircleIcon(
+                            icon = AppIcons.Keyboard,
+                            bgColor = brand.blueBg,
+                            iconTint = brand.blueFg,
+                            size = 38.dp,
+                            iconSize = 20.dp,
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.btn_import_code),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = stringResource(R.string.scan_manual_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = manualCode,
+                        onValueChange = { manualCode = it },
+                        label = { Text(stringResource(R.string.ph_code_label)) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("scan_manual_input"),
+                    )
+
+                    SecondaryPillButton(
+                        text = stringResource(R.string.btn_import_code),
+                        icon = AppIcons.Keyboard,
+                        onClick = {
+                            val raw = manualCode.trim()
+                            if (raw.isNotBlank()) {
+                                pendingCode = raw
+                                pendingHint = null
+                                error = null
+                            }
+                        },
+                        enabled = manualCode.isNotBlank(),
+                        modifier = Modifier.testTag("scan_manual_submit_button"),
+                    )
+                }
+            }
+
+            TransparencyDisclosureCard(
+                title = stringResource(R.string.trans_title_live),
+                tone = ConnectionTone.BLUE,
+                note = stringResource(R.string.rs_cancel_note),
+                badges = {
+                    PermissionStatusPill(
+                        label = stringResource(R.string.trans_screen_capture_note),
+                        icon = AppIcons.ShieldCheck,
+                        tone = ConnectionTone.BLUE,
                     )
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("scan_camera_button"),
             )
-
-            // ── the manual fallback (typed / pasted / dictated codes) ──
-            SectionCard(
-                title = stringResource(R.string.btn_import_code),
-                infoText = stringResource(R.string.rs_cancel_note),
-            ) {
-                OutlinedTextField(
-                    value = manualCode,
-                    onValueChange = { manualCode = it },
-                    label = { Text(stringResource(R.string.ph_code_label)) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("scan_manual_input"),
-                )
-                Text(
-                    text = stringResource(R.string.scan_manual_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                WideOutlinedButton(
-                    text = stringResource(R.string.btn_import_code),
-                    onClick = {
-                        val raw = manualCode.trim()
-                        if (raw.isNotBlank()) {
-                            pendingCode = raw
-                            pendingHint = null
-                            error = null
-                        }
-                    },
-                    enabled = manualCode.isNotBlank(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("scan_manual_submit_button"),
-                )
-            }
 
             error?.let {
                 ErrorPanel(message = it)
@@ -161,7 +201,6 @@ fun ScanScreen(
         }
     }
 
-    // ── the camera dialog (existing, unchanged — Phase 5/12 contract) ──
     if (scanOpen) {
         QrScanDialog(
             onCode = { code, kindHint ->
@@ -174,52 +213,64 @@ fun ScanScreen(
         )
     }
 
-    // ── the role-preview sheet (rs_* strings, ×15 locales since v0.28) ──
     pendingCode?.let { code ->
         AlertDialog(
             onDismissRequest = { if (!busy) pendingCode = null },
             title = { Text(stringResource(R.string.rs_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = when (pendingHint) {
                             REL_KIND_GUEST -> stringResource(R.string.rs_you_guest)
-                            com.family.remote.support.REL_KIND_FAMILY ->
-                                stringResource(R.string.rs_you_family)
+                            REL_KIND_FAMILY -> stringResource(R.string.rs_you_family)
                             else -> stringResource(R.string.rs_legacy_note)
                         },
                         style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = when (pendingHint) {
                             REL_KIND_GUEST -> stringResource(R.string.rs_guest_desc)
-                            com.family.remote.support.REL_KIND_FAMILY ->
-                                stringResource(R.string.rs_family_desc)
+                            REL_KIND_FAMILY -> stringResource(R.string.rs_family_desc)
                             else -> stringResource(R.string.rs_verifying)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    // The three feature rows (plan's rs_feat contract).
-                    Text(
-                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_request)),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_perm)),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.rs_bullet, stringResource(R.string.rs_feat_autoend)),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    SelectionContainer {
-                        Text(
-                            text = code,
-                            fontFamily = FontFamily.Monospace,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        PermissionStatusPill(
+                            label = stringResource(R.string.rs_feat_request),
+                            icon = Icons.Filled.Notifications,
+                            tone = ConnectionTone.BLUE,
                         )
+                        PermissionStatusPill(
+                            label = stringResource(R.string.rs_feat_perm),
+                            icon = AppIcons.ShieldCheck,
+                            tone = ConnectionTone.GREEN,
+                        )
+                        PermissionStatusPill(
+                            label = stringResource(R.string.rs_feat_autoend),
+                            icon = Icons.Filled.CheckCircle,
+                            tone = ConnectionTone.SLATE,
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        SelectionContainer {
+                            Text(
+                                text = code,
+                                fontFamily = FontFamily.Monospace,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(10.dp),
+                            )
+                        }
                     }
                     Text(
                         text = stringResource(R.string.rs_check_code),
@@ -236,10 +287,7 @@ fun ScanScreen(
                 }
             },
             confirmButton = {
-                // v0.58 (audit 5.11): dialogs use plain TEXT buttons — a
-                // BigButton inside the confirm slot overflows small
-                // screens; busy disables both buttons instead.
-                androidx.compose.material3.TextButton(
+                TextButton(
                     enabled = !busy,
                     modifier = Modifier.testTag("scan_redeem_confirm_button"),
                     onClick = {
@@ -267,7 +315,7 @@ fun ScanScreen(
                 }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(
+                TextButton(
                     onClick = { if (!busy) pendingCode = null },
                 ) {
                     Text(stringResource(R.string.btn_cancel_plain))
@@ -277,78 +325,94 @@ fun ScanScreen(
     }
 }
 
-/**
- * Success: the 200 ms ✓-pop (plan §1.3), the honest "you can now help …"
- * line (ph_paired_ok), the standing consent rule, and the wizard shortcut.
- */
 @Composable
 private fun RedeemedCard(
     rel: RelationshipView,
     onWizard: () -> Unit,
     onDone: () -> Unit,
 ) {
+    val brand = LocalBrandColors.current
     val shown = animateFloatAsState(
         targetValue = 1f,
         animationSpec = tween(durationMillis = 200),
         label = "redeemed-pop",
     )
-    SectionCard(
-        title = stringResource(R.string.ph_status_paired),
+
+    TwoPhoneConnectionCard(
+        leftTitle = rel.recipientEmail,
+        leftRole = stringResource(R.string.conn_role_creator),
+        rightTitle = stringResource(R.string.conn_this_phone),
+        rightRole = stringResource(R.string.conn_role_scanner),
+        bridgeLabel = stringResource(R.string.conn_bridge_linked),
+        bridgeTone = ConnectionTone.GREEN,
+        leftHighlight = false,
+        bidirectional = rel.kind != REL_KIND_GUEST,
+        pipelineSteps = listOf(
+            PipelineNode(stringResource(R.string.pipe_pair_create), done = true),
+            PipelineNode(stringResource(R.string.pipe_pair_scan), done = true),
+            PipelineNode(stringResource(R.string.pipe_pair_done), done = true),
+        ),
+    )
+
+    WhiteCard(
+        borderColor = brand.greenFg.copy(alpha = 0.35f),
         modifier = Modifier.graphicsLayer {
             scaleX = shown.value
             scaleY = shown.value
             alpha = shown.value
         },
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(18.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.CheckCircle,
-                    contentDescription = stringResource(R.string.ph_status_paired),
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(40.dp),
+            PastelCircleIcon(
+                icon = Icons.Filled.CheckCircle,
+                bgColor = brand.greenBg,
+                iconTint = brand.greenFg,
+                size = 72.dp,
+                iconSize = 40.dp,
+            )
+            Text(
+                text = stringResource(R.string.ph_status_paired),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = brand.greenFg,
+            )
+            Text(
+                text = stringResource(
+                    R.string.ph_paired_ok,
+                    rel.recipientEmail,
+                    rel.recipientDeviceModel,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (rel.kind == REL_KIND_GUEST) {
+                Text(
+                    text = stringResource(R.string.rs_guest_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
                 )
             }
-        }
-        Text(
-            text = stringResource(
-                R.string.ph_paired_ok,
-                rel.recipientEmail,
-                rel.recipientDeviceModel,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (rel.kind == REL_KIND_GUEST) {
             Text(
-                text = stringResource(R.string.rs_guest_note),
+                text = stringResource(R.string.rs_perm_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            BigButton(
+                text = stringResource(R.string.scan_wizard_btn),
+                onClick = onWizard,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            SecondaryPillButton(
+                text = stringResource(R.string.cmn_ok),
+                onClick = onDone,
             )
         }
-        Text(
-            text = stringResource(R.string.rs_perm_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        BigButton(
-            text = stringResource(R.string.scan_wizard_btn),
-            onClick = onWizard,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        WideOutlinedButton(
-            text = stringResource(R.string.cmn_ok),
-            onClick = onDone,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }

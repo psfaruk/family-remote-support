@@ -1,117 +1,197 @@
 package com.family.remote.support.ui.add
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.R
-import com.family.remote.support.ui.components.SectionCard
-import com.family.remote.support.ui.components.WideOutlinedButton
-import com.family.remote.support.ui.components.FeatureCard
-import com.family.remote.support.ui.components.FeatureTone
+import com.family.remote.support.ui.LocalBrandColors
+import com.family.remote.support.ui.components.AppIcons
+import com.family.remote.support.ui.components.ConnectionTone
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
+import com.family.remote.support.ui.components.PipelineNode
+import com.family.remote.support.ui.components.PrimaryPillButton
+import com.family.remote.support.ui.components.TransparencyDisclosureCard
+import com.family.remote.support.ui.components.TwoPhoneConnectionCard
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.nav.AppRoutes
 
-/**
- * ui/add/PairingChooserScreen.kt — the pairing chooser (v0.57.0, worklog
- * §104; the successor of the v0.54.0 "Add Device" tab root).
- *
- * The Owner's reports ("অপশন গুলা সঠিক সিরিয়ালে/জায়গায় দেখায় না", the
- * Owner's "গোছানো সহজ অ্যাপ" directive): pairing is a FLOW, not a
- * destination. What was a whole tab in v0.54–v0.56 — quick actions + the
- * connected list + explainer + two feature cards + scan + legend, seven
- * sections — is now ONE nested screen behind the Family tab's "Add a new
- * phone" button, carrying ONLY the setup choices:
- *
- *   1. the two-ways explainer (ⓘ carries the full text)
- *   2. family-code card  (this phone needs help, permanent link)
- *   3. guest-code card   (temporary 2-hour link)
- *   4. scan/code entry   (the helper side)
- *   5. the kind-badge legend
- *
- * The connected-family list and the Get-help/Give-help tiles that used to
- * render above these are NOT here any more: the list IS the Family tab
- * root, and its rows are the both-ways session entries. This screen needs
- * no user/vm — it only routes into the flow (add/family, add/guest,
- * add/scan).
- */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PairingChooserScreen(
     onBack: () -> Unit,
     onOpenRoute: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val brand = LocalBrandColors.current
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // ── the two-ways explainer (ⓘ carries the full text) ──
-        SectionCard(
-            title = stringResource(R.string.ph_two_ways_title),
-            infoText = stringResource(R.string.ph_two_ways_info),
-        ) {
-            Text(
-                text = stringResource(R.string.ph_role_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        TwoPhoneConnectionCard(
+            leftTitle = stringResource(R.string.conn_this_phone),
+            leftRole = stringResource(R.string.conn_role_creator),
+            rightTitle = stringResource(R.string.conn_partner_phone),
+            rightRole = stringResource(R.string.conn_role_scanner),
+            bridgeLabel = stringResource(R.string.conn_bridge_waiting),
+            bridgeTone = ConnectionTone.BLUE,
+            bidirectional = true,
+            pipelineSteps = listOf(
+                PipelineNode(stringResource(R.string.pipe_pair_create), active = true),
+                PipelineNode(stringResource(R.string.pipe_pair_scan)),
+                PipelineNode(stringResource(R.string.pipe_pair_done)),
+            ),
+            footerNote = stringResource(R.string.ph_role_hint),
+        )
 
-        // v0.58 — the shared FeatureCard (teal-toned family card; the
-        // guest card carries the warm attention tone so temporary access
-        // never looks like permanent family pairing — spec §5.4).
-        FeatureCard(
+        PairingChoiceCard(
             icon = Icons.Filled.Call,
+            iconBg = brand.blueBg,
+            iconFg = brand.blueFg,
             title = stringResource(R.string.ph_add_new_title),
             body = stringResource(R.string.ph_add_new_desc),
+            tag = stringResource(R.string.ph_family_code_title),
             onClick = { onOpenRoute(AppRoutes.ADD_FAMILY) },
             modifier = Modifier.testTag("add_family_card"),
-            tone = FeatureTone.PRIMARY,
-            tag = stringResource(R.string.ph_family_code_title),
         )
 
-        FeatureCard(
+        PairingChoiceCard(
             icon = Icons.Filled.Person,
+            iconBg = brand.amberBg,
+            iconFg = brand.amberFg,
             title = stringResource(R.string.ph_guest_code_title),
             body = stringResource(R.string.ph_guest_code_desc),
+            tag = stringResource(R.string.ph_kind_guest_short),
             onClick = { onOpenRoute(AppRoutes.ADD_GUEST) },
             modifier = Modifier.testTag("add_guest_card"),
-            tone = FeatureTone.ATTENTION,
-            tag = stringResource(R.string.ph_kind_guest_short),
         )
 
-        // ── the helper side: scan / type the other phone's code ──
-        WideOutlinedButton(
+        PrimaryPillButton(
             text = stringResource(R.string.ph_btn_scan),
+            icon = AppIcons.QrScan,
             onClick = { onOpenRoute(AppRoutes.ADD_SCAN) },
             modifier = Modifier.testTag("add_scan_button"),
         )
 
-        SectionCard(title = stringResource(R.string.ph_badge_legend)) {
-            Text(
-                text = stringResource(R.string.ph_family_running),
-                style = MaterialTheme.typography.bodySmall,
+        TransparencyDisclosureCard(
+            title = stringResource(R.string.ph_badge_legend),
+            tone = ConnectionTone.BLUE,
+            note = stringResource(R.string.trans_pair_safety_banner),
+            badges = {
+                PermissionStatusPill(
+                    label = stringResource(R.string.ph_family_running),
+                    icon = AppIcons.FamilyGroup,
+                    tone = ConnectionTone.BLUE,
+                )
+                PermissionStatusPill(
+                    label = stringResource(R.string.ph_guest_running),
+                    icon = Icons.Filled.Person,
+                    tone = ConnectionTone.AMBER,
+                )
+            },
+        )
+    }
+}
+
+@Composable
+private fun PairingChoiceCard(
+    icon: ImageVector,
+    iconBg: Color,
+    iconFg: Color,
+    title: String,
+    body: String,
+    tag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    WhiteCard(
+        shape = RoundedCornerShape(20.dp),
+        borderColor = iconFg.copy(alpha = 0.28f),
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 84.dp)
+                .padding(16.dp),
+        ) {
+            PastelCircleIcon(
+                icon = icon,
+                bgColor = iconBg,
+                iconTint = iconFg,
+                size = 48.dp,
+                iconSize = 24.dp,
             )
-            Text(
-                text = stringResource(R.string.ph_guest_running),
-                style = MaterialTheme.typography.bodySmall,
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = iconBg,
+                ) {
+                    Text(
+                        text = tag,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = iconFg,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
-
-

@@ -16,12 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -68,12 +70,16 @@ import com.family.remote.support.distanceMeters
 import com.family.remote.support.isFirestoreUnreachable
 import com.family.remote.support.readHistoryDay
 import com.family.remote.support.stableDeviceId
+import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.components.AppChip
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LoadingSkeleton
+import com.family.remote.support.ui.components.PastelCircleIcon
 import com.family.remote.support.ui.components.RetryRow
-import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.SecondaryPillButton
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.home.HomeViewModel
 import com.google.firebase.auth.FirebaseUser
@@ -97,6 +103,7 @@ fun HistoryScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val locale = appLocale()
     val scope = rememberCoroutineScope()
     val ui by vm.ui.collectAsState()
@@ -174,21 +181,41 @@ fun HistoryScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!isOwnRoute && rel == null) {
-            EmptyState(
-                icon = Icons.Filled.LocationOn,
-                title = stringResource(R.string.fam_not_found),
-                body = stringResource(R.string.fam_not_found_h),
-            )
+            WhiteCard {
+                EmptyState(
+                    icon = Icons.Filled.LocationOn,
+                    title = stringResource(R.string.fam_not_found),
+                    body = stringResource(R.string.fam_not_found_h),
+                )
+            }
         } else {
-            Text(
-                text = stringResource(R.string.hist_ret, name),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = stringResource(R.string.hist_purge_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            WhiteCard(shape = RoundedCornerShape(18.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(14.dp),
+                ) {
+                    PastelCircleIcon(
+                        icon = AppIcons.History,
+                        bgColor = brand.blueBg,
+                        iconTint = brand.blueFg,
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(R.string.hist_ret, name),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = stringResource(R.string.hist_purge_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -215,34 +242,61 @@ fun HistoryScreen(
                     onRetry = { readRetry++ },
                 )
                 records == null -> LoadingSkeleton(rows = 5)
-                records!!.isEmpty() -> EmptyState(
-                    icon = Icons.Filled.LocationOn,
-                    title = stringResource(R.string.hist_none),
-                    body = stringResource(R.string.hist_empty_scope_hint),
-                )
+                records!!.isEmpty() -> WhiteCard {
+                    EmptyState(
+                        icon = Icons.Filled.LocationOn,
+                        title = stringResource(R.string.hist_none),
+                        body = stringResource(R.string.hist_empty_scope_hint),
+                    )
+                }
                 else -> {
                     val list = records!!.sortedBy { it.recordedAtMillis }
-                    SectionCard(
-                        title = stringResource(R.string.hist_map_title),
-                        icon = Icons.Filled.LocationOn,
-                    ) {
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            border = BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(230.dp)
-                                .testTag("history_route_map"),
+                    WhiteCard(shape = RoundedCornerShape(22.dp)) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.padding(14.dp),
                         ) {
-                            HistoryRouteMap(records = list, locale = locale)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                PastelCircleIcon(
+                                    icon = Icons.Filled.LocationOn,
+                                    bgColor = brand.blueBg,
+                                    iconTint = brand.blueFg,
+                                    size = 36.dp,
+                                    iconSize = 18.dp,
+                                )
+                                Text(
+                                    text = stringResource(R.string.hist_map_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                border = BorderStroke(1.dp, brand.cardBorder),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(230.dp)
+                                    .testTag("history_route_map"),
+                            ) {
+                                HistoryRouteMap(records = list, locale = locale)
+                            }
                         }
                     }
                     JourneySummaryCard(list, locale)
-                    SectionCard(title = stringResource(R.string.hist_title)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    WhiteCard(shape = RoundedCornerShape(22.dp)) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(16.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.hist_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            HorizontalDivider(color = brand.cardBorder)
                             list.forEach { record ->
                                 Text(
                                     text = Fmt.clockTime(record.recordedAtMillis, locale) +
@@ -258,25 +312,23 @@ fun HistoryScreen(
             }
 
             if (ownData && records?.isNotEmpty() == true) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SecondaryPillButton(
+                        text = stringResource(R.string.del_scope_today),
+                        danger = true,
                         onClick = { deleteAll = false; deleteAsk = true },
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 48.dp)
                             .testTag("history_delete_day_button"),
-                    ) {
-                        Text(stringResource(R.string.del_scope_today))
-                    }
-                    OutlinedButton(
+                    )
+                    SecondaryPillButton(
+                        text = stringResource(R.string.del_scope_all),
+                        danger = true,
                         onClick = { deleteAll = true; deleteAsk = true },
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 48.dp)
                             .testTag("history_delete_all_button"),
-                    ) {
-                        Text(stringResource(R.string.del_scope_all))
-                    }
+                    )
                 }
             }
             if (deleting) {
@@ -495,8 +547,30 @@ private fun JourneySummaryCard(
     records: List<LocationHistoryRecord>,
     locale: Locale,
 ) {
-    SectionCard(title = stringResource(R.string.hist_title)) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val brand = LocalBrandColors.current
+    WhiteCard(shape = RoundedCornerShape(22.dp)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                PastelCircleIcon(
+                    icon = AppIcons.History,
+                    bgColor = brand.greenBg,
+                    iconTint = brand.greenFg,
+                    size = 36.dp,
+                    iconSize = 18.dp,
+                )
+                Text(
+                    text = stringResource(R.string.hist_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            HorizontalDivider(color = brand.cardBorder)
             Text(
                 text = stringResource(R.string.hist_sum_points, records.size),
                 style = MaterialTheme.typography.bodyMedium,

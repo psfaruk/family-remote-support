@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,45 +14,64 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.family.remote.support.LocationSharingPrefs
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
 import com.family.remote.support.REL_KIND_GUEST
+import com.family.remote.support.RelationshipView
 import com.family.remote.support.ServerClock
 import com.family.remote.support.SessionException
 import com.family.remote.support.describeFirestoreError
+import com.family.remote.support.grantLocationAuthorizations
+import com.family.remote.support.isNotifGranted
 import com.family.remote.support.localizedMessage
+import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.components.AppChip
+import com.family.remote.support.ui.components.AppIcons
+import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.ConnectionTone
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.KindChip
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PermissionStatusPill
 import com.family.remote.support.ui.components.PresenceBadge
-import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PresenceKind
 import com.family.remote.support.ui.components.SettingsTile
+import com.family.remote.support.ui.components.TransparencyDisclosureCard
+import com.family.remote.support.ui.components.TwoPhoneConnectionCard
+import com.family.remote.support.ui.components.WhiteCard
+import com.family.remote.support.ui.components.presenceKind
 import com.family.remote.support.ui.components.tickingNow
 import com.family.remote.support.ui.home.HomeViewModel
 import com.family.remote.support.ui.nav.AppRoutes
@@ -59,6 +79,7 @@ import com.google.firebase.auth.FirebaseUser
 import java.util.Calendar
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MemberDetailScreen(
     user: FirebaseUser,
@@ -69,11 +90,15 @@ fun MemberDetailScreen(
 ) {
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val scope = rememberCoroutineScope()
 
     val rel = ui.rels.firstOrNull { it.id == relId }
     val counterpart = rel?.let {
         if (it.helperUid == user.uid) it.recipientEmail else it.helperEmail
+    } ?: ""
+    val counterpartUid = rel?.let {
+        if (it.helperUid == user.uid) it.recipientUid else it.helperUid
     } ?: ""
     val name = Nicknames.displayName(context, relId, counterpart, counterpart)
 
@@ -84,6 +109,7 @@ fun MemberDetailScreen(
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
     var revokeTyped by rememberSaveable { mutableStateOf("") }
     var grantOpen by rememberSaveable { mutableStateOf(false) }
+    var grantTick by remember { mutableIntStateOf(0) }
 
     fun act(block: suspend () -> Unit) {
         if (busy) return
@@ -107,8 +133,8 @@ fun MemberDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (rel == null) {
             EmptyState(
@@ -120,15 +146,93 @@ fun MemberDetailScreen(
             val usable = rel.status == "ACTIVE" && rel.guestLive
             val now = if (rel.kind == REL_KIND_GUEST) tickingNow(30_000L)
             else remember { ServerClock.now() }
+            val rightOnline = presenceKind(
+                ui.presence[rel.id]?.heartbeatAtMillis ?: 0L,
+                now,
+            ) == PresenceKind.ONLINE
 
-            SectionCard(
-                title = stringResource(R.string.md_conn_title),
-                icon = Icons.Filled.Phone,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val locSharingToMember = remember(grantTick, counterpartUid) {
+                LocationSharingPrefs.isSharingEnabled(context) &&
+                    LocationSharingPrefs.authzRecipients(context).any { it.first == counterpartUid }
+            }
+            val notifOk = remember(grantTick) { isNotifGranted(context) }
+
+            TwoPhoneConnectionCard(
+                leftTitle = stringResource(R.string.conn_this_phone),
+                leftRole = stringResource(
+                    if (rel.helperUid == user.uid) R.string.conn_role_helping else R.string.conn_role_receiving,
+                ),
+                rightTitle = name,
+                rightRole = stringResource(
+                    if (rel.helperUid == user.uid) R.string.conn_role_receiving else R.string.conn_role_helping,
+                ),
+                bridgeLabel = if (usable) {
+                    stringResource(R.string.conn_bridge_linked)
+                } else {
+                    stringResource(R.string.md_expired)
+                },
+                bridgeTone = if (usable) ConnectionTone.GREEN else ConnectionTone.AMBER,
+                rightOnline = rightOnline,
+                bidirectional = rel.kind != REL_KIND_GUEST,
+                directionRight = rel.helperUid == user.uid,
+                footerNote = stringResource(
+                    if (usable) R.string.rel_always_permission else R.string.md_ask_disabled,
+                ),
+            )
+
+            TransparencyDisclosureCard(
+                title = stringResource(R.string.trans_member_perm_title),
+                tone = if (locSharingToMember) ConnectionTone.GREEN else ConnectionTone.BLUE,
+                note = stringResource(R.string.trans_no_hidden_access),
+                badges = {
+                    PermissionStatusPill(
+                        label = stringResource(
+                            if (locSharingToMember) R.string.loc_priv_receives else R.string.loc_share_stop,
+                        ),
+                        icon = Icons.Filled.LocationOn,
+                        tone = if (locSharingToMember) ConnectionTone.GREEN else ConnectionTone.SLATE,
+                    )
+                    PermissionStatusPill(
+                        label = stringResource(R.string.trans_screen_capture_note),
+                        icon = AppIcons.Headset,
+                        tone = ConnectionTone.BLUE,
+                    )
+                    PermissionStatusPill(
+                        label = stringResource(
+                            if (notifOk) R.string.trans_perm_notif_on else R.string.trans_perm_notif_off,
+                        ),
+                        icon = Icons.Filled.Notifications,
+                        tone = if (notifOk) ConnectionTone.GREEN else ConnectionTone.AMBER,
+                    )
+                },
+            )
+
+            WhiteCard {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(16.dp),
+                ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        PastelCircleIcon(
+                            icon = Icons.Filled.Phone,
+                            bgColor = brand.blueBg,
+                            iconTint = brand.blueFg,
+                            size = 38.dp,
+                            iconSize = 20.dp,
+                        )
+                        Text(
+                            text = stringResource(R.string.md_conn_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         PresenceBadge(presence = ui.presence[rel.id], now = now)
                         KindChip(
@@ -167,15 +271,31 @@ fun MemberDetailScreen(
                             name
                         },
                     )
+                    HorizontalDivider(color = brand.cardBorder)
                     NicknameRow(relId = rel.id, current = Nicknames.get(context, rel.id))
                 }
             }
 
-            SectionCard(
-                title = stringResource(R.string.md_actions_title),
-                icon = Icons.Filled.Favorite,
-            ) {
-                Column {
+            WhiteCard {
+                Column(modifier = Modifier.padding(10.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                    ) {
+                        PastelCircleIcon(
+                            icon = AppIcons.FamilyGroup,
+                            bgColor = brand.purpleBg,
+                            iconTint = brand.purpleFg,
+                            size = 38.dp,
+                            iconSize = 20.dp,
+                        )
+                        Text(
+                            text = stringResource(R.string.md_actions_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                     if (usable) {
                         SettingsTile(
                             title = stringResource(R.string.md_view_location),
@@ -184,6 +304,7 @@ fun MemberDetailScreen(
                             onClick = { onOpenRoute(AppRoutes.trackingDetail(rel.id)) },
                             modifier = Modifier.testTag("member_view_location_tile"),
                         )
+                        HorizontalDivider(color = brand.cardBorder)
                     }
                     if (usable && (rel.recipientUid == user.uid || rel.kind != REL_KIND_GUEST)) {
                         SettingsTile(
@@ -193,6 +314,7 @@ fun MemberDetailScreen(
                             onClick = { grantOpen = true },
                             modifier = Modifier.testTag("member_grant_location_tile"),
                         )
+                        HorizontalDivider(color = brand.cardBorder)
                     }
                     if (rel.helperUid == user.uid || rel.kind != REL_KIND_GUEST) {
                         SettingsTile(
@@ -215,6 +337,7 @@ fun MemberDetailScreen(
                             },
                             modifier = Modifier.testTag("member_ask_session_tile"),
                         )
+                        HorizontalDivider(color = brand.cardBorder)
                     }
                     if (rel.kind == REL_KIND_GUEST) {
                         if (usable) {
@@ -315,6 +438,7 @@ fun MemberDetailScreen(
             onDismiss = { grantOpen = false },
             onGranted = {
                 grantOpen = false
+                grantTick++
                 notice = context.getString(R.string.md_grant_done)
             },
         )
@@ -367,7 +491,7 @@ private fun NicknameRow(relId: String, current: String?) {
                 .fillMaxWidth()
                 .testTag("member_nickname_input"),
         )
-        com.family.remote.support.ui.components.BigButton(
+        BigButton(
             text = stringResource(R.string.nick_save),
             onClick = {
                 Nicknames.set(context, relId, value)
@@ -390,7 +514,7 @@ private fun NicknameRow(relId: String, current: String?) {
 
 @Composable
 private fun Surface3Notice(text: String) {
-    androidx.compose.material3.Surface(
+    Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.tertiaryContainer,
         modifier = Modifier.fillMaxWidth(),
@@ -406,7 +530,7 @@ private fun Surface3Notice(text: String) {
 
 @Composable
 private fun Surface3Error(text: String) {
-    androidx.compose.material3.Surface(
+    Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.errorContainer,
         modifier = Modifier.fillMaxWidth(),
@@ -425,7 +549,7 @@ private const val REVOKE_WORD = "REMOVE"
 @Composable
 private fun LocationGrantDialog(
     myUid: String,
-    rel: com.family.remote.support.RelationshipView,
+    rel: RelationshipView,
     onDismiss: () -> Unit,
     onGranted: () -> Unit,
 ) {
@@ -513,7 +637,7 @@ private fun LocationGrantDialog(
                     } else {
                         LocationSharingPrefs.RETENTION_NONE
                     }
-                    com.family.remote.support.grantLocationAuthorizations(
+                    grantLocationAuthorizations(
                         context = context,
                         recipients = listOf(counterpartUid to rel.kind),
                         scopeKind = scope,
@@ -553,14 +677,14 @@ private fun GrantScopeRow(
 ) {
     Column {
         Row(
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clickable { pick(kind) },
         ) {
-            androidx.compose.material3.RadioButton(selected = current == kind, onClick = null)
+            RadioButton(selected = current == kind, onClick = null)
             Text(
                 text = stringResource(titleRes),
                 style = MaterialTheme.typography.bodyLarge,

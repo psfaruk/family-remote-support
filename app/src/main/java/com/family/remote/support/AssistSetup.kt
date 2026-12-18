@@ -71,19 +71,42 @@ object AssistSetup {
      * plain maze list).
      */
     fun openAssistSettings(context: Context) {
-        try {
-            val i = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        val highlighted = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
             val args = Bundle().apply {
                 putString(":settings:fragment_args_key", flatString(context))
             }
-            i.putExtra(":settings:show_fragment_args", args)
-            context.startActivity(i)
-        } catch (_: Exception) {
+            putExtra(":settings:show_fragment_args", args)
+        }
+        val activity = unwrapActivity(context)
+        if (activity != null) {
             try {
-                context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                activity.startActivity(highlighted)
+                return
             } catch (_: Exception) {
-                // nothing else we can do from here
+            }
+            try {
+                activity.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } catch (_: Exception) {
+            }
+        } else {
+            try {
+                context.startActivity(highlighted.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (_: Exception) {
+            }
+            try {
+                context.startActivity(
+                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (_: Exception) {
             }
         }
+    }
+
+    private tailrec fun unwrapActivity(context: Context): android.app.Activity? = when (context) {
+        is android.app.Activity -> context
+        is android.content.ContextWrapper -> unwrapActivity(context.baseContext)
+        else -> null
     }
 }

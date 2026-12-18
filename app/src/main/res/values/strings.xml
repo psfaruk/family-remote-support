@@ -1137,4 +1137,50 @@
     <string name="cd_refresh">Refresh</string>
     <string name="cd_clear_all">Clear all notifications</string>
     <string name="cd_dropdown">Switch family member</string>
+
+    <!-- Two-phone connection & on-screen transparency UI strings -->
+    <string name="conn_this_phone">This Phone</string>
+    <string name="conn_partner_phone">Other Phone</string>
+    <string name="conn_role_asking">Asking to help</string>
+    <string name="conn_role_reviewing">Your decision</string>
+    <string name="conn_role_helping">Helping remotely</string>
+    <string name="conn_role_receiving">Sharing screen</string>
+    <string name="conn_role_sharing_loc">Sharing location</string>
+    <string name="conn_role_viewing_loc">Viewing location</string>
+    <string name="conn_role_creator">Shows code</string>
+    <string name="conn_role_scanner">Scans or enters</string>
+    <string name="conn_bridge_waiting">Waiting</string>
+    <string name="conn_bridge_linked">Connected</string>
+    <string name="conn_bridge_live">Live now</string>
+    <string name="conn_bridge_pending">Needs permission</string>
+
+    <string name="pipe_step_request">1. Request</string>
+    <string name="pipe_step_approve">2. Permission</string>
+    <string name="pipe_step_live">3. Live</string>
+    <string name="pipe_pair_create">1. Create Code</string>
+    <string name="pipe_pair_scan">2. Scan / Enter</string>
+    <string name="pipe_pair_done">3. Linked</string>
+
+    <string name="trans_title_live">Active on screen right now</string>
+    <string name="trans_loc_active_banner">Your live location is sharing</string>
+    <string name="trans_loc_recipients_fmt">Visible to: %1$s</string>
+    <string name="trans_loc_notif_bar">Status notification active · Nothing runs secretly</string>
+    <string name="trans_loc_stop_now">Stop Sharing</string>
+    <string name="trans_loc_manage">Manage</string>
+    <string name="trans_screen_capture_note">Screen capture asks for your tap every session</string>
+    <string name="trans_touch_on">Remote Touch: ON</string>
+    <string name="trans_touch_watch_only">Watch Only (Touch OFF)</string>
+    <string name="trans_screen_live">Screen Video: LIVE</string>
+    <string name="trans_screen_off">Screen Video: Standby</string>
+    <string name="trans_perm_notif_on">Alerts: ON</string>
+    <string name="trans_perm_notif_off">Alerts: OFF</string>
+    <string name="trans_pair_safety_banner">Pairing only links phones — screen video and location never share silently. Every session asks on screen first.</string>
+    <string name="trans_member_perm_title">Permissions &amp; sharing between these phones</string>
+    <string name="trans_open_notif_settings">Open Notification Settings</string>
+    <string name="trans_consent_what_shared">If you allow, %1$s can view your screen during this session (and tap only if Remote Assist is turned on). Stop anytime with 1 tap.</string>
+    <string name="trans_no_hidden_access">Nothing shares silently in the background without an on-screen status card and system notification.</string>
+    <string name="trans_sharing_prep_check">Transparency check before starting:</string>
+    <string name="trans_check_gps">Location permission ready</string>
+    <string name="trans_check_notif">System status notification stays visible while sharing</string>
+    <string name="trans_incoming_sub">Screen view &amp; remote support request</string>
 </resources>

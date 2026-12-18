@@ -791,7 +791,7 @@ private fun IncomingAskPopup(
     val left = session.respondDeadlineMillis - now
 
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
         shadowElevation = 10.dp,
@@ -799,6 +799,7 @@ private fun IncomingAskPopup(
             .fillMaxWidth()
             .testTag("incoming_ask_popup"),
     ) {
+        val brand = LocalBrandColors.current
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -807,20 +808,30 @@ private fun IncomingAskPopup(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Call,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
+                PastelCircleIcon(
+                    icon = AppIcons.Headset,
+                    bgColor = brand.blueBg,
+                    iconTint = brand.blueFg,
+                    size = 42.dp,
+                    iconSize = 22.dp,
                 )
-                Text(
-                    text = stringResource(R.string.cons_body, helperName),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.cons_body, helperName),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(R.string.trans_incoming_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 CountdownChip(
                     timeText = Fmt.mmss(left, locale),
                     label = stringResource(R.string.cd_expires),
