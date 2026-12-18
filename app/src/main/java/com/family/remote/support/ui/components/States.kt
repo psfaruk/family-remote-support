@@ -110,8 +110,8 @@ fun EmptyState(
  */
 @Composable
 fun LoadingSkeleton(
-    rows: Int = 3,
     modifier: Modifier = Modifier,
+    rows: Int = 3,
 ) {
     val transition = rememberInfiniteTransition(label = "skeleton")
     val alpha by transition.animateFloat(
@@ -150,8 +150,8 @@ fun LoadingSkeleton(
 @Composable
 fun ErrorPanel(
     message: String,
-    onRetry: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,

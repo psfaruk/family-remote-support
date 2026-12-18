@@ -979,4 +979,92 @@
     <string name="ss_qmode_saver_desc">Membatasi video pada 600 kbps untuk menghemat data seluler.</string>
     <string name="ss_type_open">Ketik</string>
     <string name="hist_map_title">Rute perjalanan</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">Halo, %1$s!</string>
+    <string name="home_hero_safe">Keluarga Anda aman &amp; terhubung</string>
+    <string name="home_stat_devices">Perangkat</string>
+    <string name="home_stat_online">Online</string>
+    <string name="home_stat_offline">Offline</string>
+    <string name="home_my_devices">Perangkat Saya</string>
+    <string name="home_quick_actions">Aksi Cepat</string>
+    <string name="home_recent_activity">Aktivitas Terbaru</string>
+    <string name="home_live_location">Lokasi\nLangsung</string>
+    <string name="home_remote_assist">Bantuan\nJarak Jauh</string>
+    <string name="home_view_all">Lihat Semua</string>
+    <string name="home_menu_title">Menu Cepat</string>
+
+    <string name="fam_devices_title">Perangkat Keluarga</string>
+    <string name="fam_connect_new">Hubungkan\nPerangkat Baru</string>
+    <string name="fam_family_or_guest">Keluarga atau Tamu</string>
+    <string name="fam_scan_qr">Pindai Kode QR</string>
+    <string name="fam_enter_code">Masukkan Kode Pemasangan</string>
+    <string name="fam_my_devices">Perangkat Keluarga Saya</string>
+    <string name="fam_trusted">Tepercaya</string>
+    <string name="fam_limited_access">Akses Terbatas</string>
+    <string name="fam_code_choice_title">Hubungkan dengan kode pemasangan</string>
+    <string name="fam_code_choice_enter">Masukkan kode pasangan</string>
+    <string name="fam_code_choice_create">Buat kode untuk ponsel saya</string>
+
+    <string name="loc_live_title">Lokasi Langsung</string>
+    <string name="loc_accuracy_label">Akurasi</string>
+    <string name="loc_accuracy_meters">± %1$d m</string>
+    <string name="loc_view_history">Lihat Riwayat Lokasi</string>
+    <string name="loc_last_updated_label">Terakhir Diperbarui</string>
+    <string name="loc_pick_member">Pilih perangkat keluarga</string>
+
+    <string name="ra_title">Bantuan Jarak Jauh</string>
+    <string name="ra_hero_title">Bantu Keluarga dari Jarak Jauh</string>
+    <string name="ra_hero_sub">Kontrol ponsel mereka, selesaikan masalah, dan berikan dukungan.</string>
+    <string name="ra_start_btn">Mulai Bantuan Jarak Jauh</string>
+    <string name="ra_feat_secure">Aman &amp; Pribadi</string>
+    <string name="ra_feat_permission">Dengan Izin Anda</string>
+    <string name="ra_feat_control">Kontrol Penuh</string>
+    <string name="ra_pick_device">Pilih perangkat untuk dibantu</string>
+    <string name="ra_no_devices">Pasangkan perangkat keluarga terlebih dahulu untuk memulai bantuan.</string>
+
+    <string name="perm_center_title">Pusat Izin</string>
+    <string name="perm_center_heading">Aktifkan izin berikut untuk\npengalaman lebih baik</string>
+    <string name="perm_notif_sub">Terima peringatan penting</string>
+    <string name="perm_camera_sub">Untuk bantuan &amp; pindai QR</string>
+    <string name="perm_location_title">Lokasi</string>
+    <string name="perm_location_sub">Bagikan lokasi langsung</string>
+    <string name="perm_access_title">Aksesibilitas</string>
+    <string name="perm_access_sub">Untuk berbagi layar &amp; kontrol</string>
+    <string name="perm_battery_title">Optimasi Baterai</string>
+    <string name="perm_battery_sub">Jaga peringatan &amp; lokasi tetap andal</string>
+    <string name="perm_granted_pill">Diizinkan</string>
+    <string name="perm_allow_pill">Izinkan</string>
+    <string name="perm_footer_note">Anda dapat mengubah izin ini kapan saja di Pengaturan.</string>
+
+    <string name="notif_tab_all">Semua (%1$d)</string>
+    <string name="notif_tab_important">Penting</string>
+    <string name="notif_tab_system">Sistem</string>
+    <string name="notif_caught_up">Anda sudah membaca semua!</string>
+    <string name="notif_desc_location">Aktivitas lokasi diperbarui</string>
+    <string name="notif_desc_connection">Pembaruan perangkat &amp; koneksi</string>
+    <string name="notif_desc_security">Peringatan keamanan &amp; izin</string>
+    <string name="notif_desc_assist">Aktivitas sesi bantuan jarak jauh</string>
+    <string name="notif_desc_system">Pembaruan status aplikasi &amp; perangkat</string>
+
+    <string name="set_row_account">Akun &amp; Profil</string>
+    <string name="set_row_privacy">Privasi &amp; Keamanan</string>
+    <string name="set_row_permissions">Izin Aplikasi</string>
+    <string name="set_row_notifications">Pengaturan Notifikasi</string>
+    <string name="set_row_remote_assist">Pengaturan Bantuan Jarak Jauh</string>
+    <string name="set_row_location">Pengaturan Lokasi</string>
+    <string name="set_row_language">Bahasa</string>
+    <string name="set_row_theme">Tema</string>
+    <string name="set_row_help">Bantuan &amp; Dukungan</string>
+    <string name="set_row_about">Tentang Aplikasi</string>
+    <string name="set_logout">Keluar</string>
+    <string name="set_open_sys_notif">Buka pengaturan notifikasi Android</string>
+    <string name="set_open_loc_tab">Buka Lokasi Langsung &amp; Berbagi</string>
+
+    <string name="splash_tagline">Tetap Terhubung • Tetap Aman</string>
+    <string name="splash_connecting">Menghubungkan keluarga Anda…</string>
+    <string name="cd_menu">Buka menu navigasi</string>
+    <string name="cd_refresh">Muat ulang</string>
+    <string name="cd_clear_all">Hapus semua notifikasi</string>
+    <string name="cd_dropdown">Ganti anggota keluarga</string>
 </resources>

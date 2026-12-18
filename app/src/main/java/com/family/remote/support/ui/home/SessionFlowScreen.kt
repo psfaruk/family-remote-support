@@ -3,6 +3,7 @@ package com.family.remote.support.ui.home
 import android.app.Activity
 import android.content.Context
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -549,9 +550,9 @@ private fun NotifWindow() {
         BigButton(
             text = stringResource(R.string.pw_allow_btn),
             onClick = {
-                // SDK < 33 is granted by definition — this window only
-                // exists when isNotifGranted() said otherwise (33+).
-                launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
             },
             modifier = Modifier.fillMaxWidth(),
         )

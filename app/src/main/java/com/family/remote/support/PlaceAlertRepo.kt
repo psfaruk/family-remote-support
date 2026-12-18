@@ -385,15 +385,13 @@ object PlaceAlertNotifier {
         val lc = LangPrefBus.wrap(context)
         val manager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    lc.getString(R.string.place_notif_channel_name),
-                    NotificationManager.IMPORTANCE_DEFAULT
-                )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_ID,
+                lc.getString(R.string.place_notif_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
             )
-        }
+        )
         for (event in events) {
             // v0.45.0 (audit P4): tapping lands on the Tracking tab (the
             // map with the place's member pin), not a bare Home drop.

@@ -3,17 +3,19 @@ package com.family.remote.support.ui.tracking
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +33,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -41,6 +45,10 @@ import com.family.remote.support.LiveLocationView
 import com.family.remote.support.LocFreshness
 import com.family.remote.support.R
 import com.family.remote.support.locationFreshnessKind
+import com.family.remote.support.ui.LocalBrandColors
+import com.family.remote.support.ui.components.AppIcons
+import com.family.remote.support.ui.components.Fmt
+import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.relTime
 import com.family.remote.support.ui.components.tickingNow
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -51,9 +59,9 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
 
 /**
- * ui/tracking/TrackingMap.kt — Real OSMDroid live map surface with GPS
- * accuracy ring, live ticking freshness status, reactive network check,
- * and honest waiting overlay when no coordinate has arrived yet.
+ * Real OSMDroid live map surface styled to match the Live Location reference:
+ * floating white Last Updated pill, circular white recenter crosshair button,
+ * and stacked white +/- zoom pill in bottom-right.
  */
 @Composable
 fun TrackingMap(
@@ -62,6 +70,8 @@ fun TrackingMap(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val locale = appLocale()
+    val brand = LocalBrandColors.current
     val now = tickingNow(30_000L)
     val freshness = locationFreshnessKind(live?.updatedAtMillis ?: 0L, now)
 
@@ -81,7 +91,6 @@ fun TrackingMap(
     val ringFill = ringColor.copy(alpha = 0.14f).toArgb()
     val ringStroke = ringColor.copy(alpha = 0.45f).toArgb()
 
-    // Reactive network check so offline banner clears automatically on reconnect.
     var online by remember {
         mutableStateOf(
             context.getSystemService(ConnectivityManager::class.java)?.let { cm ->
@@ -166,53 +175,105 @@ fun TrackingMap(
             },
         )
 
+        // Bottom-right controls matching Image 2 (recenter circle above +/- white pill)
         Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(8.dp),
+                .align(Alignment.BottomEnd)
+                .padding(end = 12.dp, bottom = 14.dp),
         ) {
-            MapGlyphButton(
-                glyph = "+",
-                label = stringResource(R.string.cd_map_zoom_in),
-                onClick = { mapRef?.controller?.zoomIn() },
-            )
-            MapGlyphButton(
-                glyph = "–",
-                label = stringResource(R.string.cd_map_zoom_out),
-                onClick = { mapRef?.controller?.zoomOut() },
-            )
+            if (live != null) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, brand.cardBorder),
+                    shadowElevation = 4.dp,
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable(
+                                role = Role.Button,
+                                onClickLabel = stringResource(R.string.cd_map_recenter),
+                                onClick = {
+                                    mapRef?.controller?.animateTo(GeoPoint(live.lat, live.lng))
+                                },
+                            ),
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Crosshair,
+                            contentDescription = stringResource(R.string.cd_map_recenter),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, brand.cardBorder),
+                shadowElevation = 4.dp,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    MapGlyphButton(
+                        glyph = "+",
+                        label = stringResource(R.string.cd_map_zoom_in),
+                        onClick = { mapRef?.controller?.zoomIn() },
+                    )
+                    HorizontalDivider(
+                        color = brand.cardBorder,
+                        modifier = Modifier.size(width = 28.dp, height = 1.dp),
+                    )
+                    MapGlyphButton(
+                        glyph = "–",
+                        label = stringResource(R.string.cd_map_zoom_out),
+                        onClick = { mapRef?.controller?.zoomOut() },
+                    )
+                }
+            }
         }
 
+        // Bottom-center floating Last Updated pill
         if (live != null) {
             Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                border = BorderStroke(1.dp, brand.cardBorder),
+                shadowElevation = 4.dp,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(8.dp),
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 14.dp, start = 48.dp, end = 72.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.LocationOn,
-                    contentDescription = stringResource(R.string.cd_map_recenter),
-                    modifier = Modifier
-                        .size(48.dp)
-                        .padding(12.dp)
-                        .clickable(
-                            role = Role.Button,
-                            onClickLabel = stringResource(R.string.cd_map_recenter),
-                            onClick = {
-                                mapRef?.controller?.animateTo(GeoPoint(live.lat, live.lng))
-                            },
-                        ),
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.loc_last_updated_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "${Fmt.clockTime(live.updatedAtMillis, locale)} · $relAge",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         } else {
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                shape = MaterialTheme.shapes.small,
-                shadowElevation = 2.dp,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, brand.cardBorder),
+                shadowElevation = 4.dp,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(16.dp),
@@ -220,19 +281,20 @@ fun TrackingMap(
                 Text(
                     text = stringResource(R.string.loc_no_fix),
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }
         }
 
         if (!online) {
             Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, brand.cardBorder),
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(8.dp),
-                shape = MaterialTheme.shapes.small,
+                    .padding(10.dp),
             ) {
                 Text(
                     text = stringResource(R.string.map_offline_tiles),
@@ -279,8 +341,6 @@ private fun MapGlyphButton(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(48.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(
                 role = Role.Button,
                 onClickLabel = label,
@@ -290,7 +350,8 @@ private fun MapGlyphButton(
         Text(
             text = glyph,
             fontSize = 22.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 }

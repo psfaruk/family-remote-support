@@ -978,4 +978,92 @@
     <string name="ss_qmode_saver_desc">将视频限制在 600 kbps 以节省移动数据。</string>
     <string name="ss_type_open">输入</string>
     <string name="hist_map_title">行程路线</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">你好，%1$s！</string>
+    <string name="home_hero_safe">您的家人安全且保持连接</string>
+    <string name="home_stat_devices">设备</string>
+    <string name="home_stat_online">在线</string>
+    <string name="home_stat_offline">离线</string>
+    <string name="home_my_devices">我的设备</string>
+    <string name="home_quick_actions">快捷操作</string>
+    <string name="home_recent_activity">最近动态</string>
+    <string name="home_live_location">实时\n位置</string>
+    <string name="home_remote_assist">远程\n协助</string>
+    <string name="home_view_all">查看全部</string>
+    <string name="home_menu_title">快捷菜单</string>
+
+    <string name="fam_devices_title">家庭设备</string>
+    <string name="fam_connect_new">连接\n新设备</string>
+    <string name="fam_family_or_guest">家人或访客</string>
+    <string name="fam_scan_qr">扫描二维码</string>
+    <string name="fam_enter_code">输入配对码</string>
+    <string name="fam_my_devices">我的家庭设备</string>
+    <string name="fam_trusted">受信任</string>
+    <string name="fam_limited_access">受限访问</string>
+    <string name="fam_code_choice_title">通过配对码连接</string>
+    <string name="fam_code_choice_enter">输入对方配对码</string>
+    <string name="fam_code_choice_create">为本机生成配对码</string>
+
+    <string name="loc_live_title">实时位置</string>
+    <string name="loc_accuracy_label">精度</string>
+    <string name="loc_accuracy_meters">± %1$d 米</string>
+    <string name="loc_view_history">查看位置历史</string>
+    <string name="loc_last_updated_label">最近更新</string>
+    <string name="loc_pick_member">选择家庭设备</string>
+
+    <string name="ra_title">远程协助</string>
+    <string name="ra_hero_title">远程帮助您的家人</string>
+    <string name="ra_hero_sub">远程操控手机、排查问题并提供即时支持。</string>
+    <string name="ra_start_btn">开始远程协助</string>
+    <string name="ra_feat_secure">安全与私密</string>
+    <string name="ra_feat_permission">需经您许可</string>
+    <string name="ra_feat_control">完整控制</string>
+    <string name="ra_pick_device">选择要协助的设备</string>
+    <string name="ra_no_devices">请先配对家庭设备以开始远程协助。</string>
+
+    <string name="perm_center_title">权限中心</string>
+    <string name="perm_center_heading">启用以下权限以获得\n更流畅的体验</string>
+    <string name="perm_notif_sub">接收重要通知提醒</string>
+    <string name="perm_camera_sub">用于远程协助和扫码</string>
+    <string name="perm_location_title">位置信息</string>
+    <string name="perm_location_sub">共享实时位置</string>
+    <string name="perm_access_title">无障碍服务</string>
+    <string name="perm_access_sub">用于屏幕共享和远程操控</string>
+    <string name="perm_battery_title">电池优化</string>
+    <string name="perm_battery_sub">保持提醒与定位稳定</string>
+    <string name="perm_granted_pill">已授予</string>
+    <string name="perm_allow_pill">允许</string>
+    <string name="perm_footer_note">您可以随时在设置中更改这些权限。</string>
+
+    <string name="notif_tab_all">全部 (%1$d)</string>
+    <string name="notif_tab_important">重要</string>
+    <string name="notif_tab_system">系统</string>
+    <string name="notif_caught_up">您已查看全部通知！</string>
+    <string name="notif_desc_location">位置动态已更新</string>
+    <string name="notif_desc_connection">设备与连接更新</string>
+    <string name="notif_desc_security">安全与权限提醒</string>
+    <string name="notif_desc_assist">远程协助会话动态</string>
+    <string name="notif_desc_system">应用与设备状态更新</string>
+
+    <string name="set_row_account">账号与个人资料</string>
+    <string name="set_row_privacy">隐私与安全</string>
+    <string name="set_row_permissions">应用权限</string>
+    <string name="set_row_notifications">通知设置</string>
+    <string name="set_row_remote_assist">远程协助设置</string>
+    <string name="set_row_location">位置设置</string>
+    <string name="set_row_language">语言</string>
+    <string name="set_row_theme">主题</string>
+    <string name="set_row_help">帮助与支持</string>
+    <string name="set_row_about">关于应用</string>
+    <string name="set_logout">退出登录</string>
+    <string name="set_open_sys_notif">打开 Android 通知设置</string>
+    <string name="set_open_loc_tab">打开实时位置与共享</string>
+
+    <string name="splash_tagline">时刻相连 • 安全守护</string>
+    <string name="splash_connecting">正在连接您的家人…</string>
+    <string name="cd_menu">打开导航菜单</string>
+    <string name="cd_refresh">刷新</string>
+    <string name="cd_clear_all">清除所有通知</string>
+    <string name="cd_dropdown">切换家庭成员</string>
 </resources>

@@ -154,8 +154,8 @@ fun SectionCard(
 fun AppListTile(
     avatarText: String,
     title: String,
-    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     subtitle: String? = null,
     primaryAvatar: Boolean = false,
     trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -239,8 +239,8 @@ fun AppListTile(
 @Composable
 fun SettingsTile(
     title: String,
-    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     icon: ImageVector? = null,
     desc: String? = null,
     danger: Boolean = false,

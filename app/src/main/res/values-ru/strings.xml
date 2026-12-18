@@ -980,4 +980,92 @@
     <string name="ss_qmode_saver_desc">Ограничивает видео до 600 кбит/с для экономии мобильного трафика.</string>
     <string name="ss_type_open">Ввести</string>
     <string name="hist_map_title">Маршрут поездки</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">Здравствуйте, %1$s!</string>
+    <string name="home_hero_safe">Ваша семья в безопасности и на связи</string>
+    <string name="home_stat_devices">Устройства</string>
+    <string name="home_stat_online">В сети</string>
+    <string name="home_stat_offline">Не в сети</string>
+    <string name="home_my_devices">Мои устройства</string>
+    <string name="home_quick_actions">Быстрые действия</string>
+    <string name="home_recent_activity">Недавняя активность</string>
+    <string name="home_live_location">Живая\nгеолокация</string>
+    <string name="home_remote_assist">Удалённая\nпомощь</string>
+    <string name="home_view_all">Показать все</string>
+    <string name="home_menu_title">Быстрое меню</string>
+
+    <string name="fam_devices_title">Устройства семьи</string>
+    <string name="fam_connect_new">Подключить\nустройство</string>
+    <string name="fam_family_or_guest">Семья или гость</string>
+    <string name="fam_scan_qr">Сканировать QR-код</string>
+    <string name="fam_enter_code">Ввести код привязки</string>
+    <string name="fam_my_devices">Устройства моей семьи</string>
+    <string name="fam_trusted">Доверенный</string>
+    <string name="fam_limited_access">Ограниченный доступ</string>
+    <string name="fam_code_choice_title">Подключить по коду</string>
+    <string name="fam_code_choice_enter">Ввести код собеседника</string>
+    <string name="fam_code_choice_create">Создать код для моего телефона</string>
+
+    <string name="loc_live_title">Геолокация</string>
+    <string name="loc_accuracy_label">Точность</string>
+    <string name="loc_accuracy_meters">± %1$d м</string>
+    <string name="loc_view_history">История перемещений</string>
+    <string name="loc_last_updated_label">Обновлено</string>
+    <string name="loc_pick_member">Выбрать устройство семьи</string>
+
+    <string name="ra_title">Удалённая помощь</string>
+    <string name="ra_hero_title">Помогайте близким удалённо</string>
+    <string name="ra_hero_sub">Управляйте их телефоном, решайте проблемы и поддерживайте.</string>
+    <string name="ra_start_btn">Начать удалённую помощь</string>
+    <string name="ra_feat_secure">Безопасно и приватно</string>
+    <string name="ra_feat_permission">Только с разрешения</string>
+    <string name="ra_feat_control">Полный контроль</string>
+    <string name="ra_pick_device">Выберите устройство для помощи</string>
+    <string name="ra_no_devices">Сначала свяжите устройство семьи для начала помощи.</string>
+
+    <string name="perm_center_title">Центр разрешений</string>
+    <string name="perm_center_heading">Включите эти разрешения для\nнадёжной работы приложения</string>
+    <string name="perm_notif_sub">Получать важные уведомления</string>
+    <string name="perm_camera_sub">Для помощи и сканирования QR</string>
+    <string name="perm_location_title">Геолокация</string>
+    <string name="perm_location_sub">Делиться местоположением</string>
+    <string name="perm_access_title">Спец. возможности</string>
+    <string name="perm_access_sub">Для показа экрана и управления</string>
+    <string name="perm_battery_title">Оптимизация батареи</string>
+    <string name="perm_battery_sub">Стабильные уведомления и GPS</string>
+    <string name="perm_granted_pill">Разрешено</string>
+    <string name="perm_allow_pill">Разрешить</string>
+    <string name="perm_footer_note">Вы можете изменить эти разрешения в Настройках в любое время.</string>
+
+    <string name="notif_tab_all">Все (%1$d)</string>
+    <string name="notif_tab_important">Важные</string>
+    <string name="notif_tab_system">Система</string>
+    <string name="notif_caught_up">Вы всё прочитали!</string>
+    <string name="notif_desc_location">Обновление местоположения</string>
+    <string name="notif_desc_connection">Обновление устройства и связи</string>
+    <string name="notif_desc_security">Оповещение о безопасности</string>
+    <string name="notif_desc_assist">Событие сеанса помощи</string>
+    <string name="notif_desc_system">Статус приложения и устройства</string>
+
+    <string name="set_row_account">Аккаунт и профиль</string>
+    <string name="set_row_privacy">Приватность и безопасность</string>
+    <string name="set_row_permissions">Разрешения приложения</string>
+    <string name="set_row_notifications">Настройки уведомлений</string>
+    <string name="set_row_remote_assist">Настройки удалённой помощи</string>
+    <string name="set_row_location">Настройки геолокации</string>
+    <string name="set_row_language">Язык</string>
+    <string name="set_row_theme">Тема</string>
+    <string name="set_row_help">Помощь и поддержка</string>
+    <string name="set_row_about">О приложении</string>
+    <string name="set_logout">Выйти</string>
+    <string name="set_open_sys_notif">Открыть настройки уведомлений Android</string>
+    <string name="set_open_loc_tab">Открыть геолокацию и доступ</string>
+
+    <string name="splash_tagline">На связи • В безопасности</string>
+    <string name="splash_connecting">Подключение к вашей семье…</string>
+    <string name="cd_menu">Открыть меню навигации</string>
+    <string name="cd_refresh">Обновить</string>
+    <string name="cd_clear_all">Очистить все уведомления</string>
+    <string name="cd_dropdown">Сменить члена семьи</string>
 </resources>

@@ -62,7 +62,7 @@ fun BigButton(
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        shape = MaterialTheme.shapes.small, // control 10
+        shape = CircleShape,
         colors = if (danger) {
             ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.error,
@@ -72,8 +72,7 @@ fun BigButton(
             ButtonDefaults.buttonColors()
         },
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
-        // Premium Blue: the tier's primary target — 64 dp senior
-        // (the default) / 56 dp standard (NEW_UI_DESIGN_SYSTEM §4/§5).
+        // Premium Blue: the tier's primary target — 56 dp senior / 52 dp standard.
         modifier = modifier.heightIn(min = LocalDensityTier.current.minPrimaryTargetDp.dp),
     ) {
         if (loading) {
@@ -91,7 +90,7 @@ fun BigButton(
 }
 
 /**
- * The secondary action: full-width outlined, ≥ 48 dp, 2 dp border —
+ * The secondary action: full-width outlined, ≥ 48 dp, 1.5 dp border —
  * visually clearly UNDER the filled [BigButton] it usually sits next to.
  * [danger] renders the error outline for destructive confirmations.
  */
@@ -112,13 +111,13 @@ fun WideOutlinedButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = MaterialTheme.shapes.small,
-        border = BorderStroke(2.dp, color),
+        shape = CircleShape,
+        border = BorderStroke(1.5.dp, color),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
+            .heightIn(min = 50.dp),
     ) {
         if (leading != null) {
             leading.invoke()

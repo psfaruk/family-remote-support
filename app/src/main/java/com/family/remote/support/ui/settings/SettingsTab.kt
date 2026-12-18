@@ -1,56 +1,70 @@
 package com.family.remote.support.ui.settings
 
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.family.remote.support.AskNotifier
 import com.family.remote.support.BuildConfig
 import com.family.remote.support.CrashJournal
@@ -62,219 +76,593 @@ import com.family.remote.support.isNotifGranted
 import com.family.remote.support.readPermChecklist
 import com.family.remote.support.ui.DensityPrefBus
 import com.family.remote.support.ui.LangPrefBus
+import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.ThemePrefBus
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.DetailRow
-import com.family.remote.support.ui.components.PremiumPageHeader
-import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.SecondaryPillButton
 import com.family.remote.support.ui.components.SettingsTile
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.WideOutlinedButton
+import com.family.remote.support.ui.home.HomeViewModel
+import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 /**
- * ui/settings/SettingsTab.kt — the Settings tab organized into four clean
- * domain cards: Account · Privacy & Permissions · Preferences · About & Session.
+ * ui/settings/SettingsTab.kt — Reference Image 8 Settings screen.
+ * Top Profile Card + single divider-separated 10-row menu card +
+ * red-outlined Logout pill button. Every row opens a real backing dialog
+ * or route (zero dead ends).
  */
 @Composable
 fun SettingsTab(
     user: FirebaseUser?,
-    homeVm: com.family.remote.support.ui.home.HomeViewModel,
+    homeVm: HomeViewModel,
     onOpenRoute: (String) -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                perms = readPermChecklist(context)
-            }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) perms = readPermChecklist(context)
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     var savedDisplayName by remember(user?.uid) { mutableStateOf<String?>(null) }
+    val currentLangTag by LangPrefBus.tag.collectAsState()
+    val themeMode by ThemePrefBus.mode.collectAsState()
+    var crashReport by remember { mutableStateOf(CrashJournal.report(context)) }
+
+    var accountOpen by remember { mutableStateOf(false) }
+    var privacyOpen by remember { mutableStateOf(false) }
+    var rulesOpen by remember { mutableStateOf(false) }
+    var notifOpen by remember { mutableStateOf(false) }
+    var assistOpen by remember { mutableStateOf(false) }
+    var locationOpen by remember { mutableStateOf(false) }
+    var langOpen by remember { mutableStateOf(false) }
+    var themeOpen by remember { mutableStateOf(false) }
+    var helpOpen by remember { mutableStateOf(false) }
+    var aboutOpen by remember { mutableStateOf(false) }
+    var crashOpen by remember { mutableStateOf(false) }
+
+    val displayName = (savedDisplayName ?: user?.displayName)?.takeIf { it.isNotBlank() }
+        ?: user?.email?.substringBefore('@')
+        ?: stringResource(R.string.shell_member)
+    val initialChar = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "F"
+
+    val themeLabel = when (themeMode) {
+        ThemePrefBus.Mode.SYSTEM -> stringResource(R.string.th_system)
+        ThemePrefBus.Mode.LIGHT -> stringResource(R.string.th_light)
+        ThemePrefBus.Mode.DARK -> stringResource(R.string.th_dark)
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PremiumPageHeader(
-            title = stringResource(R.string.nav_settings),
-            subtitle = stringResource(R.string.set_section_prefs),
-            icon = Icons.Filled.Settings,
-        )
-
-        // ── 1. Account ──
-        SectionCard(title = stringResource(R.string.set_section_account), icon = Icons.Filled.AccountCircle) {
-            if (user == null) {
-                Text(stringResource(R.string.home_not_signed_in))
-            } else {
-                ProfileRow(user, savedDisplayName)
-                Spacer(Modifier.heightIn(min = 8.dp))
-                EditNameSection(
-                    user = user,
-                    onSaved = { savedDisplayName = it },
+        // ── Profile Header Card ──────────────────────────────────────────
+        WhiteCard(shape = RoundedCornerShape(22.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = user != null, role = Role.Button) {
+                        accountOpen = true
+                    }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(brand.blueBg),
+                ) {
+                    Text(
+                        text = initialChar,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = brand.blueFg,
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (user == null) stringResource(R.string.home_not_signed_in) else displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!user?.email.isNullOrBlank()) {
+                        Text(
+                            text = user?.email ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.heightIn(min = 8.dp))
-                DeletionSection(user)
             }
         }
 
-        // ── 2. Privacy & Permissions ──
-        var privacyOpen by remember { mutableStateOf(false) }
-        var rulesOpen by remember { mutableStateOf(false) }
-        var wizardOpen by rememberSaveable { mutableStateOf(false) }
-        SectionCard(title = stringResource(R.string.set_section_privacysec), icon = Icons.Filled.Lock) {
-            SettingsTile(
-                title = stringResource(R.string.set_perm_info),
-                desc = if (perms.allDone) stringResource(R.string.set_perm_alldone)
-                else stringResource(R.string.pw_progress, perms.doneCount, perms.missingNames(context)),
-                icon = Icons.Filled.CheckCircle,
-                onClick = { wizardOpen = true },
-                modifier = Modifier.testTag("settings_permissions_tile"),
+        // ── 10-Row Menu Card (Image 8) ───────────────────────────────────
+        WhiteCard(shape = RoundedCornerShape(22.dp)) {
+            SettingsMenuRow(
+                icon = Icons.Filled.Person,
+                iconTint = brand.tealFg,
+                title = stringResource(R.string.set_row_account),
+                onClick = { accountOpen = true },
+                modifier = Modifier.testTag("settings_edit_name_button"),
             )
-            SettingsTile(
-                title = stringResource(R.string.set_privacy),
-                desc = stringResource(R.string.set_privacy_sub),
-                icon = Icons.Filled.Info,
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = AppIcons.ShieldCheck,
+                iconTint = brand.blueFg,
+                title = stringResource(R.string.set_row_privacy),
                 onClick = { privacyOpen = true },
                 modifier = Modifier.testTag("settings_privacy_tile"),
             )
-            SettingsTile(
-                title = stringResource(R.string.set_rules),
-                desc = stringResource(R.string.set_rules_sub),
-                icon = Icons.AutoMirrored.Filled.List,
-                onClick = { rulesOpen = true },
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = AppIcons.ShieldCheck,
+                iconTint = brand.blueFg,
+                title = stringResource(R.string.set_row_permissions),
+                trailingValue = if (!perms.allDone) "${perms.doneCount}/4" else null,
+                onClick = { onOpenRoute(AppRoutes.ADD_PERMISSIONS) },
+                modifier = Modifier.testTag("settings_permissions_tile"),
+            )
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = Icons.Filled.Notifications,
+                iconTint = brand.amberFg,
+                title = stringResource(R.string.set_row_notifications),
+                onClick = { notifOpen = true },
+                modifier = Modifier.testTag("settings_test_notif_tile"),
+            )
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = AppIcons.Headset,
+                iconTint = brand.amberFg,
+                title = stringResource(R.string.set_row_remote_assist),
+                onClick = { assistOpen = true },
+                modifier = Modifier.testTag("settings_density_tile"),
+            )
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = Icons.Filled.LocationOn,
+                iconTint = brand.tealFg,
+                title = stringResource(R.string.set_row_location),
+                onClick = { locationOpen = true },
+            )
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = AppIcons.Globe,
+                iconTint = brand.purpleFg,
+                title = stringResource(R.string.set_row_language),
+                trailingValue = LangPrefBus.languageNames[currentLangTag] ?: currentLangTag,
+                onClick = { langOpen = true },
+                modifier = Modifier.testTag("settings_language_tile"),
+            )
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = AppIcons.Palette,
+                iconTint = brand.purpleFg,
+                title = stringResource(R.string.set_row_theme),
+                trailingValue = themeLabel,
+                onClick = { themeOpen = true },
+            )
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = AppIcons.HelpCircle,
+                iconTint = brand.indigoFg,
+                title = stringResource(R.string.set_row_help),
+                onClick = { helpOpen = true },
                 modifier = Modifier.testTag("settings_rules_tile"),
             )
+            HorizontalDivider(color = brand.cardBorder)
+            SettingsMenuRow(
+                icon = Icons.Filled.Info,
+                iconTint = brand.blueFg,
+                title = stringResource(R.string.set_row_about),
+                onClick = { aboutOpen = true },
+            )
         }
-        if (privacyOpen) {
-            AlertDialog(
-                onDismissRequest = { privacyOpen = false },
-                title = { Text(stringResource(R.string.priv_live_t)) },
-                text = {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier
-                            .heightIn(max = 400.dp)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        if (user != null) PrivacyNowLines(user, homeVm)
-                        Text(
-                            text = stringResource(R.string.privacy_body),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+
+        // ── Red-Outlined Logout Pill ─────────────────────────────────────
+        SecondaryPillButton(
+            text = stringResource(R.string.set_logout),
+            icon = AppIcons.Logout,
+            danger = true,
+            onClick = onSignOut,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .testTag("settings_sign_out_button"),
+        )
+        Spacer(Modifier.height(8.dp))
+    }
+
+    // ── Backing Dialogs ──────────────────────────────────────────────────
+
+    if (accountOpen) {
+        AccountDialog(
+            user = user,
+            savedName = savedDisplayName,
+            onSaved = { savedDisplayName = it },
+            onDismiss = { accountOpen = false },
+        )
+    }
+
+    if (privacyOpen) {
+        AlertDialog(
+            onDismissRequest = { privacyOpen = false },
+            title = { Text(stringResource(R.string.priv_live_t)) },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .heightIn(max = 400.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    if (user != null) PrivacyNowLines(user, homeVm)
+                    Text(
+                        text = stringResource(R.string.privacy_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { privacyOpen = false }) {
+                    Text(stringResource(R.string.cmn_ok))
+                }
+            },
+        )
+    }
+
+    if (notifOpen) {
+        AlertDialog(
+            onDismissRequest = { notifOpen = false },
+            title = { Text(stringResource(R.string.set_row_notifications)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TestNotifRow()
+                    SettingsTile(
+                        title = stringResource(R.string.set_open_sys_notif),
+                        desc = stringResource(R.string.pw_perm_notif),
+                        icon = Icons.Filled.Notifications,
+                        onClick = { openAppNotificationSettings(context) },
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { notifOpen = false }) {
+                    Text(stringResource(R.string.cmn_ok))
+                }
+            },
+        )
+    }
+
+    if (assistOpen) {
+        AlertDialog(
+            onDismissRequest = { assistOpen = false },
+            title = { Text(stringResource(R.string.set_row_remote_assist)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DensitySection()
+                    SettingsTile(
+                        title = stringResource(R.string.ra_title),
+                        desc = stringResource(R.string.ra_hero_sub),
+                        icon = AppIcons.Headset,
+                        onClick = {
+                            assistOpen = false
+                            onOpenRoute(AppRoutes.HOME_SESSIONS)
+                        },
+                    )
+                    SettingsTile(
+                        title = stringResource(R.string.perm_center_title),
+                        desc = if (perms.allDone) stringResource(R.string.set_perm_alldone)
+                        else stringResource(R.string.pw_progress, perms.doneCount, perms.missingNames(context)),
+                        icon = AppIcons.ShieldCheck,
+                        onClick = {
+                            assistOpen = false
+                            onOpenRoute(AppRoutes.ADD_PERMISSIONS)
+                        },
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { assistOpen = false }) {
+                    Text(stringResource(R.string.cmn_ok))
+                }
+            },
+        )
+    }
+
+    if (locationOpen) {
+        AlertDialog(
+            onDismissRequest = { locationOpen = false },
+            title = { Text(stringResource(R.string.set_row_location)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.set_loc_now),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    SettingsTile(
+                        title = stringResource(R.string.set_open_loc_tab),
+                        desc = stringResource(R.string.loc_share_title),
+                        icon = Icons.Filled.LocationOn,
+                        onClick = {
+                            locationOpen = false
+                            onOpenRoute(AppRoutes.TRACKING)
+                        },
+                    )
+                    SettingsTile(
+                        title = stringResource(R.string.place_my_title),
+                        desc = stringResource(R.string.place_status),
+                        icon = Icons.Filled.LocationOn,
+                        onClick = {
+                            locationOpen = false
+                            onOpenRoute(AppRoutes.TRACKING_PLACES)
+                        },
+                    )
+                    SettingsTile(
+                        title = stringResource(R.string.loc_own_history_title),
+                        desc = stringResource(R.string.loc_own_history_desc),
+                        icon = AppIcons.History,
+                        onClick = {
+                            locationOpen = false
+                            onOpenRoute(AppRoutes.trackingHistory("own"))
+                        },
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { locationOpen = false }) {
+                    Text(stringResource(R.string.cmn_ok))
+                }
+            },
+        )
+    }
+
+    if (langOpen) {
+        LanguagePickerDialog(onDismiss = { langOpen = false })
+    }
+
+    if (themeOpen) {
+        AlertDialog(
+            onDismissRequest = { themeOpen = false },
+            title = { Text(stringResource(R.string.set_row_theme)) },
+            text = { ThemeSection() },
+            confirmButton = {
+                TextButton(onClick = { themeOpen = false }) {
+                    Text(stringResource(R.string.cmn_ok))
+                }
+            },
+        )
+    }
+
+    if (helpOpen) {
+        AlertDialog(
+            onDismissRequest = { helpOpen = false },
+            title = { Text(stringResource(R.string.set_row_help)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsTile(
+                        title = stringResource(R.string.set_rules),
+                        desc = stringResource(R.string.set_rules_sub),
+                        icon = Icons.Filled.Info,
+                        onClick = {
+                            helpOpen = false
+                            rulesOpen = true
+                        },
+                    )
+                    if (crashReport != null) {
+                        SettingsTile(
+                            title = stringResource(R.string.crash_title),
+                            desc = stringResource(R.string.crash_sub),
+                            icon = Icons.Filled.Warning,
+                            onClick = {
+                                helpOpen = false
+                                crashOpen = true
+                            },
+                            modifier = Modifier.testTag("settings_crash_tile"),
                         )
                     }
-                },
-                confirmButton = {
-                    TextButton(onClick = { privacyOpen = false }) {
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { helpOpen = false }) {
+                    Text(stringResource(R.string.cmn_ok))
+                }
+            },
+        )
+    }
+
+    if (rulesOpen) {
+        LongTextDialog(
+            title = stringResource(R.string.rules_title),
+            body = stringResource(R.string.rules_body),
+            onDismiss = { rulesOpen = false },
+        )
+    }
+
+    if (aboutOpen) {
+        AlertDialog(
+            onDismissRequest = { aboutOpen = false },
+            title = { Text(stringResource(R.string.set_row_about)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    DetailRow(
+                        label = stringResource(R.string.set_version),
+                        value = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    )
+                    Text(
+                        text = stringResource(R.string.privacy_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { aboutOpen = false }) {
+                    Text(stringResource(R.string.cmn_ok))
+                }
+            },
+        )
+    }
+
+    if (crashOpen && crashReport != null) {
+        AlertDialog(
+            onDismissRequest = { crashOpen = false },
+            title = { Text(stringResource(R.string.crash_title)) },
+            text = {
+                Text(
+                    text = crashReport ?: "",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    TextButton(
+                        onClick = { CrashJournal.share(context) },
+                        modifier = Modifier.testTag("settings_crash_share_button"),
+                    ) {
+                        Text(stringResource(R.string.crash_share))
+                    }
+                    TextButton(
+                        onClick = {
+                            CrashJournal.clear(context)
+                            crashReport = null
+                            crashOpen = false
+                        },
+                        modifier = Modifier.testTag("settings_crash_clear_button"),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.crash_clear),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    TextButton(onClick = { crashOpen = false }) {
                         Text(stringResource(R.string.cmn_ok))
                     }
-                },
-            )
-        }
-        if (rulesOpen) {
-            LongTextDialog(
-                title = stringResource(R.string.rules_title),
-                body = stringResource(R.string.rules_body),
-                onDismiss = { rulesOpen = false },
-            )
-        }
-        if (wizardOpen) {
-            com.family.remote.support.PermissionWizard(
-                visible = true,
-                onDismiss = { wizardOpen = false },
-            )
-        }
-
-        // ── 3. Preferences ──
-        SectionCard(title = stringResource(R.string.set_section_prefs), icon = Icons.Filled.Settings) {
-            ThemeSection()
-            DensitySection()
-            LanguageSection()
-            TestNotifRow()
-        }
-
-        // ── 4. About & Session ──
-        var crashReport by remember { mutableStateOf(CrashJournal.report(context)) }
-        var crashOpen by remember { mutableStateOf(false) }
-
-        SectionCard(title = stringResource(R.string.set_section_about_session), icon = Icons.Filled.Info) {
-            DetailRow(
-                label = stringResource(R.string.set_version),
-                value = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-            )
-            if (crashReport != null) {
-                SettingsTile(
-                    title = stringResource(R.string.crash_title),
-                    desc = stringResource(R.string.crash_sub),
-                    icon = Icons.Filled.Warning,
-                    onClick = { crashOpen = true },
-                    modifier = Modifier.testTag("settings_crash_tile"),
-                )
-            }
-            Spacer(Modifier.heightIn(min = 12.dp))
-            WideOutlinedButton(
-                text = stringResource(R.string.set_sign_out),
-                onClick = onSignOut,
-                danger = true,
-                modifier = Modifier.testTag("settings_sign_out_button"),
-            )
-        }
-
-        if (crashOpen && crashReport != null) {
-            AlertDialog(
-                onDismissRequest = { crashOpen = false },
-                title = { Text(stringResource(R.string.crash_title)) },
-                text = {
-                    Text(
-                        text = crashReport ?: "",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        modifier = Modifier
-                            .heightIn(max = 360.dp)
-                            .verticalScroll(rememberScrollState()),
-                    )
-                },
-                confirmButton = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(
-                            onClick = { CrashJournal.share(context) },
-                            modifier = Modifier.testTag("settings_crash_share_button"),
-                        ) {
-                            Text(stringResource(R.string.crash_share))
-                        }
-                        TextButton(
-                            onClick = {
-                                CrashJournal.clear(context)
-                                crashReport = null
-                                crashOpen = false
-                            },
-                            modifier = Modifier.testTag("settings_crash_clear_button"),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.crash_clear),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                        TextButton(onClick = { crashOpen = false }) {
-                            Text(stringResource(R.string.cmn_ok))
-                        }
-                    }
-                },
-            )
-        }
+                }
+            },
+        )
     }
+}
+
+@Composable
+private fun SettingsMenuRow(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    modifier: Modifier = Modifier,
+    trailingValue: String? = null,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(24.dp),
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (trailingValue != null) {
+            Text(
+                text = trailingValue,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun AccountDialog(
+    user: FirebaseUser?,
+    savedName: String?,
+    onSaved: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.set_row_account)) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (user == null) {
+                    Text(stringResource(R.string.home_not_signed_in))
+                } else {
+                    ProfileRow(user, savedName)
+                    EditNameSection(user = user, onSaved = onSaved)
+                    DeletionSection(user)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cmn_ok))
+            }
+        },
+    )
 }
 
 @Composable
@@ -341,7 +729,7 @@ private fun DeletionSection(user: FirebaseUser) {
 
     if (open) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { open = false; typed = "" }) {
-            androidx.compose.material3.Surface(
+            Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surface,
             ) {
@@ -429,7 +817,6 @@ private fun EditNameSection(
     WideOutlinedButton(
         text = stringResource(R.string.set_edit_name),
         onClick = { open = true },
-        modifier = Modifier.testTag("settings_edit_name_button"),
     )
 
     if (open) {
@@ -559,14 +946,13 @@ private fun DensitySection() {
     SettingsTile(
         title = stringResource(R.string.set_large_layout),
         desc = stringResource(R.string.set_large_layout_d),
-        icon = Icons.Filled.Settings,
+        icon = AppIcons.Headset,
         onClick = {
             DensityPrefBus.persist(
                 context,
                 if (isSenior) DensityPrefBus.Tier.STANDARD else DensityPrefBus.Tier.SENIOR,
             )
         },
-        modifier = Modifier.testTag("settings_density_tile"),
         trailing = {
             Switch(
                 checked = isSenior,
@@ -616,67 +1002,56 @@ private fun ThemeOptionRow(
 }
 
 @Composable
-private fun LanguageSection() {
+private fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val currentTag by LangPrefBus.tag.collectAsState()
-    var open by remember { mutableStateOf(false) }
 
-    SettingsTile(
-        title = stringResource(R.string.set_section_lang),
-        desc = LangPrefBus.languageNames[currentTag] ?: currentTag,
-        icon = Icons.Filled.Edit,
-        onClick = { open = true },
-        modifier = Modifier.testTag("settings_language_tile"),
-    )
-
-    if (open) {
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text(stringResource(R.string.set_section_lang)) },
-            text = {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    Text(
-                        text = stringResource(R.string.set_lang_info),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.heightIn(min = 4.dp))
-                    LangPrefBus.availableTags.forEach { tag ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable(
-                                    role = Role.RadioButton,
-                                    onClick = {
-                                        LangPrefBus.persist(context, tag)
-                                        open = false
-                                    },
-                                ),
-                        ) {
-                            RadioButton(selected = tag == currentTag, onClick = null)
-                            Text(
-                                text = LangPrefBus.languageNames[tag] ?: tag,
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.set_section_lang)) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Text(
+                    text = stringResource(R.string.set_lang_info),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.heightIn(min = 4.dp))
+                LangPrefBus.availableTags.forEach { tag ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable(
+                                role = Role.RadioButton,
+                                onClick = {
+                                    LangPrefBus.persist(context, tag)
+                                    onDismiss()
+                                },
+                            ),
+                    ) {
+                        RadioButton(selected = tag == currentTag, onClick = null)
+                        Text(
+                            text = LangPrefBus.languageNames[tag] ?: tag,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { open = false }) {
-                    Text(stringResource(R.string.cmn_ok))
-                }
-            },
-        )
-    }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cmn_ok))
+            }
+        },
+    )
 }
 
 @Composable
@@ -702,7 +1077,6 @@ private fun TestNotifRow() {
                 openAppNotificationSettings(context)
             }
         },
-        modifier = Modifier.testTag("settings_test_notif_tile"),
     )
 }
 
@@ -738,7 +1112,7 @@ private fun postTestNotification(context: android.content.Context) {
 private const val TEST_NOTIFICATION_ID = 475001
 
 @Composable
-private fun PrivacyNowLines(user: FirebaseUser, vm: com.family.remote.support.ui.home.HomeViewModel) {
+private fun PrivacyNowLines(user: FirebaseUser, vm: HomeViewModel) {
     val context = LocalContext.current
     val ui by vm.ui.collectAsState()
     val open = ui.sessions.filter { it.status == "ACTIVE" || it.status == "REQUESTED" }

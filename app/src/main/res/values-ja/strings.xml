@@ -979,4 +979,92 @@
     <string name="ss_qmode_saver_desc">モバイルデータを節約するため動画を600 kbpsに制限します。</string>
     <string name="ss_type_open">入力</string>
     <string name="hist_map_title">移動ルート</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">こんにちは、%1$sさん！</string>
+    <string name="home_hero_safe">ご家族は安全につながっています</string>
+    <string name="home_stat_devices">デバイス</string>
+    <string name="home_stat_online">オンライン</string>
+    <string name="home_stat_offline">オフライン</string>
+    <string name="home_my_devices">マイデバイス</string>
+    <string name="home_quick_actions">クイック操作</string>
+    <string name="home_recent_activity">最近のアクティビティ</string>
+    <string name="home_live_location">現在地\nライブ</string>
+    <string name="home_remote_assist">リモート\nサポート</string>
+    <string name="home_view_all">すべて表示</string>
+    <string name="home_menu_title">クイックメニュー</string>
+
+    <string name="fam_devices_title">家族のデバイス</string>
+    <string name="fam_connect_new">新しいデバイスを\n接続</string>
+    <string name="fam_family_or_guest">家族またはゲスト</string>
+    <string name="fam_scan_qr">QRコードをスキャン</string>
+    <string name="fam_enter_code">ペアリングコードを入力</string>
+    <string name="fam_my_devices">家族のデバイス一覧</string>
+    <string name="fam_trusted">信頼済み</string>
+    <string name="fam_limited_access">制限付きアクセス</string>
+    <string name="fam_code_choice_title">コードでペアリング</string>
+    <string name="fam_code_choice_enter">相手のコードを入力</string>
+    <string name="fam_code_choice_create">この端末のコードを作成</string>
+
+    <string name="loc_live_title">ライブ位置情報</string>
+    <string name="loc_accuracy_label">精度</string>
+    <string name="loc_accuracy_meters">± %1$d m</string>
+    <string name="loc_view_history">位置履歴を見る</string>
+    <string name="loc_last_updated_label">最終更新</string>
+    <string name="loc_pick_member">家族のデバイスを選択</string>
+
+    <string name="ra_title">リモートサポート</string>
+    <string name="ra_hero_title">ご家族を遠隔サポート</string>
+    <string name="ra_hero_sub">端末の操作を手伝い、問題をすぐに解決できます。</string>
+    <string name="ra_start_btn">サポートを開始</string>
+    <string name="ra_feat_secure">安全＆プライベート</string>
+    <string name="ra_feat_permission">許可制で安心</string>
+    <string name="ra_feat_control">フルコントロール</string>
+    <string name="ra_pick_device">サポートする端末を選択</string>
+    <string name="ra_no_devices">先に家族のデバイスをペアリングしてください。</string>
+
+    <string name="perm_center_title">権限センター</string>
+    <string name="perm_center_heading">より快適にお使いいただくために\n以下の権限を有効にしてください</string>
+    <string name="perm_notif_sub">重要なお知らせを受け取る</string>
+    <string name="perm_camera_sub">リモート支援・QR読み取り用</string>
+    <string name="perm_location_title">位置情報</string>
+    <string name="perm_location_sub">現在地をライブ共有</string>
+    <string name="perm_access_title">ユーザー補助</string>
+    <string name="perm_access_sub">画面共有と遠隔操作のため</string>
+    <string name="perm_battery_title">バッテリー最適化</string>
+    <string name="perm_battery_sub">通知と位置情報を安定維持</string>
+    <string name="perm_granted_pill">許可済み</string>
+    <string name="perm_allow_pill">許可</string>
+    <string name="perm_footer_note">これらの権限はいつでも設定から変更できます。</string>
+
+    <string name="notif_tab_all">すべて (%1$d)</string>
+    <string name="notif_tab_important">重要</string>
+    <string name="notif_tab_system">システム</string>
+    <string name="notif_caught_up">すべて確認済みです！</string>
+    <string name="notif_desc_location">位置情報が更新されました</string>
+    <string name="notif_desc_connection">デバイス・接続の更新</string>
+    <string name="notif_desc_security">セキュリティ・権限の通知</string>
+    <string name="notif_desc_assist">リモートサポートの履歴</string>
+    <string name="notif_desc_system">アプリと端末のステータス</string>
+
+    <string name="set_row_account">アカウントとプロフィール</string>
+    <string name="set_row_privacy">プライバシーとセキュリティ</string>
+    <string name="set_row_permissions">アプリの権限</string>
+    <string name="set_row_notifications">通知設定</string>
+    <string name="set_row_remote_assist">リモートサポート設定</string>
+    <string name="set_row_location">位置情報設定</string>
+    <string name="set_row_language">言語</string>
+    <string name="set_row_theme">テーマ</string>
+    <string name="set_row_help">ヘルプとサポート</string>
+    <string name="set_row_about">アプリについて</string>
+    <string name="set_logout">ログアウト</string>
+    <string name="set_open_sys_notif">Androidの通知設定を開く</string>
+    <string name="set_open_loc_tab">ライブ位置情報と共有を開く</string>
+
+    <string name="splash_tagline">つながる安心 • 守られる毎日</string>
+    <string name="splash_connecting">ご家族に接続しています…</string>
+    <string name="cd_menu">ナビゲーションメニューを開く</string>
+    <string name="cd_refresh">更新</string>
+    <string name="cd_clear_all">すべての通知を削除</string>
+    <string name="cd_dropdown">家族メンバーを切り替え</string>
 </resources>

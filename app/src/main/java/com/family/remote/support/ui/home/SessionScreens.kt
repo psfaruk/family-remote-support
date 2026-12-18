@@ -1,17 +1,35 @@
 package com.family.remote.support.ui.home
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -20,30 +38,45 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.family.remote.support.EndedByWho
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
+import com.family.remote.support.REL_KIND_GUEST
 import com.family.remote.support.ScreenShareEngine
-import com.family.remote.support.EndedByWho
+import com.family.remote.support.ServerClock
+import com.family.remote.support.SessionException
 import com.family.remote.support.SessionView
 import com.family.remote.support.ShareState
 import com.family.remote.support.classifyEndedBy
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.getSession
 import com.family.remote.support.localizedMessage
+import com.family.remote.support.ui.LocalBrandColors
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.DetailRow
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LoadingSkeleton
-import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PrimaryPillButton
+import com.family.remote.support.ui.components.SecondaryPillButton
 import com.family.remote.support.ui.components.StatusBadge
-import com.family.remote.support.ui.components.WideOutlinedButton
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.relTime
 import com.family.remote.support.ui.components.tickingNow
@@ -52,19 +85,9 @@ import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
 /**
- * ui/home/SessionScreens.kt — the home/sessions subtree (W2;
- * FRONTEND_UI_PLAN_BN §2.2-nested):
- *
- *   home/sessions       → SessionsScreen     (running + just-ended)
- *   home/sessions/{id}  → SessionDetailScreen (facts, deadlines, actions)
- *
- * Lists read [HomeViewModel]'s ONE listener set. The detail screen also
- * serves COLD deep links (a notification tap can land here before any
- * listener ever delivered this id): a one-shot [getSession] fills the
- * gap — a single read, only when needed.
+ * ui/home/SessionScreens.kt — Remote Assist hub (`SessionsScreen`) &
+ * active/past session detail (`SessionDetailScreen`).
  */
-// ═══════════════════════════════════════════════════════════════════
-
 @Composable
 fun SessionsScreen(
     user: FirebaseUser,
@@ -73,54 +96,258 @@ fun SessionsScreen(
     onBack: () -> Unit,
 ) {
     val ui by vm.ui.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val brand = LocalBrandColors.current
+
+    var pickerOpen by remember { mutableStateOf(false) }
+    var busyRelId by remember { mutableStateOf<String?>(null) }
+    var askError by remember { mutableStateOf<String?>(null) }
+
+    val activeRels = remember(ui.rels) {
+        ui.rels.filter { it.status == "ACTIVE" && it.guestLive }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SectionCard(
-            title = stringResource(R.string.sess_open_title),
-            icon = Icons.AutoMirrored.Filled.List,
-            infoText = stringResource(R.string.feed_info),
+        // ── Reference Hero Card (Image 4) ────────────────────────────────
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = brand.blueBg,
+            border = BorderStroke(1.dp, brand.cardBorder),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            if (ui.sessions.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.sess_none_open),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp),
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.padding(16.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.img_remote_assist),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(190.dp)
+                        .clip(RoundedCornerShape(18.dp)),
                 )
-            } else {
-                Column {
-                    ui.sessions.forEach { s ->
-                        SessionListRow(user.uid, s, onOpenRoute)
+
+                Text(
+                    text = stringResource(R.string.ra_hero_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+
+                Text(
+                    text = stringResource(R.string.ra_hero_sub),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 6.dp),
+                )
+
+                PrimaryPillButton(
+                    text = stringResource(R.string.ra_start_btn),
+                    icon = Icons.Filled.PlayArrow,
+                    onClick = {
+                        askError = null
+                        if (activeRels.isEmpty()) {
+                            onOpenRoute(AppRoutes.ADD)
+                        } else {
+                            pickerOpen = true
+                        }
+                    },
+                    modifier = Modifier.testTag("remote_assist_start_button"),
+                )
+
+                // Three trust bullets card matching Reference Image 4
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+                    border = BorderStroke(1.dp, brand.cardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    ) {
+                        AssistTrustLine(stringResource(R.string.ra_feat_secure))
+                        AssistTrustLine(stringResource(R.string.ra_feat_permission))
+                        AssistTrustLine(stringResource(R.string.ra_feat_control))
                     }
                 }
             }
         }
 
-        SectionCard(
-            title = stringResource(R.string.sess_recent_title),
-            icon = Icons.AutoMirrored.Filled.List,
-        ) {
-            if (ui.finished.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.sess_none_recent),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                )
-            } else {
-                Column {
-                    ui.finished.forEach { s ->
-                        FinishedSessionRow(user.uid, s, onOpenRoute)
-                    }
+        // ── Live / Open sessions ─────────────────────────────────────────
+        if (ui.sessions.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.sess_open_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            WhiteCard {
+                ui.sessions.forEachIndexed { idx, s ->
+                    if (idx > 0) HorizontalDivider(color = brand.cardBorder)
+                    SessionListRow(user.uid, s, onOpenRoute)
                 }
             }
         }
+
+        // ── Just-ended sessions ──────────────────────────────────────────
+        if (ui.finished.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.sess_recent_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            WhiteCard {
+                ui.finished.forEachIndexed { idx, s ->
+                    if (idx > 0) HorizontalDivider(color = brand.cardBorder)
+                    FinishedSessionRow(user.uid, s, onOpenRoute)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+    }
+
+    if (pickerOpen) {
+        AlertDialog(
+            onDismissRequest = { if (busyRelId == null) pickerOpen = false },
+            title = { Text(stringResource(R.string.ra_pick_device)) },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    if (activeRels.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.ra_no_devices),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        activeRels.forEach { rel ->
+                            val counterpart =
+                                if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail
+                            val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
+                            val isBusy = busyRelId == rel.id
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(1.dp, brand.cardBorder),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable(
+                                        enabled = busyRelId == null,
+                                        role = Role.Button,
+                                        onClick = {
+                                            scope.launch {
+                                                busyRelId = rel.id
+                                                askError = null
+                                                try {
+                                                    val created = vm.ask(rel)
+                                                    pickerOpen = false
+                                                    onOpenRoute(AppRoutes.homeSession(created.id))
+                                                } catch (e: SessionException) {
+                                                    askError = e.localizedMessage(context)
+                                                } catch (e: Exception) {
+                                                    askError = describeFirestoreError(context, e)
+                                                } finally {
+                                                    busyRelId = null
+                                                }
+                                            }
+                                        },
+                                    ),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                                ) {
+                                    PastelCircleIcon(
+                                        icon = AppIcons.Smartphone,
+                                        bgColor = brand.blueBg,
+                                        iconTint = brand.blueFg,
+                                        size = 38.dp,
+                                        iconSize = 18.dp,
+                                    )
+                                    Text(
+                                        text = name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (isBusy) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(18.dp),
+                                            strokeWidth = 2.dp,
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (askError != null) {
+                        Text(
+                            text = askError!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = busyRelId == null,
+                    onClick = { pickerOpen = false },
+                ) {
+                    Text(stringResource(R.string.set_cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun AssistTrustLine(text: String) {
+    val brand = LocalBrandColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.CheckCircle,
+            contentDescription = null,
+            tint = brand.greenFg,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -165,8 +392,8 @@ fun SessionDetailScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val locale = appLocale()
+    val brand = LocalBrandColors.current
 
-    // The live sets first; a cold deep link falls back to a one-shot read.
     var fetched by remember(sessionId) { mutableStateOf<SessionView?>(null) }
     var fetching by remember(sessionId) { mutableStateOf(false) }
     val session = ui.sessions.firstOrNull { it.id == sessionId }
@@ -178,7 +405,7 @@ fun SessionDetailScreen(
             try {
                 fetched = getSession(sessionId)
             } catch (_: Exception) {
-                fetched = null // honest not-found below
+                fetched = null
             }
         }
     }
@@ -190,10 +417,9 @@ fun SessionDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-
         when {
             session == null && fetching ->
                 LoadingSkeleton(rows = 2)
@@ -210,27 +436,44 @@ fun SessionDetailScreen(
                 val name = Nicknames.displayName(
                     context, session.relId, counterpartEmail, counterpartEmail,
                 )
-                // Only rows with a live deadline tick (M8 isolation).
                 val now =
                     if (session.status == "REQUESTED" || session.status == "ACTIVE") {
                         tickingNow()
                     } else {
-                        remember { com.family.remote.support.ServerClock.now() }
+                        remember { ServerClock.now() }
                     }
 
-                SectionCard(
-                    title = name,
-                    icon = Icons.Filled.Phone,
-                    trailing = { StatusBadge(session.status) },
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                WhiteCard {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(16.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            PastelCircleIcon(
+                                icon = Icons.Filled.Phone,
+                                bgColor = brand.blueBg,
+                                iconTint = brand.blueFg,
+                                size = 40.dp,
+                                iconSize = 20.dp,
+                            )
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            StatusBadge(session.status)
+                        }
+                        HorizontalDivider(color = brand.cardBorder)
                         DetailRow(
                             label = stringResource(R.string.sess_helper),
-                            value = if (isHelper) {
-                                stringResource(R.string.sess_you)
-                            } else {
-                                name
-                            },
+                            value = if (isHelper) stringResource(R.string.sess_you) else name,
                         )
                         DetailRow(
                             label = stringResource(R.string.sess_recipient),
@@ -245,7 +488,7 @@ fun SessionDetailScreen(
                         DetailRow(
                             label = stringResource(R.string.sess_kind),
                             value = stringResource(
-                                if (session.kind == com.family.remote.support.REL_KIND_GUEST) {
+                                if (session.kind == REL_KIND_GUEST) {
                                     R.string.sess_guest
                                 } else {
                                     R.string.sess_family
@@ -285,11 +528,6 @@ fun SessionDetailScreen(
                                 value = Fmt.clockTime(resolvedAt, locale) +
                                     " · " + relTime(resolvedAt, now),
                             )
-                            // v0.59 (usability audit §10.2) — the endedBy
-                            // value is a uid/timeout token, NEVER rendered
-                            // raw: classifyEndedBy maps it to a label (a
-                            // bare identifier used to leak through the old
-                            // else branch).
                             DetailRow(
                                 label = stringResource(R.string.sess_endedby),
                                 value = when (classifyEndedBy(
@@ -323,29 +561,22 @@ fun SessionDetailScreen(
                     )
                 }
 
-                // v0.53.0 (worklog §100) — the deep-link fix: the ask
-                // notification lands on THIS screen, which used to offer
-                // the REQUESTED recipient NO way to answer — they had to
-                // press Back, find the consent card on Home, grant, then
-                // navigate forward again (the Owner's core complaint).
-                // The full answer — consent window first — starts here.
                 if (session.status == "REQUESTED" && !isHelper) {
-                    BigButton(
+                    PrimaryPillButton(
                         text = stringResource(R.string.sf_consent_open),
                         onClick = { onOpenRoute(AppRoutes.sessionFlow(session.id)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("session_consent_open_button"),
+                        modifier = Modifier.testTag("session_consent_open_button"),
                     )
-                    WideOutlinedButton(
+                    SecondaryPillButton(
                         text = stringResource(R.string.btn_deny),
+                        danger = true,
                         onClick = {
                             scope.launch {
                                 busy = true
                                 error = null
                                 try {
                                     vm.deny(session.id)
-                                } catch (e: com.family.remote.support.SessionException) {
+                                } catch (e: SessionException) {
                                     error = e.localizedMessage(context)
                                 } catch (e: Exception) {
                                     error = describeFirestoreError(context, e)
@@ -355,23 +586,13 @@ fun SessionDetailScreen(
                             }
                         },
                         enabled = !busy,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("session_deny_button"),
+                        modifier = Modifier.testTag("session_deny_button"),
                     )
                 }
 
                 if (session.status == "ACTIVE") {
-                    // W4 (v0.52.0): the LIVE session surfaces, in-tab:
-                    // the helper watches + touches HERE; the recipient
-                    // shares HERE (and on Home, right under the live hint).
-                    // v0.53.0 — the recipient's NOT-sharing entry is the
-                    // full-screen flow launcher (state-aware: granted
-                    // permission windows are skipped); the live share card
-                    // renders only while the engine is actually sharing.
                     val engineState by ScreenShareEngine.state.collectAsState()
-                    val sharingNow =
-                        engineState !in setOf(ShareState.IDLE, ShareState.ENDED)
+                    val sharingNow = engineState !in setOf(ShareState.IDLE, ShareState.ENDED)
                     if (isHelper) {
                         HelperViewerSection(session = session, user = user, vm = vm)
                     } else if (sharingNow) {
@@ -386,7 +607,7 @@ fun SessionDetailScreen(
                                     error = null
                                     try {
                                         vm.end(session.id)
-                                    } catch (e: com.family.remote.support.SessionException) {
+                                    } catch (e: SessionException) {
                                         error = e.localizedMessage(context)
                                     } catch (e: Exception) {
                                         error = describeFirestoreError(context, e)
@@ -400,8 +621,6 @@ fun SessionDetailScreen(
                                 .testTag("session_end_button"),
                         )
                     } else {
-                        // v0.53.0 — recipient, ACTIVE, not sharing yet: the
-                        // one-button door back into the sequential flow.
                         SessionFlowLauncher(
                             onOpen = { onOpenRoute(AppRoutes.sessionFlow(session.id)) },
                         )
@@ -415,7 +634,7 @@ fun SessionDetailScreen(
                                     error = null
                                     try {
                                         vm.end(session.id)
-                                    } catch (e: com.family.remote.support.SessionException) {
+                                    } catch (e: SessionException) {
                                         error = e.localizedMessage(context)
                                     } catch (e: Exception) {
                                         error = describeFirestoreError(context, e)

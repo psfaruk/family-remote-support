@@ -131,7 +131,7 @@ internal fun nestedPopExit() =
  * (with {id}-style placeholders), matched verbatim below.
  */
 internal fun titleResForRoute(route: String?): Int? = when (route) {
-    AppRoutes.HOME_SESSIONS -> R.string.feed_title
+    AppRoutes.HOME_SESSIONS -> R.string.ra_title
     AppRoutes.HOME_SESSION_ARG -> R.string.sess_title
     AppRoutes.FAMILY_DETAIL_ARG -> R.string.shell_member
     AppRoutes.ADD -> R.string.nav_add_device
@@ -139,7 +139,7 @@ internal fun titleResForRoute(route: String?): Int? = when (route) {
     AppRoutes.ADD_GUEST -> R.string.ph_guest_code_title
     AppRoutes.ADD_PROGRESS_ARG -> R.string.ph_family_code_title
     AppRoutes.ADD_SCAN -> R.string.scan_screen_t
-    AppRoutes.ADD_PERMISSIONS -> R.string.btn_setup
+    AppRoutes.ADD_PERMISSIONS -> R.string.perm_center_title
     AppRoutes.TRACKING_DETAIL_ARG -> R.string.loc_details
     AppRoutes.TRACKING_HISTORY_ARG -> R.string.hist_title
     AppRoutes.TRACKING_PLACES -> R.string.place_my_title

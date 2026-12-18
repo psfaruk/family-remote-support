@@ -980,4 +980,92 @@
     <string name="ss_qmode_saver_desc">يحدد الفيديو عند 600 كيلوبت/ثانية لتوفير بيانات الجوال.</string>
     <string name="ss_type_open">كتابة</string>
     <string name="hist_map_title">مسار الرحلة</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">مرحباً، %1$s!</string>
+    <string name="home_hero_safe">عائلتك آمنة ومتصلة</string>
+    <string name="home_stat_devices">الأجهزة</string>
+    <string name="home_stat_online">متصل</string>
+    <string name="home_stat_offline">غير متصل</string>
+    <string name="home_my_devices">أجهزتي</string>
+    <string name="home_quick_actions">إجراءات سريعة</string>
+    <string name="home_recent_activity">النشاط الأخير</string>
+    <string name="home_live_location">الموقع\nالمباشر</string>
+    <string name="home_remote_assist">المساعدة\nعن بُعد</string>
+    <string name="home_view_all">عرض الكل</string>
+    <string name="home_menu_title">القائمة السريعة</string>
+
+    <string name="fam_devices_title">أجهزة العائلة</string>
+    <string name="fam_connect_new">ربط جهاز\nجديد</string>
+    <string name="fam_family_or_guest">عائلة أو ضيف</string>
+    <string name="fam_scan_qr">مسح رمز QR</string>
+    <string name="fam_enter_code">إدخال رمز الاقتران</string>
+    <string name="fam_my_devices">أجهزة عائلتي</string>
+    <string name="fam_trusted">موثوق</string>
+    <string name="fam_limited_access">وصول محدود</string>
+    <string name="fam_code_choice_title">الربط برمز الاقتران</string>
+    <string name="fam_code_choice_enter">إدخال رمز الطرف الآخر</string>
+    <string name="fam_code_choice_create">إنشاء رمز لهاتفي</string>
+
+    <string name="loc_live_title">الموقع المباشر</string>
+    <string name="loc_accuracy_label">الدقة</string>
+    <string name="loc_accuracy_meters">± %1$d م</string>
+    <string name="loc_view_history">عرض سجل المواقع</string>
+    <string name="loc_last_updated_label">آخر تحديث</string>
+    <string name="loc_pick_member">اختر جهازاً من العائلة</string>
+
+    <string name="ra_title">المساعدة عن بُعد</string>
+    <string name="ra_hero_title">ساعد عائلتك عن بُعد</string>
+    <string name="ra_hero_sub">تحكم بهاتفهم وحل المشكلات وقدّم الدعم بسهولة.</string>
+    <string name="ra_start_btn">بدء المساعدة عن بُعد</string>
+    <string name="ra_feat_secure">آمن وخاص</string>
+    <string name="ra_feat_permission">بإذنك الكامل</string>
+    <string name="ra_feat_control">تحكم كامل</string>
+    <string name="ra_pick_device">اختر جهازاً لمساعدته</string>
+    <string name="ra_no_devices">اقرن جهازاً عائلياً أولاً لبدء المساعدة عن بُعد.</string>
+
+    <string name="perm_center_title">مركز الأذونات</string>
+    <string name="perm_center_heading">فعّل هذه الأذونات\nلتجربة أفضل</string>
+    <string name="perm_notif_sub">تلقَّ التنبيهات المهمة</string>
+    <string name="perm_camera_sub">للمساعدة عن بُعد ومسح QR</string>
+    <string name="perm_location_title">الموقع</string>
+    <string name="perm_location_sub">مشاركة الموقع المباشر</string>
+    <string name="perm_access_title">إمكانية الوصول</string>
+    <string name="perm_access_sub">لمشاركة الشاشة والتحكم</string>
+    <string name="perm_battery_title">تحسين البطارية</string>
+    <string name="perm_battery_sub">لإبقاء التنبيهات والموقع موثوقين</string>
+    <string name="perm_granted_pill">ممنوح</string>
+    <string name="perm_allow_pill">سماح</string>
+    <string name="perm_footer_note">يمكنك تغيير هذه الأذونات في أي وقت من الإعدادات.</string>
+
+    <string name="notif_tab_all">الكل (%1$d)</string>
+    <string name="notif_tab_important">مهم</string>
+    <string name="notif_tab_system">النظام</string>
+    <string name="notif_caught_up">أنت مطّلع على كل جديد!</string>
+    <string name="notif_desc_location">تم تحديث نشاط الموقع</string>
+    <string name="notif_desc_connection">تحديث الجهاز والاتصال</string>
+    <string name="notif_desc_security">تنبيه الأمان والأذونات</string>
+    <string name="notif_desc_assist">نشاط جلسة المساعدة عن بُعد</string>
+    <string name="notif_desc_system">تحديث حالة التطبيق والجهاز</string>
+
+    <string name="set_row_account">الحساب والملف الشخصي</string>
+    <string name="set_row_privacy">الخصوصية والأمان</string>
+    <string name="set_row_permissions">أذونات التطبيق</string>
+    <string name="set_row_notifications">إعدادات الإشعارات</string>
+    <string name="set_row_remote_assist">إعدادات المساعدة عن بُعد</string>
+    <string name="set_row_location">إعدادات الموقع</string>
+    <string name="set_row_language">اللغة</string>
+    <string name="set_row_theme">المظهر</string>
+    <string name="set_row_help">المساعدة والدعم</string>
+    <string name="set_row_about">حول التطبيق</string>
+    <string name="set_logout">تسجيل الخروج</string>
+    <string name="set_open_sys_notif">فتح إعدادات إشعارات أندرويد</string>
+    <string name="set_open_loc_tab">فتح الموقع المباشر والمشاركة</string>
+
+    <string name="splash_tagline">ابقَ متصلاً • ابقَ آمناً</string>
+    <string name="splash_connecting">جارٍ الاتصال بعائلتك…</string>
+    <string name="cd_menu">فتح قائمة التنقل</string>
+    <string name="cd_refresh">تحديث</string>
+    <string name="cd_clear_all">مسح جميع الإشعارات</string>
+    <string name="cd_dropdown">تبديل فرد العائلة</string>
 </resources>

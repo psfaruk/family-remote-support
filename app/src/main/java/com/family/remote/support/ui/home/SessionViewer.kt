@@ -44,6 +44,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -632,7 +633,7 @@ private fun VideoSurfaceWithTouch(
     var renderer by remember { mutableStateOf<SurfaceViewRenderer?>(null) }
     var dragFrom by remember { mutableStateOf(Offset.Zero) }
     var dragTo by remember { mutableStateOf(Offset.Zero) }
-    var dragStartedAt by remember { mutableStateOf(0L) }
+    var dragStartedAt by remember { mutableLongStateOf(0L) }
     var dragging by remember { mutableStateOf(false) }
 
     var touchIndicator by remember { mutableStateOf<Offset?>(null) }
@@ -908,7 +909,8 @@ fun LiveRecipientStack(
     frameStats: String?,
     showAssistGuide: Boolean,
     centered: Boolean = false,
-): Boolean {
+    onAssistReadyChanged: (Boolean) -> Unit = {},
+) {
     val context = LocalContext.current
     var assistReady by remember { mutableStateOf(AssistSetup.isAssistEnabled(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -971,7 +973,9 @@ fun LiveRecipientStack(
             )
         }
     }
-    return assistReady
+    LaunchedEffect(assistReady) {
+        onAssistReadyChanged(assistReady)
+    }
 }
 
 @Composable
@@ -1032,10 +1036,12 @@ fun RecipientShareCard(session: SessionView, user: FirebaseUser) {
                         .testTag("recipient_share_screen_button"),
                 )
             } else {
-                val assistNow = LiveRecipientStack(
+                var assistNow by remember { mutableStateOf(AssistSetup.isAssistEnabled(context)) }
+                LiveRecipientStack(
                     info = info,
                     frameStats = frameStats,
                     showAssistGuide = false,
+                    onAssistReadyChanged = { assistNow = it },
                 )
                 if (!assistNow && assistDropped > 0) {
                     AssistOffBanner()

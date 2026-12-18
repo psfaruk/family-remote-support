@@ -3,6 +3,7 @@ package com.family.remote.support.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,7 +32,7 @@ class LiveLocationWatchState {
     var error by mutableStateOf<Exception?>(null)
 
     /** The keyed-restart counter (bumped by [retry]). */
-    var retryKey by mutableStateOf(0)
+    var retryKey by mutableIntStateOf(0)
 
     /** Honest keyed restart — the DisposableEffect re-runs, listener re-opens. */
     fun retry() { retryKey += 1 }

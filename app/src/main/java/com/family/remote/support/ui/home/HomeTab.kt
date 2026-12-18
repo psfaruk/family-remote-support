@@ -1,24 +1,31 @@
 package com.family.remote.support.ui.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,20 +39,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.family.remote.support.Nicknames
+import com.family.remote.support.NotificationsLog
 import com.family.remote.support.PresenceView
 import com.family.remote.support.R
 import com.family.remote.support.REL_KIND_GUEST
@@ -57,29 +72,32 @@ import com.family.remote.support.SessionView
 import com.family.remote.support.ShareState
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.localizedMessage
+import com.family.remote.support.notifRouteFor
 import com.family.remote.support.readPermChecklist
+import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.LocalWarningColor
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.AppListTile
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.CountdownChip
-import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.ErrorPanel
 import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.KindChip
 import com.family.remote.support.ui.components.LoadingSkeleton
-import com.family.remote.support.ui.components.PremiumPageHeader
-import com.family.remote.support.ui.components.SectionCard
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PresenceKind
+import com.family.remote.support.ui.components.PrimaryPillButton
 import com.family.remote.support.ui.components.StatusBadge
 import com.family.remote.support.ui.components.TextActionButton
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.WideOutlinedButton
 import com.family.remote.support.ui.components.appLocale
+import com.family.remote.support.ui.components.notifEventLabel
 import com.family.remote.support.ui.components.presenceMeta
 import com.family.remote.support.ui.components.relTime
 import com.family.remote.support.ui.components.tickingNow
-import com.family.remote.support.ui.components.timeGreetingRes
 import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
-import java.util.Calendar
 import kotlinx.coroutines.launch
 
 @Composable
@@ -90,9 +108,10 @@ fun HomeTab(
 ) {
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
+    val events by NotificationsLog.events.collectAsState()
 
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
-    var wizardOpen by rememberSaveable { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -133,17 +152,15 @@ fun HomeTab(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
             val who = user.displayName?.takeIf { it.isNotBlank() }
-                ?: user.email ?: stringResource(R.string.home_not_signed_in)
-            PremiumPageHeader(
-                title = stringResource(R.string.home_greeting, stringResource(timeGreetingRes(hour)), who),
-                subtitle = stringResource(R.string.home_signed_in_as, user.email ?: ""),
-                icon = Icons.Filled.Home,
-            )
+                ?: user.email?.substringBefore('@')
+                ?: stringResource(R.string.home_not_signed_in)
+
+            // ── 1. Hero Card (frosted top banner + scenic hillside illustration) ──
+            HomeHeroCard(who = who)
 
             ui.error?.let {
                 ErrorPanel(
@@ -172,23 +189,515 @@ fun HomeTab(
             if (!perms.allDone) {
                 SetupIncompleteBanner(
                     doneCount = perms.doneCount,
-                    onClick = { wizardOpen = true },
+                    onClick = { onOpenRoute(AppRoutes.ADD_PERMISSIONS) },
                 )
             }
 
-            if (ui.rels.isEmpty()) {
-                FirstFamilyCard(onOpenRoute = onOpenRoute)
+            // ── 2. Three Summary Stat Tiles (Devices · Online · Offline) ──
+            val activeRels = ui.rels
+                .filter { it.status == "ACTIVE" && it.guestLive }
+                .sortedByDescending { it.kind != REL_KIND_GUEST }
+            val now = tickingNow(30_000L)
+            val onlineCount = activeRels.count { rel ->
+                presenceMeta(ui.presence[rel.id], now).first == PresenceKind.ONLINE
+            }
+            val offlineCount = (activeRels.size - onlineCount).coerceAtLeast(0)
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                SummaryStatTile(
+                    icon = AppIcons.FamilyGroup,
+                    bg = brand.blueBg,
+                    fg = brand.blueFg,
+                    count = activeRels.size.toString(),
+                    label = stringResource(R.string.home_stat_devices),
+                    onClick = { onOpenRoute(AppRoutes.FAMILY) },
+                    modifier = Modifier.weight(1f),
+                )
+                SummaryStatTile(
+                    icon = Icons.Filled.CheckCircle,
+                    bg = brand.greenBg,
+                    fg = brand.greenFg,
+                    count = onlineCount.toString(),
+                    label = stringResource(R.string.home_stat_online),
+                    onClick = { onOpenRoute(AppRoutes.FAMILY) },
+                    modifier = Modifier.weight(1f),
+                )
+                SummaryStatTile(
+                    icon = Icons.Filled.CheckCircle,
+                    bg = brand.slateBg,
+                    fg = brand.slateFg,
+                    count = offlineCount.toString(),
+                    label = stringResource(R.string.home_stat_offline),
+                    onClick = { onOpenRoute(AppRoutes.FAMILY) },
+                    modifier = Modifier.weight(1f),
+                )
             }
 
-            ActivityCard(user.uid, ui, onOpenRoute)
+            // ── 3. My Devices ──
+            SectionHeaderRow(
+                title = stringResource(R.string.home_my_devices),
+                actionText = stringResource(R.string.home_view_all),
+                onAction = { onOpenRoute(AppRoutes.FAMILY) },
+            )
+            if (activeRels.isEmpty()) {
+                FirstFamilyCard(onOpenRoute = onOpenRoute)
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    activeRels.take(2).forEach { rel ->
+                        HomeDeviceCard(
+                            myUid = user.uid,
+                            rel = rel,
+                            presence = ui.presence[rel.id],
+                            now = now,
+                            onClick = { onOpenRoute(AppRoutes.familyDetail(rel.id)) },
+                        )
+                    }
+                }
+            }
+
+            // ── 4. Quick Actions ──
+            Text(
+                text = stringResource(R.string.home_quick_actions),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                QuickActionTile(
+                    icon = Icons.Filled.LocationOn,
+                    bg = brand.blueBg,
+                    fg = brand.blueFg,
+                    label = stringResource(R.string.home_live_location),
+                    onClick = { onOpenRoute(AppRoutes.TRACKING) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_qa_tracking"),
+                )
+                QuickActionTile(
+                    icon = AppIcons.Headset,
+                    bg = brand.greenBg,
+                    fg = brand.greenFg,
+                    label = stringResource(R.string.home_remote_assist),
+                    onClick = { onOpenRoute(AppRoutes.HOME_SESSIONS) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_qa_assist"),
+                )
+                QuickActionTile(
+                    icon = Icons.Filled.Notifications,
+                    bg = brand.amberBg,
+                    fg = brand.amberFg,
+                    label = stringResource(R.string.notif_title),
+                    onClick = { onOpenRoute(AppRoutes.NOTIFICATIONS) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_qa_notifications"),
+                )
+            }
+
+            // ── 5. Recent Activity ──
+            SectionHeaderRow(
+                title = stringResource(R.string.home_recent_activity),
+                actionText = stringResource(R.string.home_view_all),
+                onAction = { onOpenRoute(AppRoutes.NOTIFICATIONS) },
+                actionTag = "home_see_all_sessions_button",
+            )
+            RecentActivitySection(
+                myUid = user.uid,
+                ui = ui,
+                events = events,
+                now = now,
+                onOpenRoute = onOpenRoute,
+            )
         }
     }
+}
 
-    if (wizardOpen) {
-        com.family.remote.support.PermissionWizard(
-            visible = true,
-            onDismiss = { wizardOpen = false },
+@Composable
+private fun HomeHeroCard(who: String) {
+    val brand = LocalBrandColors.current
+    WhiteCard(shape = RoundedCornerShape(22.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                brand.blueBg.copy(alpha = 0.85f),
+                                MaterialTheme.colorScheme.surface,
+                            )
+                        )
+                    )
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_hero_hello, who),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_hero_safe),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    PastelCircleIcon(
+                        icon = AppIcons.ShieldCheck,
+                        bgColor = brand.greenBg,
+                        iconTint = brand.greenFg,
+                        size = 48.dp,
+                        iconSize = 26.dp,
+                    )
+                }
+            }
+            Image(
+                painter = painterResource(R.drawable.img_home_hero),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(148.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SummaryStatTile(
+    icon: ImageVector,
+    bg: Color,
+    fg: Color,
+    count: String,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = bg,
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = fg,
+                modifier = Modifier.size(26.dp),
+            )
+            Text(
+                text = count,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionHeaderRow(
+    title: String,
+    actionText: String,
+    onAction: () -> Unit,
+    actionTag: String? = null,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
         )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(RoundedCornerShape(10.dp))
+                .then(if (actionTag != null) Modifier.testTag(actionTag) else Modifier)
+                .clickable(role = Role.Button, onClick = onAction)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+        ) {
+            Text(
+                text = actionText,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeDeviceCard(
+    myUid: String,
+    rel: RelationshipView,
+    presence: PresenceView?,
+    now: Long,
+    onClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    val brand = LocalBrandColors.current
+    val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
+    val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
+    val (tone, presenceLabel) = presenceMeta(presence, now)
+    val dotColor = if (tone == PresenceKind.ONLINE) brand.onlineDot else brand.offlineDot
+    val seenText = if (presence != null && presence.heartbeatAtMillis > 0L) {
+        "$presenceLabel • ${relTime(presence.heartbeatAtMillis, now)}"
+    } else {
+        presenceLabel
+    }
+
+    WhiteCard(
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag("rel_row_${rel.id}"),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = brand.blueBg,
+                modifier = Modifier.size(width = 48.dp, height = 52.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = AppIcons.Smartphone,
+                        contentDescription = null,
+                        tint = brand.blueFg,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .background(dotColor, CircleShape),
+                    )
+                    Text(
+                        text = seenText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (tone == PresenceKind.ONLINE) brand.greenFg else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(34.dp)
+                    .background(brand.blueBg, CircleShape),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = brand.blueFg,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickActionTile(
+    icon: ImageVector,
+    bg: Color,
+    fg: Color,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = bg,
+        modifier = modifier
+            .heightIn(min = 104.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = fg,
+                modifier = Modifier.size(26.dp),
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecentActivitySection(
+    myUid: String,
+    ui: HomeViewModel.UiState,
+    events: List<com.family.remote.support.NotifEvent>,
+    now: Long,
+    onOpenRoute: (String) -> Unit,
+) {
+    val brand = LocalBrandColors.current
+    val recentSessions = (ui.sessions + ui.finished).take(2)
+    val recentEvents = events.take(3)
+
+    if (recentSessions.isEmpty() && recentEvents.isEmpty()) {
+        WhiteCard {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(14.dp),
+            ) {
+                PastelCircleIcon(
+                    icon = Icons.Filled.Info,
+                    bgColor = brand.blueBg,
+                    iconTint = brand.blueFg,
+                    size = 40.dp,
+                    iconSize = 20.dp,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.feed_empty_title),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = stringResource(R.string.feed_empty_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        return
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (recentEvents.isNotEmpty()) {
+            recentEvents.forEach { ev ->
+                val isLoc = ev.type.startsWith("sharing") || ev.type == "place_alert"
+                WhiteCard(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { onOpenRoute(notifRouteFor(ev.type, ev.arg2)) },
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                    ) {
+                        PastelCircleIcon(
+                            icon = if (isLoc) Icons.Filled.LocationOn else Icons.Filled.CheckCircle,
+                            bgColor = brand.greenBg,
+                            iconTint = brand.greenFg,
+                            size = 40.dp,
+                            iconSize = 20.dp,
+                        )
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                text = notifEventLabel(ev),
+                                style = MaterialTheme.typography.titleSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = relTime(ev.at, now),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        } else {
+            recentSessions.forEach { session ->
+                if (session.status == "ACTIVE" || session.status == "REQUESTED") {
+                    OpenSessionRow(myUid, session, onOpenRoute)
+                } else {
+                    FinishedSessionRow(myUid, session, onOpenRoute)
+                }
+            }
+        }
     }
 }
 
@@ -199,12 +708,12 @@ private fun SetupIncompleteBanner(
 ) {
     val warning = LocalWarningColor.current
     Surface(
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(18.dp),
         color = warning.copy(alpha = 0.12f),
         border = BorderStroke(1.dp, warning.copy(alpha = 0.45f)),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
+            .clip(RoundedCornerShape(18.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .testTag("home_setup_banner"),
     ) {
@@ -243,6 +752,11 @@ private fun SetupIncompleteBanner(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = warning,
+            )
         }
     }
 }
@@ -348,9 +862,7 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BigButton(
                     text = stringResource(R.string.sf_consent_open),
-                    onClick = {
-                        onOpenRoute(AppRoutes.sessionFlow(session.id))
-                    },
+                    onClick = { onOpenRoute(AppRoutes.sessionFlow(session.id)) },
                     modifier = Modifier
                         .weight(1f)
                         .testTag("home_consent_allow_button"),
@@ -405,7 +917,7 @@ private fun LiveHintCard(
                 Box(
                     modifier = Modifier
                         .size(10.dp)
-                        .background(MaterialTheme.colorScheme.tertiary, CircleShape),
+                        .background(MaterialTheme.colorScheme.secondary, CircleShape),
                 )
                 Text(
                     text = if (isHelper) {
@@ -589,51 +1101,6 @@ internal fun RelRow(
 }
 
 @Composable
-internal fun ActivityCard(
-    myUid: String,
-    ui: HomeViewModel.UiState,
-    onOpenRoute: (String) -> Unit,
-) {
-    SectionCard(
-        title = stringResource(R.string.feed_title),
-        icon = Icons.AutoMirrored.Filled.List,
-        infoText = stringResource(R.string.feed_info),
-        trailing = {
-            TextActionButton(
-                text = stringResource(R.string.home_see_all),
-                onClick = { onOpenRoute(AppRoutes.HOME_SESSIONS) },
-                modifier = Modifier.testTag("home_see_all_sessions_button"),
-            )
-        },
-    ) {
-        if (ui.sessions.isEmpty() && ui.finished.isEmpty()) {
-            EmptyState(
-                icon = Icons.AutoMirrored.Filled.List,
-                title = stringResource(R.string.feed_empty_title),
-                body = stringResource(R.string.feed_empty_hint),
-            )
-        } else {
-            Column {
-                ui.sessions.forEach { session ->
-                    OpenSessionRow(myUid, session, onOpenRoute)
-                }
-                if (ui.finished.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.feed_last_title),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                    )
-                    ui.finished.take(3).forEach { session ->
-                        FinishedSessionRow(myUid, session, onOpenRoute)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun OpenSessionRow(
     myUid: String,
     session: SessionView,
@@ -723,33 +1190,41 @@ internal fun FinishedSessionRow(
 
 @Composable
 private fun FirstFamilyCard(onOpenRoute: (String) -> Unit) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        border = BorderStroke(
-            1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    val brand = LocalBrandColors.current
+    WhiteCard(borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = stringResource(R.string.home_first_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(R.string.home_first_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            BigButton(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PastelCircleIcon(
+                    icon = AppIcons.FamilyGroup,
+                    bgColor = brand.blueBg,
+                    iconTint = brand.blueFg,
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.home_first_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(R.string.home_first_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            PrimaryPillButton(
                 text = stringResource(R.string.home_first_cta),
+                icon = AppIcons.QrScan,
                 onClick = { onOpenRoute(AppRoutes.ADD) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("home_first_family_cta"),
+                modifier = Modifier.testTag("home_first_family_cta"),
             )
         }
     }

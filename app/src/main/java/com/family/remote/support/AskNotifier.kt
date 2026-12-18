@@ -83,7 +83,6 @@ object AskNotifier {
     /** Idempotent; localized channel name (same channel id the FCM SDK's
      *  manifest default points at, so kill-push tray entries group here). */
     fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val lc = LangPrefBus.wrap(context)
         val manager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,13 +17,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -43,14 +48,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -69,7 +78,8 @@ import com.family.remote.support.BuildConfig
 import com.family.remote.support.FirestoreUnreachableException
 import com.family.remote.support.R
 import com.family.remote.support.awaitWithTimeout
-import com.family.remote.support.ui.components.BigButton
+import com.family.remote.support.ui.components.AppIcons
+import com.family.remote.support.ui.components.PrimaryPillButton
 import com.family.remote.support.ui.components.TextActionButton
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -81,23 +91,6 @@ import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.launch
 
-/**
- * ui/AuthGate.kt — the sign-in screen (W2 of the frontend rebuild;
- * FRONTEND_ARCHITECTURE §3 places it here, slimmed MainActivity hosts it).
- *
- * Three honest paths, no fabricated state:
- *  • Google — Credential Manager (the modern, snooze-friendly bottom-sheet
- *    account picker) with the project's Web Client ID → Firebase token
- *    exchange;
- *  • Email/password — sign-in, account creation, password reset;
- *  • every failure renders through the fe_* / auth_* localized strings —
- *    raw stack dumps are never user-facing.
- *
- * The gate performs sign-in ONLY; the shell's AuthStateListener flips the
- * whole UI the moment Firebase says so (no manual "navigate past myself").
- */
-// ═══════════════════════════════════════════════════════════════════
-
 private const val MODE_SIGNIN = "signin"
 private const val MODE_SIGNUP = "signup"
 private const val MODE_RESET = "reset"
@@ -108,12 +101,12 @@ fun AuthGate(modifier: Modifier = Modifier) {
     val activityContext = remember(context) { context.findActivity() ?: context }
     val scope = rememberCoroutineScope()
     val credentialManager = remember(activityContext) { CredentialManager.create(activityContext) }
+    val brand = LocalBrandColors.current
 
     var mode by rememberSaveable { mutableStateOf(MODE_SIGNIN) }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var showPw by rememberSaveable { mutableStateOf(false) }
-    // null | "google" | "email"
     var busy by rememberSaveable { mutableStateOf<String?>(null) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
@@ -130,9 +123,6 @@ fun AuthGate(modifier: Modifier = Modifier) {
         busy = "google"
         scope.launch {
             try {
-                // Prefer the explicit "Sign in with Google" picker (works even
-                // during One Tap cooldown or on devices with no cached One Tap
-                // session); fall back to GetGoogleIdOption if unsupported.
                 val signInWithGoogleReq = GetCredentialRequest.Builder()
                     .addCredentialOption(
                         GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID)
@@ -157,7 +147,6 @@ fun AuthGate(modifier: Modifier = Modifier) {
                 FirebaseAuth.getInstance()
                     .signInWithCredential(GoogleAuthProvider.getCredential(google.idToken, null))
                     .awaitWithTimeout("signing in with Google")
-                // success → the shell's AuthStateListener takes it from here
                 busy = null
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -207,231 +196,282 @@ fun AuthGate(modifier: Modifier = Modifier) {
         }
     }
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-        contentAlignment = Alignment.Center,
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(brand.headerStart, brand.headerEnd),
+                )
+            ),
     ) {
+        // ── Royal-Blue Branded Hero (Reference Image 5 continuity) ───────
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = 24.dp, vertical = 18.dp),
         ) {
-            // Hero — the emerald trust shield (§92 recolor).
-            Image(
-                painter = painterResource(R.drawable.ic_auth_hero),
-                contentDescription = null, // decorative; the app name follows
-                modifier = Modifier.size(144.dp),
-            )
-            Spacer(Modifier.height(20.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color.White,
+                    shadowElevation = 4.dp,
+                    modifier = Modifier.size(54.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = AppIcons.FamilyHouseEmblem,
+                            contentDescription = null,
+                            tint = Color(0xFF0047B8),
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+                Image(
+                    painter = painterResource(R.drawable.img_splash_family),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(CircleShape),
+                )
+            }
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = brand.onHeader,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(6.dp))
             Text(
-                text = stringResource(R.string.home_tagline),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = stringResource(R.string.splash_tagline),
+                style = MaterialTheme.typography.labelLarge,
+                color = brand.onHeader.copy(alpha = 0.90f),
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(24.dp))
+        }
 
-            Column(
+        // ── Curved Ice-White Sheet ───────────────────────────────────────
+        Surface(
+            color = MaterialTheme.colorScheme.background,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        ) {
+            Box(
+                contentAlignment = Alignment.TopCenter,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 360.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 22.dp, vertical = 22.dp),
             ) {
-                // ── Google (brand button: brand asset on a neutral surface) ──
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .testTag("auth_google_button")
-                        .clickable(enabled = busy == null) { doGoogle() },
+                        .widthIn(max = 400.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    ) {
-                        if (busy == "google") {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = GoogleGLogo,
-                                contentDescription = null, // the label says "Google"
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.auth_google),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-
-                // ── divider "or" ──
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    HorizontalDivider(modifier = Modifier.weight(1f))
                     Text(
-                        text = stringResource(R.string.auth_or),
-                        style = MaterialTheme.typography.labelMedium,
+                        text = stringResource(R.string.home_tagline),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 4.dp),
                     )
-                    HorizontalDivider(modifier = Modifier.weight(1f))
-                }
 
-                // ── email / password ──
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    label = { Text(stringResource(R.string.auth_email)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Email,
-                        imeAction = if (mode == MODE_RESET) ImeAction.Done else ImeAction.Next,
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { if (mode == MODE_RESET && busy == null) doEmail() },
-                    ),
-                    enabled = busy == null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("auth_email_input"),
-                )
-                if (mode != MODE_RESET) {
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text(stringResource(R.string.auth_pw_hint)) },
-                        singleLine = true,
-                        visualTransformation =
-                            if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done,
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = { if (busy == null) doEmail() },
-                        ),
-                        trailingIcon = {
-                            IconButton(onClick = { showPw = !showPw }) {
-                                Text(
-                                    text = stringResource(
-                                        if (showPw) R.string.auth_hide else R.string.auth_show
-                                    ),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
+                    // Google button (pill style)
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, brand.cardBorder),
+                        shadowElevation = 1.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 54.dp)
+                            .clip(CircleShape)
+                            .testTag("auth_google_button")
+                            .clickable(enabled = busy == null) { doGoogle() },
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        ) {
+                            if (busy == "google") {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = GoogleGLogo,
+                                    contentDescription = null,
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(22.dp),
                                 )
                             }
-                        },
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = stringResource(R.string.auth_google),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        HorizontalDivider(modifier = Modifier.weight(1f), color = brand.cardBorder)
+                        Text(
+                            text = stringResource(R.string.auth_or),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        HorizontalDivider(modifier = Modifier.weight(1f), color = brand.cardBorder)
+                    }
+
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        label = { Text(stringResource(R.string.auth_email)) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = if (mode == MODE_RESET) ImeAction.Done else ImeAction.Next,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { if (mode == MODE_RESET && busy == null) doEmail() },
+                        ),
                         enabled = busy == null,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag("auth_password_input"),
-                    )
-                }
-
-                // ── honest feedback ──
-                if (error != null) {
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = error!!,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        )
-                    }
-                }
-                if (notice != null) {
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = notice!!,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        )
-                    }
-                }
-
-                // ── primary email action ──
-                val actionLabel = when (mode) {
-                    MODE_SIGNUP -> stringResource(R.string.auth_btn_signup)
-                    MODE_RESET -> stringResource(R.string.auth_reset_btn)
-                    else -> stringResource(R.string.auth_btn_login)
-                }
-                BigButton(
-                    text = actionLabel,
-                    onClick = { doEmail() },
-                    loading = busy == "email",
-                    enabled = busy == null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("auth_submit_button"),
-                )
-
-                // ── mode links ──
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    TextActionButton(
-                        text = stringResource(
-                            if (mode == MODE_SIGNIN) R.string.auth_signup
-                            else R.string.auth_back_to_login
-                        ),
-                        onClick = {
-                            error = null
-                            mode = if (mode == MODE_SIGNIN) MODE_SIGNUP else MODE_SIGNIN
-                        },
+                            .testTag("auth_email_input"),
                     )
                     if (mode != MODE_RESET) {
-                        TextActionButton(
-                            text = stringResource(R.string.auth_forgot),
-                            onClick = {
-                                error = null
-                                mode = MODE_RESET
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            label = { Text(stringResource(R.string.auth_pw_hint)) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            visualTransformation =
+                                if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Password,
+                                imeAction = ImeAction.Done,
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = { if (busy == null) doEmail() },
+                            ),
+                            trailingIcon = {
+                                IconButton(onClick = { showPw = !showPw }) {
+                                    Text(
+                                        text = stringResource(
+                                            if (showPw) R.string.auth_hide else R.string.auth_show
+                                        ),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                             },
+                            enabled = busy == null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("auth_password_input"),
                         )
                     }
+
+                    if (error != null) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = error!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            )
+                        }
+                    }
+                    if (notice != null) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = notice!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            )
+                        }
+                    }
+
+                    val actionLabel = when (mode) {
+                        MODE_SIGNUP -> stringResource(R.string.auth_btn_signup)
+                        MODE_RESET -> stringResource(R.string.auth_reset_btn)
+                        else -> stringResource(R.string.auth_btn_login)
+                    }
+                    PrimaryPillButton(
+                        text = if (busy == "email") "…" else actionLabel,
+                        onClick = { doEmail() },
+                        enabled = busy == null,
+                        modifier = Modifier.testTag("auth_submit_button"),
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        TextActionButton(
+                            text = stringResource(
+                                if (mode == MODE_SIGNIN) R.string.auth_signup
+                                else R.string.auth_back_to_login
+                            ),
+                            onClick = {
+                                error = null
+                                mode = if (mode == MODE_SIGNIN) MODE_SIGNUP else MODE_SIGNIN
+                            },
+                        )
+                        if (mode != MODE_RESET) {
+                            TextActionButton(
+                                text = stringResource(R.string.auth_forgot),
+                                onClick = {
+                                    error = null
+                                    mode = MODE_RESET
+                                },
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.auth_footer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = 320.dp),
+                    )
                 }
             }
-
-            Spacer(Modifier.height(20.dp))
-            Text(
-                text = stringResource(R.string.auth_footer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 320.dp),
-            )
         }
     }
 }
@@ -442,11 +482,6 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-/**
- * Map an auth failure onto the localized fe_- and auth_-prefixed strings.
- * Returns null for a plain user cancellation (the sheet dismissed — that is
- * not an error the family needs to read).
- */
 private fun friendlyAuthError(context: Context, e: Exception): String? = when {
     e is GetCredentialCancellationException -> null
     e is FirestoreUnreachableException -> context.getString(R.string.fe_no_internet)
@@ -478,10 +513,6 @@ private fun friendlyAuthError(context: Context, e: Exception): String? = when {
     }
     else -> context.getString(R.string.auth_failed)
 }
-
-// ── The Google "G" brand mark (the official four-color glyph; a brand
-//    asset, not a theme color — the design token rule governs UI chrome,
-//    not logos) ─────────────────────────────────────────────────────────
 
 private val GoogleGLogo: ImageVector by lazy {
     ImageVector.Builder(

@@ -979,4 +979,92 @@
     <string name="ss_qmode_saver_desc">Limita el video a 600 kbps para ahorrar datos móviles.</string>
     <string name="ss_type_open">Escribir</string>
     <string name="hist_map_title">Ruta del recorrido</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">¡Hola, %1$s!</string>
+    <string name="home_hero_safe">Tu familia está segura y conectada</string>
+    <string name="home_stat_devices">Dispositivos</string>
+    <string name="home_stat_online">En línea</string>
+    <string name="home_stat_offline">Sin conexión</string>
+    <string name="home_my_devices">Mis dispositivos</string>
+    <string name="home_quick_actions">Acciones rápidas</string>
+    <string name="home_recent_activity">Actividad reciente</string>
+    <string name="home_live_location">Ubicación\nen vivo</string>
+    <string name="home_remote_assist">Asistencia\nremota</string>
+    <string name="home_view_all">Ver todo</string>
+    <string name="home_menu_title">Menú rápido</string>
+
+    <string name="fam_devices_title">Dispositivos familiares</string>
+    <string name="fam_connect_new">Conectar nuevo\ndispositivo</string>
+    <string name="fam_family_or_guest">Familia o invitado</string>
+    <string name="fam_scan_qr">Escanear código QR</string>
+    <string name="fam_enter_code">Introducir código</string>
+    <string name="fam_my_devices">Mis dispositivos familiares</string>
+    <string name="fam_trusted">De confianza</string>
+    <string name="fam_limited_access">Acceso limitado</string>
+    <string name="fam_code_choice_title">Conectar por código de emparejamiento</string>
+    <string name="fam_code_choice_enter">Introducir código del contacto</string>
+    <string name="fam_code_choice_create">Crear código para mi teléfono</string>
+
+    <string name="loc_live_title">Ubicación en vivo</string>
+    <string name="loc_accuracy_label">Precisión</string>
+    <string name="loc_accuracy_meters">± %1$d m</string>
+    <string name="loc_view_history">Ver historial de ubicación</string>
+    <string name="loc_last_updated_label">Última actualización</string>
+    <string name="loc_pick_member">Seleccionar dispositivo familiar</string>
+
+    <string name="ra_title">Asistencia remota</string>
+    <string name="ra_hero_title">Ayuda a tu familia de forma remota</string>
+    <string name="ra_hero_sub">Controla su teléfono, resuelve problemas y brinda soporte.</string>
+    <string name="ra_start_btn">Iniciar asistencia remota</string>
+    <string name="ra_feat_secure">Seguro y privado</string>
+    <string name="ra_feat_permission">Con tu permiso</string>
+    <string name="ra_feat_control">Control total</string>
+    <string name="ra_pick_device">Elige un dispositivo para ayudar</string>
+    <string name="ra_no_devices">Empareja primero un dispositivo familiar para iniciar la asistencia remota.</string>
+
+    <string name="perm_center_title">Centro de permisos</string>
+    <string name="perm_center_heading">Activa estos permisos para\nuna mejor experiencia</string>
+    <string name="perm_notif_sub">Recibe alertas importantes</string>
+    <string name="perm_camera_sub">Para asistencia y escaneo QR</string>
+    <string name="perm_location_title">Ubicación</string>
+    <string name="perm_location_sub">Compartir ubicación en vivo</string>
+    <string name="perm_access_title">Accesibilidad</string>
+    <string name="perm_access_sub">Para compartir pantalla y control</string>
+    <string name="perm_battery_title">Optimización de batería</string>
+    <string name="perm_battery_sub">Mantén alertas y ubicación activas</string>
+    <string name="perm_granted_pill">Concedido</string>
+    <string name="perm_allow_pill">Permitir</string>
+    <string name="perm_footer_note">Puedes cambiar estos permisos en Ajustes en cualquier momento.</string>
+
+    <string name="notif_tab_all">Todo (%1$d)</string>
+    <string name="notif_tab_important">Importante</string>
+    <string name="notif_tab_system">Sistema</string>
+    <string name="notif_caught_up">¡Estás al día!</string>
+    <string name="notif_desc_location">Actividad de ubicación actualizada</string>
+    <string name="notif_desc_connection">Actualización de dispositivo y conexión</string>
+    <string name="notif_desc_security">Alerta de seguridad y permisos</string>
+    <string name="notif_desc_assist">Actividad de sesión de asistencia</string>
+    <string name="notif_desc_system">Actualización de la app y dispositivo</string>
+
+    <string name="set_row_account">Cuenta y perfil</string>
+    <string name="set_row_privacy">Privacidad y seguridad</string>
+    <string name="set_row_permissions">Permisos de la app</string>
+    <string name="set_row_notifications">Ajustes de notificaciones</string>
+    <string name="set_row_remote_assist">Ajustes de asistencia remota</string>
+    <string name="set_row_location">Ajustes de ubicación</string>
+    <string name="set_row_language">Idioma</string>
+    <string name="set_row_theme">Tema</string>
+    <string name="set_row_help">Ayuda y soporte</string>
+    <string name="set_row_about">Acerca de la app</string>
+    <string name="set_logout">Cerrar sesión</string>
+    <string name="set_open_sys_notif">Abrir ajustes de notificaciones de Android</string>
+    <string name="set_open_loc_tab">Abrir ubicación en vivo y compartición</string>
+
+    <string name="splash_tagline">Mantente conectado • Mantente seguro</string>
+    <string name="splash_connecting">Conectando a tu familia…</string>
+    <string name="cd_menu">Abrir menú de navegación</string>
+    <string name="cd_refresh">Actualizar</string>
+    <string name="cd_clear_all">Borrar todas las notificaciones</string>
+    <string name="cd_dropdown">Cambiar miembro familiar</string>
 </resources>

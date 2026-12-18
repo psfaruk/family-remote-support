@@ -147,7 +147,7 @@
         <string name="hist_sum_points">Kayıtlı nokta: %1$d</string>
         <string name="hist_sum_dist">Yaklaşık mesafe: %1$s (kayıtlı noktalardan)</string>
         <string name="hist_sum_time">%1$s ile %2$s arasında</string>
-        <string name="hist_sum_cov">Veri kapsamı: dönemin %%1$d%</string>
+        <string name="hist_sum_cov">Veri kapsamı: dönemin %1$d%%</string>
         <string name="hist_sum_note">Mesafeler kayıtlı noktalar arasındaki yaklaşımlardır, gerçekten gidilen yol değildir.</string>
         <string name="hist_ret">Saklanan geçmiş: %1$s</string>
         <string name="hist_today">Bugün</string>
@@ -980,4 +980,92 @@
     <string name="ss_qmode_saver_desc">Mobil veriden tasarruf etmek için videoyu 600 kbps ile sınırlar.</string>
     <string name="ss_type_open">Yaz</string>
     <string name="hist_map_title">Yolculuk rotası</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">Merhaba, %1$s!</string>
+    <string name="home_hero_safe">Aileniz güvende ve bağlı</string>
+    <string name="home_stat_devices">Cihazlar</string>
+    <string name="home_stat_online">Çevrimiçi</string>
+    <string name="home_stat_offline">Çevrimdışı</string>
+    <string name="home_my_devices">Cihazlarım</string>
+    <string name="home_quick_actions">Hızlı İşlemler</string>
+    <string name="home_recent_activity">Son Etkinlikler</string>
+    <string name="home_live_location">Canlı\nKonum</string>
+    <string name="home_remote_assist">Uzaktan\nYardım</string>
+    <string name="home_view_all">Tümünü Gör</string>
+    <string name="home_menu_title">Hızlı Menü</string>
+
+    <string name="fam_devices_title">Aile Cihazları</string>
+    <string name="fam_connect_new">Yeni Cihaz\nBağla</string>
+    <string name="fam_family_or_guest">Aile veya Misafir</string>
+    <string name="fam_scan_qr">QR Kodu Tara</string>
+    <string name="fam_enter_code">Eşleştirme Kodu Gir</string>
+    <string name="fam_my_devices">Aile Cihazlarım</string>
+    <string name="fam_trusted">Güvenilir</string>
+    <string name="fam_limited_access">Sınırlı Erişim</string>
+    <string name="fam_code_choice_title">Eşleştirme kodu ile bağlan</string>
+    <string name="fam_code_choice_enter">Diğer kişinin kodunu gir</string>
+    <string name="fam_code_choice_create">Telefonum için kod oluştur</string>
+
+    <string name="loc_live_title">Canlı Konum</string>
+    <string name="loc_accuracy_label">Doğruluk</string>
+    <string name="loc_accuracy_meters">± %1$d m</string>
+    <string name="loc_view_history">Konum Geçmişini Gör</string>
+    <string name="loc_last_updated_label">Son Güncelleme</string>
+    <string name="loc_pick_member">Aile cihazı seçin</string>
+
+    <string name="ra_title">Uzaktan Yardım</string>
+    <string name="ra_hero_title">Ailenize Uzaktan Yardım Edin</string>
+    <string name="ra_hero_sub">Telefonlarını kontrol edin, sorunları çözün ve destek verin.</string>
+    <string name="ra_start_btn">Uzaktan Yardımı Başlat</string>
+    <string name="ra_feat_secure">Güvenli ve Gizli</string>
+    <string name="ra_feat_permission">İzninizle</string>
+    <string name="ra_feat_control">Tam Kontrol</string>
+    <string name="ra_pick_device">Yardım edilecek cihazı seçin</string>
+    <string name="ra_no_devices">Uzaktan yardıma başlamak için önce bir aile cihazı eşleştirin.</string>
+
+    <string name="perm_center_title">İzin Merkezi</string>
+    <string name="perm_center_heading">Daha iyi bir deneyim için\nbu izinleri etkinleştirin</string>
+    <string name="perm_notif_sub">Önemli uyarıları alın</string>
+    <string name="perm_camera_sub">Uzaktan yardım ve QR tarama için</string>
+    <string name="perm_location_title">Konum</string>
+    <string name="perm_location_sub">Canlı konumu paylaş</string>
+    <string name="perm_access_title">Erişilebilirlik</string>
+    <string name="perm_access_sub">Ekran paylaşımı ve kontrol için</string>
+    <string name="perm_battery_title">Pil Optimizasyonu</string>
+    <string name="perm_battery_sub">Uyarıları ve konumu güvenilir tutun</string>
+    <string name="perm_granted_pill">Verildi</string>
+    <string name="perm_allow_pill">İzin Ver</string>
+    <string name="perm_footer_note">Bu izinleri istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz.</string>
+
+    <string name="notif_tab_all">Tümü (%1$d)</string>
+    <string name="notif_tab_important">Önemli</string>
+    <string name="notif_tab_system">Sistem</string>
+    <string name="notif_caught_up">Hepsini gördünüz!</string>
+    <string name="notif_desc_location">Konum etkinliği güncellendi</string>
+    <string name="notif_desc_connection">Cihaz ve bağlantı güncellemesi</string>
+    <string name="notif_desc_security">Güvenlik ve izin uyarısı</string>
+    <string name="notif_desc_assist">Uzaktan yardım oturum etkinliği</string>
+    <string name="notif_desc_system">Uygulama ve cihaz durumu</string>
+
+    <string name="set_row_account">Hesap ve Profil</string>
+    <string name="set_row_privacy">Gizlilik ve Güvenlik</string>
+    <string name="set_row_permissions">Uygulama İzinleri</string>
+    <string name="set_row_notifications">Bildirim Ayarları</string>
+    <string name="set_row_remote_assist">Uzaktan Yardım Ayarları</string>
+    <string name="set_row_location">Konum Ayarları</string>
+    <string name="set_row_language">Dil</string>
+    <string name="set_row_theme">Tema</string>
+    <string name="set_row_help">Yardım ve Destek</string>
+    <string name="set_row_about">Uygulama Hakkında</string>
+    <string name="set_logout">Çıkış Yap</string>
+    <string name="set_open_sys_notif">Android bildirim ayarlarını aç</string>
+    <string name="set_open_loc_tab">Canlı Konum ve Paylaşımı Aç</string>
+
+    <string name="splash_tagline">Bağlı Kalın • Güvende Kalın</string>
+    <string name="splash_connecting">Ailenize bağlanılıyor…</string>
+    <string name="cd_menu">Gezinme menüsünü aç</string>
+    <string name="cd_refresh">Yenile</string>
+    <string name="cd_clear_all">Tüm bildirimleri temizle</string>
+    <string name="cd_dropdown">Aile üyesini değiştir</string>
 </resources>

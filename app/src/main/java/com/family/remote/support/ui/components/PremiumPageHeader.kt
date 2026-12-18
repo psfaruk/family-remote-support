@@ -34,9 +34,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun PremiumPageHeader(
     title: String,
-    subtitle: String? = null,
     icon: ImageVector,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Surface(

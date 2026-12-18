@@ -987,4 +987,92 @@
     <string name="err_ask_waiting">%1$s-এর কাছে একটি অনুরোধ অপেক্ষমাণ — উত্তরের জন্য অপেক্ষা করুন বা নিচের কার্ড থেকে বাতিল করুন।</string>
     <string name="err_session_active_end">%1$s-এর সাথে একটি সেশন চালু আছে — নিচের কার্ড থেকে শেষ করা যায়।</string>
     <string name="err_cleanup_retry">পুরনো সেশন পরিষ্কার হচ্ছে — এক মুহূর্ত পরে আবার চেষ্টা করুন।</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">হ্যালো, %1$s!</string>
+    <string name="home_hero_safe">আপনার পরিবার নিরাপদ ও সংযুক্ত আছে</string>
+    <string name="home_stat_devices">ডিভাইস</string>
+    <string name="home_stat_online">অনলাইন</string>
+    <string name="home_stat_offline">অফলাইন</string>
+    <string name="home_my_devices">আমার ডিভাইস</string>
+    <string name="home_quick_actions">দ্রুত কাজ</string>
+    <string name="home_recent_activity">সাম্প্রতিক কার্যক্রম</string>
+    <string name="home_live_location">লাইভ\nঅবস্থান</string>
+    <string name="home_remote_assist">রিমোট\nসহায়তা</string>
+    <string name="home_view_all">সব দেখুন</string>
+    <string name="home_menu_title">দ্রুত মেনু</string>
+
+    <string name="fam_devices_title">পরিবারের ডিভাইস</string>
+    <string name="fam_connect_new">নতুন ডিভাইস\nসংযুক্ত করুন</string>
+    <string name="fam_family_or_guest">পরিবার বা অতিথি</string>
+    <string name="fam_scan_qr">QR কোড স্ক্যান করুন</string>
+    <string name="fam_enter_code">পেয়ারিং কোড দিন</string>
+    <string name="fam_my_devices">আমার পরিবারের ডিভাইস</string>
+    <string name="fam_trusted">বিশ্বস্ত</string>
+    <string name="fam_limited_access">সীমিত অ্যাক্সেস</string>
+    <string name="fam_code_choice_title">পেয়ারিং কোড দিয়ে যুক্ত হোন</string>
+    <string name="fam_code_choice_enter">অন্যের কোড লিখুন</string>
+    <string name="fam_code_choice_create">আমার ফোনের কোড তৈরি করুন</string>
+
+    <string name="loc_live_title">লাইভ অবস্থান</string>
+    <string name="loc_accuracy_label">সঠিকতা</string>
+    <string name="loc_accuracy_meters">± %1$d মি.</string>
+    <string name="loc_view_history">অবস্থানের ইতিহাস দেখুন</string>
+    <string name="loc_last_updated_label">সর্বশেষ আপডেট</string>
+    <string name="loc_pick_member">পরিবারের ডিভাইস বেছে নিন</string>
+
+    <string name="ra_title">রিমোট সহায়তা</string>
+    <string name="ra_hero_title">দূর থেকে পরিবারকে সাহায্য করুন</string>
+    <string name="ra_hero_sub">তাঁদের ফোন পরিচালনা করুন, সমস্যা সমাধান করুন এবং সহায়তা দিন।</string>
+    <string name="ra_start_btn">রিমোট সহায়তা শুরু করুন</string>
+    <string name="ra_feat_secure">নিরাপদ ও গোপনীয়</string>
+    <string name="ra_feat_permission">আপনার অনুমতি সাপেক্ষে</string>
+    <string name="ra_feat_control">সম্পূর্ণ নিয়ন্ত্রণ</string>
+    <string name="ra_pick_device">সাহায্য করার জন্য একটি ডিভাইস বেছে নিন</string>
+    <string name="ra_no_devices">রিমোট সহায়তা শুরু করতে আগে একটি পরিবারের ডিভাইস যুক্ত করুন।</string>
+
+    <string name="perm_center_title">অনুমতি কেন্দ্র</string>
+    <string name="perm_center_heading">আরও ভালো অভিজ্ঞতার জন্য\nএই অনুমতিগুলো চালু করুন</string>
+    <string name="perm_notif_sub">গুরুত্বপূর্ণ সতর্কতা পান</string>
+    <string name="perm_camera_sub">রিমোট সহায়তা ও QR স্ক্যানের জন্য</string>
+    <string name="perm_location_title">অবস্থান</string>
+    <string name="perm_location_sub">লাইভ অবস্থান শেয়ার করুন</string>
+    <string name="perm_access_title">অ্যাক্সেসিবিলিটি</string>
+    <string name="perm_access_sub">স্ক্রিন শেয়ারিং ও নিয়ন্ত্রণের জন্য</string>
+    <string name="perm_battery_title">ব্যাটারি অপ্টিমাইজেশন</string>
+    <string name="perm_battery_sub">সতর্কতা ও অবস্থান সচল রাখুন</string>
+    <string name="perm_granted_pill">অনুমোদিত</string>
+    <string name="perm_allow_pill">অনুমতি দিন</string>
+    <string name="perm_footer_note">আপনি যেকোনো সময় সেটিংস থেকে এই অনুমতিগুলো পরিবর্তন করতে পারবেন।</string>
+
+    <string name="notif_tab_all">সব (%1$d)</string>
+    <string name="notif_tab_important">গুরুত্বপূর্ণ</string>
+    <string name="notif_tab_system">সিস্টেম</string>
+    <string name="notif_caught_up">আপনি সব আপডেট দেখে ফেলেছেন!</string>
+    <string name="notif_desc_location">অবস্থানের তথ্য আপডেট হয়েছে</string>
+    <string name="notif_desc_connection">ডিভাইস ও সংযোগ আপডেট</string>
+    <string name="notif_desc_security">নিরাপত্তা ও অনুমতি সতর্কতা</string>
+    <string name="notif_desc_assist">রিমোট সহায়তা সেশন কার্যক্রম</string>
+    <string name="notif_desc_system">অ্যাপ ও ডিভাইসের অবস্থা আপডেট</string>
+
+    <string name="set_row_account">অ্যাকাউন্ট ও প্রোফাইল</string>
+    <string name="set_row_privacy">গোপনীয়তা ও নিরাপত্তা</string>
+    <string name="set_row_permissions">অ্যাপের অনুমতি</string>
+    <string name="set_row_notifications">নোটিফিকেশন সেটিংস</string>
+    <string name="set_row_remote_assist">রিমোট সহায়তা সেটিংস</string>
+    <string name="set_row_location">অবস্থান সেটিংস</string>
+    <string name="set_row_language">ভাষা</string>
+    <string name="set_row_theme">থিম</string>
+    <string name="set_row_help">সহায়তা ও সাপোর্ট</string>
+    <string name="set_row_about">অ্যাপ সম্পর্কে</string>
+    <string name="set_logout">লগ আউট</string>
+    <string name="set_open_sys_notif">অ্যান্ড্রয়েড নোটিফিকেশন সেটিংস খুলুন</string>
+    <string name="set_open_loc_tab">লাইভ অবস্থান ও শেয়ারিং খুলুন</string>
+
+    <string name="splash_tagline">সংযুক্ত থাকুন • নিরাপদ থাকুন</string>
+    <string name="splash_connecting">আপনার পরিবারের সাথে সংযুক্ত হচ্ছে…</string>
+    <string name="cd_menu">নেভিগেশন মেনু খুলুন</string>
+    <string name="cd_refresh">রিফ্রেশ করুন</string>
+    <string name="cd_clear_all">সব নোটিফিকেশন মুছুন</string>
+    <string name="cd_dropdown">পরিবারের সদস্য বদলান</string>
 </resources>

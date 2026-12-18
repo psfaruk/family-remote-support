@@ -1,7 +1,8 @@
 package com.family.remote.support.ui.tracking
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,17 +10,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -27,11 +39,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.family.remote.support.LocFreshness
 import com.family.remote.support.MovementClassifier
 import com.family.remote.support.MovementKind
@@ -46,36 +66,24 @@ import com.family.remote.support.flushPendingHistoryDeletion
 import com.family.remote.support.flushPendingLocationAuthz
 import com.family.remote.support.locationFreshnessKind
 import com.family.remote.support.readPermChecklist
-import com.family.remote.support.ui.components.AppChip
+import com.family.remote.support.ui.LocalBrandColors
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.BigButton
 import com.family.remote.support.ui.components.EmptyState
 import com.family.remote.support.ui.components.ErrorPanel
-import com.family.remote.support.ui.components.FeatureCard
-import com.family.remote.support.ui.components.FeatureTone
-import com.family.remote.support.ui.components.Fmt
 import com.family.remote.support.ui.components.LoadingSkeleton
 import com.family.remote.support.ui.components.LocationSharingControls
-import com.family.remote.support.ui.components.PremiumPageHeader
+import com.family.remote.support.ui.components.PastelCircleIcon
+import com.family.remote.support.ui.components.PrimaryPillButton
 import com.family.remote.support.ui.components.RetryRow
 import com.family.remote.support.ui.components.SectionCard
-import com.family.remote.support.ui.components.TextActionButton
-import com.family.remote.support.ui.components.WideOutlinedButton
-import com.family.remote.support.ui.components.appLocale
-import com.family.remote.support.ui.components.relTime
+import com.family.remote.support.ui.components.WhiteCard
 import com.family.remote.support.ui.components.rememberLiveLocationWatcher
 import com.family.remote.support.ui.components.tickingNow
 import com.family.remote.support.ui.home.HomeViewModel
 import com.family.remote.support.ui.nav.AppRoutes
 import com.google.firebase.auth.FirebaseUser
 
-/**
- * ui/tracking/TrackingTab.kt — the Live Location tab:
- *   1) Page header + member selector chips
- *   2) Map card ([TrackingMap] for the selected family/guest link)
- *   3) Selected member live status, movement estimate, and details action
- *   4) Saved places & alerts entry
- *   5) Own sharing controls (scope, recipients, upload errors, own history, setup check)
- */
 @Composable
 fun TrackingTab(
     user: FirebaseUser,
@@ -84,8 +92,8 @@ fun TrackingTab(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val brand = LocalBrandColors.current
     val ui by vm.ui.collectAsState()
-    val locale = appLocale()
 
     LaunchedEffect(user.uid) {
         flushPendingLocationAuthz(context)
@@ -94,17 +102,16 @@ fun TrackingTab(
     }
 
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
                 perms = readPermChecklist(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    var wizardOpen by rememberSaveable { mutableStateOf(false) }
 
     if (ui.loading && ui.rels.isEmpty()) {
         LoadingSkeleton(rows = 3, modifier = modifier)
@@ -129,19 +136,9 @@ fun TrackingTab(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PremiumPageHeader(
-            title = stringResource(R.string.nav_tracking),
-            subtitle = if (ui.rels.isEmpty()) {
-                stringResource(R.string.loc_empty_body)
-            } else {
-                stringResource(R.string.loc_title)
-            },
-            icon = Icons.Filled.LocationOn,
-        )
-
         if (ui.rels.isEmpty()) {
             ui.error?.let {
                 ErrorPanel(
@@ -149,34 +146,31 @@ fun TrackingTab(
                     onRetry = vm::retry,
                 )
             }
-            EmptyState(
-                icon = Icons.Filled.Person,
-                title = stringResource(R.string.loc_empty_title),
-                body = stringResource(R.string.loc_empty_body),
-            )
-            BigButton(
+            WhiteCard {
+                EmptyState(
+                    icon = Icons.Filled.Person,
+                    title = stringResource(R.string.loc_empty_title),
+                    body = stringResource(R.string.loc_empty_body),
+                )
+            }
+            PrimaryPillButton(
                 text = stringResource(R.string.loc_empty_cta),
+                icon = AppIcons.QrScan,
                 onClick = { onOpenRoute(AppRoutes.ADD) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("tracking_empty_add_button"),
+                modifier = Modifier.testTag("tracking_empty_add_button"),
             )
-            WideOutlinedButton(
-                text = stringResource(R.string.place_my_title),
-                onClick = { onOpenRoute(AppRoutes.TRACKING_PLACES) },
-                modifier = Modifier.testTag("tracking_places_button"),
-            )
+            PlacesEntryCard(onOpen = { onOpenRoute(AppRoutes.TRACKING_PLACES) })
             OwnSharingCard(
                 perms = perms,
                 rels = ui.rels,
                 myUid = user.uid,
-                onOpenWizard = { wizardOpen = true },
+                onOpenPermissions = { onOpenRoute(AppRoutes.ADD_PERMISSIONS) },
                 onOpenOwnHistory = { onOpenRoute(AppRoutes.trackingHistory("own")) },
             )
         } else {
             var selectedRelId by rememberSaveable { mutableStateOf<String?>(null) }
-            val selected = ui.rels.firstOrNull { it.id == selectedRelId }
-                ?: ui.rels.first()
+            var pickerOpen by rememberSaveable { mutableStateOf(false) }
+            val selected = ui.rels.firstOrNull { it.id == selectedRelId } ?: ui.rels.first()
 
             val isHelper = selected.helperUid == user.uid
             val trackedUid = if (isHelper) selected.recipientUid else selected.helperUid
@@ -196,6 +190,17 @@ fun TrackingTab(
             val now = tickingNow(30_000L)
             val counterpart = if (isHelper) selected.recipientEmail else selected.helperEmail
             val name = Nicknames.displayName(context, selected.id, counterpart, counterpart)
+            val freshness = locationFreshnessKind(live?.updatedAtMillis ?: 0L, now)
+            val statusColor = when {
+                live != null && freshness == LocFreshness.LIVE -> brand.onlineDot
+                live != null && freshness == LocFreshness.STALE -> brand.amberFg
+                else -> brand.offlineDot
+            }
+            val statusLabel = when {
+                live != null && freshness == LocFreshness.LIVE -> stringResource(R.string.pres_online)
+                live != null && freshness == LocFreshness.STALE -> stringResource(R.string.loc_fresh_stale)
+                else -> stringResource(R.string.pres_offline)
+            }
 
             ui.error?.let {
                 ErrorPanel(
@@ -204,36 +209,80 @@ fun TrackingTab(
                 )
             }
 
-            Text(
-                text = stringResource(R.string.loc_list_title),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            // ── 1. Member Selector Card matching Reference Image 2 ──
+            WhiteCard(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable(role = Role.Button) { pickerOpen = true }
+                    .testTag("tracking_member_selector"),
             ) {
-                ui.rels.forEach { rel ->
-                    val relEmail = if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail
-                    val relName = Nicknames.displayName(context, rel.id, relEmail, relEmail)
-                    AppChip(
-                        selected = rel.id == selected.id,
-                        onClick = { selectedRelId = rel.id },
-                        label = relName,
-                        modifier = Modifier.testTag("tracking_member_chip_${rel.id}"),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(46.dp)
+                            .background(brand.blueBg, CircleShape),
+                    ) {
+                        Text(
+                            text = name.take(1).uppercase(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = brand.blueFg,
+                        )
+                    }
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .background(statusColor, CircleShape),
+                            )
+                            Text(
+                                text = statusLabel,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (freshness == LocFreshness.LIVE && live != null) {
+                                    brand.greenFg
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = stringResource(R.string.cd_dropdown),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
+            // ── 2. Rounded Map Card ──
             Surface(
-                shape = MaterialTheme.shapes.large,
-                border = BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
-                ),
+                shape = RoundedCornerShape(22.dp),
+                border = BorderStroke(1.dp, brand.cardBorder),
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(300.dp)
+                    .height(320.dp)
                     .testTag("tracking_map_card"),
             ) {
                 if (watchError != null) {
@@ -256,108 +305,182 @@ fun TrackingTab(
                 }
             }
 
-            SectionCard(title = name, icon = Icons.Filled.LocationOn) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    when {
-                        live != null -> {
-                            val view = live
-                            val freshness = locationFreshnessKind(view.updatedAtMillis, now)
-                            Text(
-                                text = stringResource(
-                                    when (freshness) {
-                                        LocFreshness.LIVE -> R.string.loc_fresh_live
-                                        LocFreshness.STALE -> R.string.loc_fresh_stale
-                                        LocFreshness.OFFLINE -> R.string.loc_fresh_offline
-                                    }
-                                ),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = if (freshness == LocFreshness.LIVE) {
-                                    MaterialTheme.colorScheme.tertiary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            )
-                            Text(
-                                text = stringResource(
-                                    R.string.loc_updated,
-                                    stringResource(
-                                        R.string.loc_updated_meta,
-                                        Fmt.clockTime(view.updatedAtMillis, locale),
-                                        relTime(view.updatedAtMillis, now),
-                                    ),
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            Text(
-                                text = stringResource(R.string.loc_acc_m, view.accuracyMeters),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            val estimate = MovementClassifier.classifyLive(
-                                speedMetersPerSecond = view.speedMetersPerSecond,
-                                observedAtMillis = view.updatedAtMillis,
-                                nowMillis = now,
-                            )
-                            if (estimate != null) {
-                                val moveText = if (estimate.insufficientEvidence) {
-                                    stringResource(R.string.ins_unknown)
-                                } else {
-                                    val kindLabel = when (estimate.kind) {
+            // ── 3. Accuracy Card + Details Link ──
+            WhiteCard(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable(role = Role.Button) { onOpenRoute(AppRoutes.trackingDetail(selected.id)) }
+                    .testTag("tracking_member_details_button"),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                ) {
+                    PastelCircleIcon(
+                        icon = Icons.Filled.LocationOn,
+                        bgColor = brand.blueBg,
+                        iconTint = brand.blueFg,
+                        size = 44.dp,
+                        iconSize = 22.dp,
+                    )
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.loc_accuracy_label),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        val accuracyOrNote = when {
+                            live != null -> {
+                                val accText = stringResource(R.string.loc_accuracy_meters, live.accuracyMeters)
+                                val est = MovementClassifier.classifyLive(
+                                    speedMetersPerSecond = live.speedMetersPerSecond,
+                                    observedAtMillis = live.updatedAtMillis,
+                                    nowMillis = now,
+                                )
+                                if (est != null && !est.insufficientEvidence) {
+                                    val moveWord = when (est.kind) {
                                         MovementKind.WALK -> stringResource(R.string.ins_walk)
                                         MovementKind.CYCLE -> stringResource(R.string.ins_cycle)
                                         MovementKind.VEHICLE -> stringResource(R.string.ins_vehicle)
                                         MovementKind.STILL -> stringResource(R.string.ins_still)
                                     }
-                                    stringResource(R.string.ins_move, kindLabel) + " · " +
-                                        stringResource(R.string.ins_conf, stringResource(R.string.ins_conf_moderate))
+                                    "$accText · $moveWord"
+                                } else {
+                                    accText
                                 }
-                                Text(
-                                    text = moveText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
                             }
+                            selected.status == "ACTIVE" && selected.guestLive ->
+                                stringResource(R.string.loc_never)
+                            else -> stringResource(R.string.loc_status_unavailable)
                         }
-                        selected.status == "ACTIVE" && selected.guestLive ->
-                            Text(
-                                text = stringResource(R.string.loc_never),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        else -> Text(
-                            text = stringResource(R.string.loc_status_unavailable),
+                        Text(
+                            text = accuracyOrNote,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    TextActionButton(
+                    Text(
                         text = stringResource(R.string.cmn_details),
-                        onClick = { onOpenRoute(AppRoutes.trackingDetail(selected.id)) },
-                        modifier = Modifier.testTag("tracking_member_details_button"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
 
-            WideOutlinedButton(
-                text = stringResource(R.string.place_my_title),
-                onClick = { onOpenRoute(AppRoutes.TRACKING_PLACES) },
-                modifier = Modifier.testTag("tracking_places_button"),
+            // ── 4. View Location History Pill CTA ──
+            PrimaryPillButton(
+                text = stringResource(R.string.loc_view_history),
+                icon = AppIcons.History,
+                onClick = { onOpenRoute(AppRoutes.trackingHistory(selected.id)) },
+                modifier = Modifier.testTag("tracking_history_button"),
             )
+
+            // ── 5. Places & Own Sharing Controls ──
+            PlacesEntryCard(onOpen = { onOpenRoute(AppRoutes.TRACKING_PLACES) })
 
             OwnSharingCard(
                 perms = perms,
                 rels = ui.rels,
                 myUid = user.uid,
-                onOpenWizard = { wizardOpen = true },
+                onOpenPermissions = { onOpenRoute(AppRoutes.ADD_PERMISSIONS) },
                 onOpenOwnHistory = { onOpenRoute(AppRoutes.trackingHistory("own")) },
             )
+
+            if (pickerOpen) {
+                AlertDialog(
+                    onDismissRequest = { pickerOpen = false },
+                    title = { Text(stringResource(R.string.loc_pick_member)) },
+                    text = {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .heightIn(max = 360.dp)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            ui.rels.forEach { rel ->
+                                val relEmail = if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail
+                                val relName = Nicknames.displayName(context, rel.id, relEmail, relEmail)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            selectedRelId = rel.id
+                                            pickerOpen = false
+                                        }
+                                        .testTag("tracking_member_chip_${rel.id}")
+                                        .padding(horizontal = 6.dp),
+                                ) {
+                                    RadioButton(selected = rel.id == selected.id, onClick = null)
+                                    Text(
+                                        text = relName,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { pickerOpen = false }) {
+                            Text(stringResource(R.string.set_cancel))
+                        }
+                    },
+                )
+            }
         }
     }
+}
 
-    if (wizardOpen) {
-        com.family.remote.support.PermissionWizard(
-            visible = true,
-            onDismiss = { wizardOpen = false },
-        )
+@Composable
+private fun PlacesEntryCard(onOpen: () -> Unit) {
+    val brand = LocalBrandColors.current
+    WhiteCard(
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(role = Role.Button, onClick = onOpen)
+            .testTag("tracking_places_button"),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            PastelCircleIcon(
+                icon = Icons.Filled.LocationOn,
+                bgColor = brand.greenBg,
+                iconTint = brand.greenFg,
+                size = 42.dp,
+                iconSize = 20.dp,
+            )
+            Text(
+                text = stringResource(R.string.place_my_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -366,9 +489,10 @@ private fun OwnSharingCard(
     perms: PermChecklist,
     rels: List<RelationshipView>,
     myUid: String,
-    onOpenWizard: () -> Unit,
+    onOpenPermissions: () -> Unit,
     onOpenOwnHistory: () -> Unit,
 ) {
+    val brand = LocalBrandColors.current
     SectionCard(
         title = stringResource(R.string.loc_share_title),
         icon = Icons.Filled.LocationOn,
@@ -384,18 +508,50 @@ private fun OwnSharingCard(
                 onOpenOwnHistory = onOpenOwnHistory,
             )
 
-            FeatureCard(
-                icon = Icons.Filled.CheckCircle,
-                title = stringResource(R.string.sg_setup),
-                body = if (perms.allDone) {
-                    stringResource(R.string.sg_setup_done)
-                } else {
-                    stringResource(R.string.sg_setup_count, perms.doneCount)
-                },
-                onClick = onOpenWizard,
-                tone = FeatureTone.PRIMARY,
-                modifier = Modifier.testTag("tracking_setup_card"),
-            )
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = brand.blueBg.copy(alpha = 0.7f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(role = Role.Button, onClick = onOpenPermissions)
+                    .testTag("tracking_setup_card"),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(12.dp),
+                ) {
+                    PastelCircleIcon(
+                        icon = Icons.Filled.CheckCircle,
+                        bgColor = brand.greenBg,
+                        iconTint = brand.greenFg,
+                        size = 38.dp,
+                        iconSize = 20.dp,
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.perm_center_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = if (perms.allDone) {
+                                stringResource(R.string.sg_setup_done)
+                            } else {
+                                stringResource(R.string.sg_setup_count, perms.doneCount)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = brand.blueFg,
+                    )
+                }
+            }
         }
     }
 }

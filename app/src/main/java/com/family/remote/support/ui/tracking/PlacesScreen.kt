@@ -27,6 +27,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,7 +62,7 @@ fun PlacesScreen(onBack: () -> Unit) {
 
     var places by remember { mutableStateOf<List<SavedPlace>?>(null) }
     var loadError by remember { mutableStateOf<Exception?>(null) }
-    var loadRetry by remember { mutableStateOf(0) }
+    var loadRetry by remember { mutableIntStateOf(0) }
     var editorFor by remember { mutableStateOf<SavedPlace?>(null) }
     var deleting by remember { mutableStateOf<SavedPlace?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -266,10 +268,10 @@ private fun PlaceEditorDialog(
 ) {
     val context = LocalContext.current
     var name by remember { mutableStateOf(initial.name) }
-    var radius by remember { mutableStateOf(initial.radiusMeters.toFloat()) }
+    var radius by remember { mutableFloatStateOf(initial.radiusMeters.toFloat()) }
     var arrive by remember { mutableStateOf(initial.arriveOn) }
     var depart by remember { mutableStateOf(initial.departOn) }
-    var cooldown by remember { mutableStateOf(initial.cooldownMinutes) }
+    var cooldown by remember { mutableIntStateOf(initial.cooldownMinutes) }
     var fix by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var fixTried by remember { mutableStateOf(false) }
     LaunchedEffect(initial.id) {

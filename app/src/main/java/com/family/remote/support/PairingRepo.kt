@@ -782,7 +782,7 @@ private fun drawQrCenterBadge(bitmap: Bitmap, badge: QrBadge) {
         textAlign = Paint.Align.CENTER
         color = Color.rgb(23, 32, 51) // #172033 — onSurface
     }
-    val hasEmoji = Build.VERSION.SDK_INT < 23 || paint.hasGlyph(glyph)
+    val hasEmoji = paint.hasGlyph(glyph)
     val drawn = if (hasEmoji) glyph else badge.fallback
     if (!hasEmoji) {
         paint.isFakeBoldText = true

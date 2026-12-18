@@ -140,17 +140,15 @@ class ScreenShareService : Service() {
         // LangPrefBus (the AskNotifier pattern), so a non-English user
         // reads the ongoing share notification in their app language.
         val lc = LangPrefBus.wrap(this)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    lc.getString(R.string.share_channel_name),
-                    NotificationManager.IMPORTANCE_LOW
-                ).apply {
-                    description = lc.getString(R.string.share_channel_desc)
-                }
-            )
-        }
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_ID,
+                lc.getString(R.string.share_channel_name),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = lc.getString(R.string.share_channel_desc)
+            }
+        )
         // v0.59 (usability audit §4.9) — the share FGS notification now
         // carries a DEEP LINK (every other tray notification does): tapping
         // it opens the live session's detail surface instead of dumping the

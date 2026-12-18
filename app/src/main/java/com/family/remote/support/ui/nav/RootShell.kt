@@ -1,5 +1,6 @@
 package com.family.remote.support.ui.nav
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -7,37 +8,65 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,9 +74,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -60,10 +98,13 @@ import com.family.remote.support.R
 import com.family.remote.support.SessionView
 import com.family.remote.support.notifUnreadCount
 import com.family.remote.support.ui.AuthGate
+import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.add.AddViewModel
+import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.CountdownChip
 import com.family.remote.support.ui.components.EventBannerHost
 import com.family.remote.support.ui.components.Fmt
+import com.family.remote.support.ui.components.PastelCircleIcon
 import com.family.remote.support.ui.components.appLocale
 import com.family.remote.support.ui.components.tickingNow
 import com.family.remote.support.ui.home.HomeViewModel
@@ -74,11 +115,12 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RootShell() {
     val context = LocalContext.current
     val nav = rememberNavController()
+    val brand = LocalBrandColors.current
 
     // ── auth state: the ONE source of truth ──
     val auth = remember { FirebaseAuth.getInstance() }
@@ -91,7 +133,6 @@ fun RootShell() {
 
     val current = user
     if (current == null) {
-        // Full-screen gate — no top bar, no tabs (prototype contract).
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
@@ -101,9 +142,9 @@ fun RootShell() {
         return
     }
 
-    // ── first-run onboarding gate (outside NavHost so findStartDestination() is always HOME) ──
+    // ── first-run onboarding gate ──
     var onboardingDone by rememberSaveable { mutableStateOf(OnboardingBus.isDone(context)) }
-    var onboardingStep by rememberSaveable { mutableStateOf(0) }
+    var onboardingStep by rememberSaveable { mutableIntStateOf(0) }
     if (!onboardingDone) {
         BackHandler(enabled = onboardingStep > 0) { onboardingStep = 0 }
         Surface(
@@ -130,20 +171,21 @@ fun RootShell() {
         return
     }
 
-    // ── the home subtree's ONE listener set ──
     val homeVm: HomeViewModel = viewModel()
     LaunchedEffect(current.uid) { homeVm.setUser(current) }
     val homeUi by homeVm.ui.collectAsState()
 
-    // ── the add subtree's ONE pairing FSM (W3) ──
     val addVm: AddViewModel = viewModel()
-
-    // ── foreground-only presence + push registration ──
     PresenceTickerEffect(current)
+
+    // Initial connecting splash matching the reference splash layout while listeners initialize.
+    if (homeUi.loading && homeUi.rels.isEmpty() && homeUi.sessions.isEmpty()) {
+        SplashConnectScreen()
+        return
+    }
 
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-
     val immersive = route?.startsWith("home/session-flow/") == true
 
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.HOME) }
@@ -151,7 +193,6 @@ fun RootShell() {
         tabForRoute(route)?.let { selectedTab = it }
     }
 
-    // AskNotifier's deep-link bus — validated once, then routed.
     LaunchedEffect(nav, homeVm) {
         DeepLinks.pending.collect { pending ->
             if (!pending.isNullOrBlank()) {
@@ -163,15 +204,14 @@ fun RootShell() {
 
     val events by NotificationsLog.events.collectAsState()
     val unread = events.notifUnreadCount()
-
     val titleRes = titleResForRoute(route)
-    val nested = titleRes != null
     val goAnywhere = remember(nav, homeVm) {
         { r: String -> goValidatedRoute(nav, homeVm, r) }
     }
 
-    // Foreground incoming session request popup when user is NOT already on Home
-    // or inside that session's consent/flow screen.
+    var menuSheetOpen by rememberSaveable { mutableStateOf(false) }
+    var notifClearOpen by rememberSaveable { mutableStateOf(false) }
+
     val incomingAsk = homeUi.sessions.firstOrNull {
         it.status == "REQUESTED" && it.recipientUid == current.uid
     }
@@ -181,106 +221,551 @@ fun RootShell() {
     val showIncomingPopup = !immersive && incomingAsk != null && !onConsentSurface
 
     Scaffold(
-        topBar = {
-            if (!immersive) {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(titleRes ?: R.string.app_name),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    navigationIcon = {
-                        if (nested) {
-                            IconButton(
-                                onClick = { nav.popBackStack() },
-                                modifier = Modifier.testTag("nav_back_button"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(R.string.cd_back),
-                                )
-                            }
-                        }
-                    },
-                    actions = {
-                        IconButton(
-                            onClick = { goValidatedRoute(nav, homeVm, AppRoutes.NOTIFICATIONS) },
-                            modifier = Modifier.testTag("nav_notifications_bell"),
-                        ) {
-                            BadgedBox(
-                                badge = {
-                                    if (unread > 0) {
-                                        Badge { Text(badgeCount(unread)) }
-                                    }
-                                },
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Notifications,
-                                    contentDescription = stringResource(R.string.notif_title),
-                                )
-                            }
-                        }
-                    },
-                )
-            }
-        },
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (!immersive) {
                 AppBottomNav(
                     selected = selectedTab,
                     onSelect = { tab ->
-                        if (tab != selectedTab) switchTab(nav, tab.route)
+                        if (route == AppRoutes.NOTIFICATIONS) {
+                            nav.popBackStack(AppRoutes.NOTIFICATIONS, inclusive = true)
+                        }
+                        if (tab != selectedTab) {
+                            switchTab(nav, tab.route)
+                        } else if (route != tab.route) {
+                            switchTab(nav, tab.route)
+                        }
                     },
                 )
             }
         },
     ) { padding ->
-        Box(
-            contentAlignment = Alignment.TopCenter,
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (immersive) Modifier else Modifier.padding(padding)),
+                .then(
+                    if (immersive) Modifier
+                    else Modifier
+                        .padding(bottom = padding.calculateBottomPadding())
+                        .consumeWindowInsets(padding)
+                )
+                .imePadding(),
         ) {
-            AppNavHost(
-                nav = nav,
-                user = current,
-                homeVm = homeVm,
-                addVm = addVm,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 680.dp),
-            )
-
-            // Overlaid top notifications (non-layout-shifting)
             if (!immersive) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                val headerTitle = when (route) {
+                    AppRoutes.HOME -> stringResource(R.string.app_name)
+                    AppRoutes.FAMILY -> stringResource(R.string.fam_devices_title)
+                    AppRoutes.TRACKING -> stringResource(R.string.loc_live_title)
+                    AppRoutes.SETTINGS -> stringResource(R.string.nav_settings)
+                    AppRoutes.NOTIFICATIONS -> stringResource(R.string.notif_title)
+                    else -> stringResource(titleRes ?: R.string.app_name)
+                }
+
+                Box(
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .widthIn(max = 680.dp)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                ) {
-                    AnimatedVisibility(
-                        visible = showIncomingPopup,
-                        enter = slideInVertically { -it } + fadeIn(),
-                        exit = slideOutVertically { -it } + fadeOut(),
-                    ) {
-                        incomingAsk?.let { ask ->
-                            IncomingAskPopup(
-                                session = ask,
-                                onAnswer = {
-                                    goValidatedRoute(nav, homeVm, AppRoutes.sessionFlow(ask.id))
-                                },
-                                onDeny = { homeVm.deny(ask.id) },
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(brand.headerStart, brand.headerEnd),
                             )
+                        )
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                    ) {
+                        when (route) {
+                            AppRoutes.HOME -> {
+                                IconButton(
+                                    onClick = { menuSheetOpen = true },
+                                    modifier = Modifier.testTag("nav_menu_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Menu,
+                                        contentDescription = stringResource(R.string.cd_menu),
+                                        tint = brand.onHeader,
+                                    )
+                                }
+                            }
+                            AppRoutes.FAMILY -> {
+                                HeaderLeadingEmblem(AppIcons.FamilyGroup)
+                            }
+                            AppRoutes.TRACKING -> {
+                                HeaderLeadingEmblem(Icons.Filled.LocationOn)
+                            }
+                            AppRoutes.SETTINGS -> {
+                                HeaderLeadingEmblem(Icons.Filled.Settings)
+                            }
+                            AppRoutes.NOTIFICATIONS -> {
+                                IconButton(
+                                    onClick = { nav.popBackStack() },
+                                    modifier = Modifier.testTag("nav_back_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Notifications,
+                                        contentDescription = stringResource(R.string.cd_back),
+                                        tint = brand.onHeader,
+                                    )
+                                }
+                            }
+                            else -> {
+                                IconButton(
+                                    onClick = { nav.popBackStack() },
+                                    modifier = Modifier.testTag("nav_back_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = stringResource(R.string.cd_back),
+                                        tint = brand.onHeader,
+                                    )
+                                }
+                            }
+                        }
+
+                        Text(
+                            text = headerTitle,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = brand.onHeader,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+
+                        when (route) {
+                            AppRoutes.HOME -> {
+                                IconButton(
+                                    onClick = { goValidatedRoute(nav, homeVm, AppRoutes.NOTIFICATIONS) },
+                                    modifier = Modifier.testTag("nav_notifications_bell"),
+                                ) {
+                                    BadgedBox(
+                                        badge = {
+                                            if (unread > 0) {
+                                                Badge(
+                                                    containerColor = brand.unreadDot,
+                                                    contentColor = Color.White,
+                                                ) {
+                                                    Text(badgeCount(unread))
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Notifications,
+                                            contentDescription = stringResource(R.string.notif_title),
+                                            tint = brand.onHeader,
+                                        )
+                                    }
+                                }
+                            }
+                            AppRoutes.FAMILY -> {
+                                IconButton(
+                                    onClick = { goValidatedRoute(nav, homeVm, AppRoutes.ADD) },
+                                    modifier = Modifier.testTag("nav_family_add"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Add,
+                                        contentDescription = stringResource(R.string.nav_add_device),
+                                        tint = brand.onHeader,
+                                    )
+                                }
+                            }
+                            AppRoutes.TRACKING -> {
+                                val updatedMsg = stringResource(R.string.loc_title)
+                                IconButton(
+                                    onClick = {
+                                        homeVm.retry()
+                                        Toast.makeText(context, updatedMsg, Toast.LENGTH_SHORT).show()
+                                    },
+                                    modifier = Modifier.testTag("nav_tracking_refresh"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Refresh,
+                                        contentDescription = stringResource(R.string.cd_refresh),
+                                        tint = brand.onHeader,
+                                    )
+                                }
+                            }
+                            AppRoutes.NOTIFICATIONS -> {
+                                if (events.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = { notifClearOpen = true },
+                                        modifier = Modifier.testTag("nav_notif_clear_button"),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Delete,
+                                            contentDescription = stringResource(R.string.cd_clear_all),
+                                            tint = brand.onHeader,
+                                        )
+                                    }
+                                }
+                            }
+                            else -> {}
                         }
                     }
-                    EventBannerHost(
-                        onOpenRoute = goAnywhere,
-                        modifier = Modifier.fillMaxWidth(),
+                }
+            }
+
+            // Curved sheet body backed cleanly by headerEnd behind the rounded top corners.
+            Box(
+                contentAlignment = Alignment.TopCenter,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .then(if (immersive) Modifier else Modifier.background(brand.headerEnd)),
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.background,
+                    shape = if (immersive) RoundedCornerShape(0.dp)
+                    else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    Box(
+                        contentAlignment = Alignment.TopCenter,
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        AppNavHost(
+                            nav = nav,
+                            user = current,
+                            homeVm = homeVm,
+                            addVm = addVm,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .widthIn(max = 680.dp),
+                        )
+
+                        // Overlaid top notifications (non-layout-shifting)
+                        if (!immersive) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth()
+                                    .widthIn(max = 680.dp)
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                            ) {
+                                AnimatedVisibility(
+                                    visible = showIncomingPopup,
+                                    enter = slideInVertically { -it } + fadeIn(),
+                                    exit = slideOutVertically { -it } + fadeOut(),
+                                ) {
+                                    incomingAsk?.let { ask ->
+                                        IncomingAskPopup(
+                                            session = ask,
+                                            onAnswer = {
+                                                goValidatedRoute(nav, homeVm, AppRoutes.sessionFlow(ask.id))
+                                            },
+                                            onDeny = { homeVm.deny(ask.id) },
+                                        )
+                                    }
+                                }
+                                EventBannerHost(
+                                    onOpenRoute = goAnywhere,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (menuSheetOpen) {
+        ModalBottomSheet(
+            onDismissRequest = { menuSheetOpen = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_menu_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                QuickMenuRow(
+                    icon = AppIcons.Headset,
+                    bg = brand.greenBg,
+                    fg = brand.greenFg,
+                    label = stringResource(R.string.ra_title),
+                    onClick = {
+                        menuSheetOpen = false
+                        goValidatedRoute(nav, homeVm, AppRoutes.HOME_SESSIONS)
+                    },
+                )
+                QuickMenuRow(
+                    icon = AppIcons.ShieldCheck,
+                    bg = brand.blueBg,
+                    fg = brand.blueFg,
+                    label = stringResource(R.string.perm_center_title),
+                    onClick = {
+                        menuSheetOpen = false
+                        goValidatedRoute(nav, homeVm, AppRoutes.ADD_PERMISSIONS)
+                    },
+                )
+                QuickMenuRow(
+                    icon = AppIcons.FamilyGroup,
+                    bg = brand.blueBg,
+                    fg = brand.blueFg,
+                    label = stringResource(R.string.fam_devices_title),
+                    onClick = {
+                        menuSheetOpen = false
+                        goValidatedRoute(nav, homeVm, AppRoutes.FAMILY)
+                    },
+                )
+                QuickMenuRow(
+                    icon = Icons.Filled.LocationOn,
+                    bg = brand.tealBg,
+                    fg = brand.tealFg,
+                    label = stringResource(R.string.loc_live_title),
+                    onClick = {
+                        menuSheetOpen = false
+                        goValidatedRoute(nav, homeVm, AppRoutes.TRACKING)
+                    },
+                )
+                QuickMenuRow(
+                    icon = AppIcons.History,
+                    bg = brand.purpleBg,
+                    fg = brand.purpleFg,
+                    label = stringResource(R.string.place_my_title),
+                    onClick = {
+                        menuSheetOpen = false
+                        goValidatedRoute(nav, homeVm, AppRoutes.TRACKING_PLACES)
+                    },
+                )
+                QuickMenuRow(
+                    icon = Icons.Filled.Notifications,
+                    bg = brand.amberBg,
+                    fg = brand.amberFg,
+                    label = stringResource(R.string.notif_title),
+                    onClick = {
+                        menuSheetOpen = false
+                        goValidatedRoute(nav, homeVm, AppRoutes.NOTIFICATIONS)
+                    },
+                )
+                QuickMenuRow(
+                    icon = Icons.Filled.Settings,
+                    bg = brand.slateBg,
+                    fg = brand.slateFg,
+                    label = stringResource(R.string.nav_settings),
+                    onClick = {
+                        menuSheetOpen = false
+                        goValidatedRoute(nav, homeVm, AppRoutes.SETTINGS)
+                    },
+                )
+                Spacer(Modifier.height(10.dp))
+            }
+        }
+    }
+
+    if (notifClearOpen) {
+        AlertDialog(
+            onDismissRequest = { notifClearOpen = false },
+            title = { Text(stringResource(R.string.notif_clear_title)) },
+            text = { Text(stringResource(R.string.notif_clear_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        NotificationsLog.clearHistory(context)
+                        notifClearOpen = false
+                    },
+                ) {
+                    Text(stringResource(R.string.notif_clear_yes), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { notifClearOpen = false }) {
+                    Text(stringResource(R.string.notif_clear_cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun HeaderLeadingEmblem(icon: ImageVector) {
+    val brand = LocalBrandColors.current
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(48.dp)
+            .padding(10.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = brand.onHeader,
+            modifier = Modifier.size(26.dp),
+        )
+    }
+}
+
+@Composable
+private fun QuickMenuRow(
+    icon: ImageVector,
+    bg: Color,
+    fg: Color,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val brand = LocalBrandColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
+        PastelCircleIcon(icon = icon, bgColor = bg, iconTint = fg, size = 40.dp, iconSize = 20.dp)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f),
+        )
+    }
+    HorizontalDivider(color = brand.cardBorder.copy(alpha = 0.6f))
+}
+
+/**
+ * Branded splash/connecting screen matching the Sky-to-Royal-Blue wave reference layout
+ * while initial family/session streams connect.
+ */
+@Composable
+fun SplashConnectScreen() {
+    val brand = LocalBrandColors.current
+    val surfaceBg = MaterialTheme.colorScheme.background
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        brand.headerEnd,
+                        Color(0xFFE6F2FF),
+                        surfaceBg,
+                    )
+                )
+            ),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .navigationBarsPadding(),
+        ) {
+            Spacer(Modifier.height(28.dp))
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.92f)),
+            ) {
+                Icon(
+                    imageVector = AppIcons.FamilyHouseEmblem,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(44.dp),
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = brand.blueFg,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.splash_tagline),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(20.dp))
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.img_splash_family),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp)
+                        .clip(RoundedCornerShape(28.dp)),
+                )
+
+                // Curved wave footer matching Image 5
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .align(Alignment.BottomCenter),
+                ) {
+                    val waveBlue = Path().apply {
+                        moveTo(0f, size.height * 0.25f)
+                        quadraticTo(
+                            size.width * 0.35f, -size.height * 0.1f,
+                            size.width, size.height * 0.32f,
+                        )
+                        lineTo(size.width, size.height)
+                        lineTo(0f, size.height)
+                        close()
+                    }
+                    drawPath(waveBlue, color = brand.headerEnd.copy(alpha = 0.85f))
+
+                    val waveWhite = Path().apply {
+                        moveTo(0f, size.height * 0.45f)
+                        quadraticTo(
+                            size.width * 0.55f, size.height * 0.12f,
+                            size.width, size.height * 0.48f,
+                        )
+                        lineTo(size.width, size.height)
+                        lineTo(0f, size.height)
+                        close()
+                    }
+                    drawPath(waveWhite, color = surfaceBg)
+                }
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 26.dp),
+                ) {
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.primary,
+                        strokeWidth = 3.5.dp,
+                        modifier = Modifier.size(34.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.splash_connecting),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -306,10 +791,10 @@ private fun IncomingAskPopup(
     val left = session.respondDeadlineMillis - now
 
     Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-        shadowElevation = 8.dp,
+        shadowElevation = 10.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("incoming_ask_popup"),
@@ -325,13 +810,13 @@ private fun IncomingAskPopup(
                 Icon(
                     imageVector = Icons.Filled.Call,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
                     text = stringResource(R.string.cons_body, helperName),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -349,7 +834,7 @@ private fun IncomingAskPopup(
                 Button(
                     onClick = onAnswer,
                     enabled = !busy,
-                    shape = MaterialTheme.shapes.small,
+                    shape = CircleShape,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
@@ -365,14 +850,13 @@ private fun IncomingAskPopup(
                             try {
                                 onDeny()
                             } catch (_: Exception) {
-                                // Best effort — card stays or closes via listener
                             } finally {
                                 busy = false
                             }
                         }
                     },
                     enabled = !busy,
-                    shape = MaterialTheme.shapes.small,
+                    shape = CircleShape,
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
@@ -389,6 +873,4 @@ private fun IncomingAskPopup(
     }
 }
 
-/** The badge number: honest count, capped visually at 99+. */
 private fun badgeCount(n: Int): String = if (n > 99) "99+" else n.toString()
-

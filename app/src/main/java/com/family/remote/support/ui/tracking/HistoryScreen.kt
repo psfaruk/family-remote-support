@@ -30,6 +30,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -133,7 +134,7 @@ fun HistoryScreen(
         Nicknames.displayName(context, relId, counterpart, counterpart)
     }
 
-    var dayOffset by rememberSaveable { mutableStateOf(0) }
+    var dayOffset by rememberSaveable { mutableIntStateOf(0) }
     val dayFormat = remember(locale) {
         SimpleDateFormat("EEE d MMM", locale)
     }
@@ -144,7 +145,7 @@ fun HistoryScreen(
     var histError by remember(dayOffset, trackedUid, trackedDeviceId) {
         mutableStateOf<Exception?>(null)
     }
-    var readRetry by remember(dayOffset) { mutableStateOf(0) }
+    var readRetry by remember(dayOffset) { mutableIntStateOf(0) }
     LaunchedEffect(trackedUid, trackedDeviceId, dayOffset, readRetry) {
         if (trackedUid.isNullOrBlank() || trackedDeviceId.isNullOrBlank()) {
             records = if (rel == null && !isOwnRoute) emptyList() else null

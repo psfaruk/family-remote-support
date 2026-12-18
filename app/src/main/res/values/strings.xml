@@ -1049,4 +1049,92 @@
     <string name="ss_qmode_saver_desc">Caps video at 600 kbps to save mobile data.</string>
     <string name="ss_type_open">Type</string>
     <string name="hist_map_title">Journey route</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">Hello, %1$s!</string>
+    <string name="home_hero_safe">Your family is safe &amp; connected</string>
+    <string name="home_stat_devices">Devices</string>
+    <string name="home_stat_online">Online</string>
+    <string name="home_stat_offline">Offline</string>
+    <string name="home_my_devices">My Devices</string>
+    <string name="home_quick_actions">Quick Actions</string>
+    <string name="home_recent_activity">Recent Activity</string>
+    <string name="home_live_location">Live\nLocation</string>
+    <string name="home_remote_assist">Remote\nAssist</string>
+    <string name="home_view_all">View All</string>
+    <string name="home_menu_title">Quick Menu</string>
+
+    <string name="fam_devices_title">Family Devices</string>
+    <string name="fam_connect_new">Connect New\nDevice</string>
+    <string name="fam_family_or_guest">Family or Guest</string>
+    <string name="fam_scan_qr">Scan QR Code</string>
+    <string name="fam_enter_code">Enter Pairing Code</string>
+    <string name="fam_my_devices">My Family Devices</string>
+    <string name="fam_trusted">Trusted</string>
+    <string name="fam_limited_access">Limited Access</string>
+    <string name="fam_code_choice_title">Connect by pairing code</string>
+    <string name="fam_code_choice_enter">Enter partner\'s code</string>
+    <string name="fam_code_choice_create">Create code for my phone</string>
+
+    <string name="loc_live_title">Live Location</string>
+    <string name="loc_accuracy_label">Accuracy</string>
+    <string name="loc_accuracy_meters">± %1$d m</string>
+    <string name="loc_view_history">View Location History</string>
+    <string name="loc_last_updated_label">Last Updated</string>
+    <string name="loc_pick_member">Select family device</string>
+
+    <string name="ra_title">Remote Assist</string>
+    <string name="ra_hero_title">Help Your Family Remotely</string>
+    <string name="ra_hero_sub">Control their phone, solve problems and provide support.</string>
+    <string name="ra_start_btn">Start Remote Assist</string>
+    <string name="ra_feat_secure">Secure &amp; Private</string>
+    <string name="ra_feat_permission">With Your Permission</string>
+    <string name="ra_feat_control">Full Control</string>
+    <string name="ra_pick_device">Choose a device to help</string>
+    <string name="ra_no_devices">Pair a family device first to start remote assistance.</string>
+
+    <string name="perm_center_title">Permission Center</string>
+    <string name="perm_center_heading">Enable these permissions for\na better experience</string>
+    <string name="perm_notif_sub">Get important alerts</string>
+    <string name="perm_camera_sub">For remote assist &amp; QR scan</string>
+    <string name="perm_location_title">Location</string>
+    <string name="perm_location_sub">Share live location</string>
+    <string name="perm_access_title">Accessibility</string>
+    <string name="perm_access_sub">For screen sharing &amp; control</string>
+    <string name="perm_battery_title">Battery Optimization</string>
+    <string name="perm_battery_sub">Keep alerts &amp; location reliable</string>
+    <string name="perm_granted_pill">Granted</string>
+    <string name="perm_allow_pill">Allow</string>
+    <string name="perm_footer_note">You can change these permissions anytime in Settings.</string>
+
+    <string name="notif_tab_all">All (%1$d)</string>
+    <string name="notif_tab_important">Important</string>
+    <string name="notif_tab_system">System</string>
+    <string name="notif_caught_up">You\'re all caught up!</string>
+    <string name="notif_desc_location">Location activity updated</string>
+    <string name="notif_desc_connection">Device &amp; connection update</string>
+    <string name="notif_desc_security">Security &amp; permission alert</string>
+    <string name="notif_desc_assist">Remote assist session activity</string>
+    <string name="notif_desc_system">App &amp; device status update</string>
+
+    <string name="set_row_account">Account &amp; Profile</string>
+    <string name="set_row_privacy">Privacy &amp; Security</string>
+    <string name="set_row_permissions">App Permissions</string>
+    <string name="set_row_notifications">Notification Settings</string>
+    <string name="set_row_remote_assist">Remote Assist Settings</string>
+    <string name="set_row_location">Location Settings</string>
+    <string name="set_row_language">Language</string>
+    <string name="set_row_theme">Theme</string>
+    <string name="set_row_help">Help &amp; Support</string>
+    <string name="set_row_about">About App</string>
+    <string name="set_logout">Logout</string>
+    <string name="set_open_sys_notif">Open Android notification settings</string>
+    <string name="set_open_loc_tab">Open Live Location &amp; Sharing</string>
+
+    <string name="splash_tagline">Stay Connected • Stay Secure</string>
+    <string name="splash_connecting">Connecting your family…</string>
+    <string name="cd_menu">Open navigation menu</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_clear_all">Clear all notifications</string>
+    <string name="cd_dropdown">Switch family member</string>
 </resources>

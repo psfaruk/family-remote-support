@@ -321,11 +321,16 @@ class LocationShareService : Service() {
         // revoked between the check and this call (millisecond TOCTOU); fall
         // back to the type-0 form so the FGS contract still holds.
         try {
+            val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            } else {
+                0
+            }
             ServiceCompat.startForeground(
                 this,
                 NOTIFICATION_ID,
                 buildNotification(),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+                fgsType
             )
         } catch (_: SecurityException) {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), 0)
@@ -336,21 +341,19 @@ class LocationShareService : Service() {
     // can satisfy the startForegroundService contract with a type-0 call.
     private fun buildNotification(): android.app.Notification {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // v0.45.0 (audit P9): the channel name/description were
-            // hardcoded ENGLISH — now the app-language resources, exactly
-            // like every other user-facing string.
-            val lc = LangPrefBus.wrap(this)
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    lc.getString(R.string.loc_notif_channel_name),
-                    NotificationManager.IMPORTANCE_LOW
-                ).apply {
-                    description = lc.getString(R.string.loc_notif_channel_desc)
-                }
-            )
-        }
+        // v0.45.0 (audit P9): the channel name/description were
+        // hardcoded ENGLISH — now the app-language resources, exactly
+        // like every other user-facing string.
+        val lc = LangPrefBus.wrap(this)
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_ID,
+                lc.getString(R.string.loc_notif_channel_name),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = lc.getString(R.string.loc_notif_channel_desc)
+            }
+        )
         val tapIntent = PendingIntent.getActivity(
             this,
             0,

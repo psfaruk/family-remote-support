@@ -10,127 +10,183 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * ui/Theme.kt — Premium Blue visual identity.
- *
- * The approved redesign uses a restrained navy-blue primary, cool neutral
- * surfaces, muted green secondary states, and a warm gold attention accent.
- * Component APIs, navigation, persistence, and feature logic remain unchanged:
- * every screen continues to consume MaterialTheme.colorScheme roles, so this
- * single token update consistently reskins the complete app without touching
- * Firebase, pairing, location, notification, or WebRTC behavior.
- *
- * The DENSITY TIER (B+'s two-tier system) is the second axis:
- *   • SENIOR (default): body 18/26, label 15/20, 64 dp primary targets —
- *     the elder-facing default (the product's binding constraint);
- *   • STANDARD: body 16/24, label 13/18, 56 dp primary targets — the
- *     supporter-dense variant of the SAME palette and components.
- * Tier = type/target scale + one-primary-per-screen only; both tiers share
- * tokens so nothing forks visually (enforced by this file + the component
- * review rule). The tier is chosen by the onboarding role emphasis and a
- * Settings toggle ("Larger, simpler layout") via [DensityPrefBus].
- *
- * Shape: chip 8 · button 12 · card 16 · featureCard 20 · dialog 22.
- * Warning (attention/countdowns) and the guest clay tone ship as
- * CompositionLocals — neither is a Material3 role.
- */
-
-// ── Palette — Premium Blue ────────────────────────────────────────────────
+// ── Palette — Royal Cobalt Blue & Ice Surface ─────────────────────────────
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0E5FA4),
+    primary = Color(0xFF0057D9),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD6E7FF),
-    onPrimaryContainer = Color(0xFF0A2E52),
-    secondary = Color(0xFF006A60),
+    primaryContainer = Color(0xFFE6F0FF),
+    onPrimaryContainer = Color(0xFF082B6B),
+    secondary = Color(0xFF159947),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFC9F0EA),
-    onSecondaryContainer = Color(0xFF00332E),
-    tertiary = Color(0xFF8A6100),
+    secondaryContainer = Color(0xFFE4F6EC),
+    onSecondaryContainer = Color(0xFF0B4622),
+    tertiary = Color(0xFFE67E00),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFFEFC2),
-    onTertiaryContainer = Color(0xFF2A1A00),
-    error = Color(0xFFC83C45),
+    tertiaryContainer = Color(0xFFFFF3DF),
+    onTertiaryContainer = Color(0xFF663600),
+    error = Color(0xFFDC2626),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFF9DEDE),
-    onErrorContainer = Color(0xFF541919),
-    background = Color(0xFFF4F7FB),
-    onBackground = Color(0xFF1A1C1B),
+    errorContainer = Color(0xFFFEE2E2),
+    onErrorContainer = Color(0xFF7F1D1D),
+    background = Color(0xFFF4F8FF),
+    onBackground = Color(0xFF0F1E36),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1A1C1B),
-    surfaceVariant = Color(0xFFE4E7EA),
-    onSurfaceVariant = Color(0xFF5A6470),
+    onSurface = Color(0xFF0F1E36),
+    surfaceVariant = Color(0xFFEBF1FA),
+    onSurfaceVariant = Color(0xFF516075),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF0F4F9),
-    surfaceContainer = Color(0xFFEAF0F7),
-    surfaceContainerHigh = Color(0xFFE2EAF3),
-    surfaceContainerHighest = Color(0xFFDCE5EF),
-    outline = Color(0xFF6F7A85),
-    outlineVariant = Color(0xFFDCE0E4),
-    inverseSurface = Color(0xFF2A2F2D),
-    inverseOnSurface = Color(0xFFF0F2EF),
+    surfaceContainerLow = Color(0xFFF7FAFF),
+    surfaceContainer = Color(0xFFEEF4FC),
+    surfaceContainerHigh = Color(0xFFE5EDF8),
+    surfaceContainerHighest = Color(0xFFDCE6F4),
+    outline = Color(0xFF6E7F96),
+    outlineVariant = Color(0xFFE2EAF5),
+    inverseSurface = Color(0xFF1A2538),
+    inverseOnSurface = Color(0xFFF1F5FB),
     inversePrimary = Color(0xFF9ECAFF),
     scrim = Color(0xFF000000),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF9ECAFF),
-    onPrimary = Color(0xFF0A2E52),
-    primaryContainer = Color(0xFF0F4A85),
-    onPrimaryContainer = Color(0xFFD6E7FF),
-    secondary = Color(0xFF5BD4C6),
-    onSecondary = Color(0xFF00332E),
-    secondaryContainer = Color(0xFF004A43),
-    onSecondaryContainer = Color(0xFFC9F0EA),
-    tertiary = Color(0xFFF0C64B),
-    onTertiary = Color(0xFF2A1A00),
-    tertiaryContainer = Color(0xFF6B4F00),
-    onTertiaryContainer = Color(0xFFFFEFC2),
-    error = Color(0xFFF09A9A),
-    onError = Color(0xFF4A1717),
-    errorContainer = Color(0xFF6E1A1F),
-    onErrorContainer = Color(0xFFFFDEDE),
-    background = Color(0xFF0D141C),
-    onBackground = Color(0xFFEDEFF1),
-    surface = Color(0xFF141D27),
-    onSurface = Color(0xFFEDEFF1),
-    surfaceVariant = Color(0xFF2A2F34),
-    onSurfaceVariant = Color(0xFFA8B2BC),
-    surfaceContainerLowest = Color(0xFF0A1017),
-    surfaceContainerLow = Color(0xFF111A24),
-    surfaceContainer = Color(0xFF141D27),
-    surfaceContainerHigh = Color(0xFF1B2734),
-    surfaceContainerHighest = Color(0xFF243241),
-    outline = Color(0xFF7A8590),
-    outlineVariant = Color(0xFF2A2F34),
-    inverseSurface = Color(0xFFEDEFF1),
-    inverseOnSurface = Color(0xFF191D21),
-    inversePrimary = Color(0xFF0E5FA4),
+    primary = Color(0xFF68A8FF),
+    onPrimary = Color(0xFF04265D),
+    primaryContainer = Color(0xFF103E8A),
+    onPrimaryContainer = Color(0xFFDCEBFF),
+    secondary = Color(0xFF4ADE80),
+    onSecondary = Color(0xFF05381A),
+    secondaryContainer = Color(0xFF114626),
+    onSecondaryContainer = Color(0xFFC8F7DA),
+    tertiary = Color(0xFFFBBF24),
+    onTertiary = Color(0xFF422700),
+    tertiaryContainer = Color(0xFF5C3800),
+    onTertiaryContainer = Color(0xFFFFECC2),
+    error = Color(0xFFF87171),
+    onError = Color(0xFF4C0D0D),
+    errorContainer = Color(0xFF6E1616),
+    onErrorContainer = Color(0xFFFEE2E2),
+    background = Color(0xFF0B1320),
+    onBackground = Color(0xFFEEF3FB),
+    surface = Color(0xFF131D2E),
+    onSurface = Color(0xFFEEF3FB),
+    surfaceVariant = Color(0xFF1E2B40),
+    onSurfaceVariant = Color(0xFFA2B2C8),
+    surfaceContainerLowest = Color(0xFF0D1624),
+    surfaceContainerLow = Color(0xFF111B2B),
+    surfaceContainer = Color(0xFF162235),
+    surfaceContainerHigh = Color(0xFF1D2C43),
+    surfaceContainerHighest = Color(0xFF253752),
+    outline = Color(0xFF6C7D96),
+    outlineVariant = Color(0xFF25344A),
+    inverseSurface = Color(0xFFEEF3FB),
+    inverseOnSurface = Color(0xFF131D2E),
+    inversePrimary = Color(0xFF0057D9),
     scrim = Color(0xFF000000),
 )
 
+@Immutable
+data class BrandPalette(
+    val headerStart: Color,
+    val headerEnd: Color,
+    val onHeader: Color,
+    val blueBg: Color,
+    val blueFg: Color,
+    val greenBg: Color,
+    val greenFg: Color,
+    val amberBg: Color,
+    val amberFg: Color,
+    val purpleBg: Color,
+    val purpleFg: Color,
+    val tealBg: Color,
+    val tealFg: Color,
+    val slateBg: Color,
+    val slateFg: Color,
+    val indigoBg: Color,
+    val indigoFg: Color,
+    val onlineDot: Color,
+    val offlineDot: Color,
+    val unreadDot: Color,
+    val cardBorder: Color,
+    val navIndicator: Color,
+    val navActive: Color,
+    val navInactive: Color,
+)
+
+private val LightBrandPalette = BrandPalette(
+    headerStart = Color(0xFF0047B8),
+    headerEnd = Color(0xFF0B66EB),
+    onHeader = Color(0xFFFFFFFF),
+    blueBg = Color(0xFFE9F2FF),
+    blueFg = Color(0xFF0057D9),
+    greenBg = Color(0xFFE4F6EC),
+    greenFg = Color(0xFF159947),
+    amberBg = Color(0xFFFFF3DF),
+    amberFg = Color(0xFFE67E00),
+    purpleBg = Color(0xFFF2EBFE),
+    purpleFg = Color(0xFF7C3AED),
+    tealBg = Color(0xFFE3F5F8),
+    tealFg = Color(0xFF0891B2),
+    slateBg = Color(0xFFEEF2F8),
+    slateFg = Color(0xFF475569),
+    indigoBg = Color(0xFFEBEFFE),
+    indigoFg = Color(0xFF4F46E5),
+    onlineDot = Color(0xFF16A34A),
+    offlineDot = Color(0xFF64748B),
+    unreadDot = Color(0xFFEF4444),
+    cardBorder = Color(0xFFE3ECF7),
+    navIndicator = Color(0xFFE7F0FF),
+    navActive = Color(0xFF0057D9),
+    navInactive = Color(0xFF536275),
+)
+
+private val DarkBrandPalette = BrandPalette(
+    headerStart = Color(0xFF082252),
+    headerEnd = Color(0xFF0F3B82),
+    onHeader = Color(0xFFFFFFFF),
+    blueBg = Color(0xFF152D54),
+    blueFg = Color(0xFF74B3FF),
+    greenBg = Color(0xFF123622),
+    greenFg = Color(0xFF4ADE80),
+    amberBg = Color(0xFF3E290D),
+    amberFg = Color(0xFFFBBF24),
+    purpleBg = Color(0xFF2B1C49),
+    purpleFg = Color(0xFFC084FC),
+    tealBg = Color(0xFF10363F),
+    tealFg = Color(0xFF22D3EE),
+    slateBg = Color(0xFF1E293B),
+    slateFg = Color(0xFF94A3B8),
+    indigoBg = Color(0xFF1F244D),
+    indigoFg = Color(0xFF818CF8),
+    onlineDot = Color(0xFF4ADE80),
+    offlineDot = Color(0xFF94A3B8),
+    unreadDot = Color(0xFFF87171),
+    cardBorder = Color(0xFF233247),
+    navIndicator = Color(0xFF153160),
+    navActive = Color(0xFF74B3FF),
+    navInactive = Color(0xFF94A3B8),
+)
+
+val LocalBrandColors = staticCompositionLocalOf { LightBrandPalette }
+
 /** Gold attention color (permission panels, countdowns) — light variant. */
-private val LightWarning = Color(0xFFB26A00)
+private val LightWarning = Color(0xFFD97706)
 
 /** Gold attention color — dark variant. */
-private val DarkWarning = Color(0xFFE8A83E)
+private val DarkWarning = Color(0xFFFBBF24)
 
-/**
- * The warning tone, provided by [AppTheme]. Screens read it as
- * `LocalWarningColor.current` — never a hex literal.
- */
 val LocalWarningColor = staticCompositionLocalOf { LightWarning }
 
 /** Guest clay tone (kind chips) — light variant. */
@@ -139,12 +195,10 @@ private val LightGuestTone = Color(0xFF7A6A58)
 /** Guest clay tone — dark variant (lifted). */
 private val DarkGuestTone = Color(0xFFB7A48D)
 
-/** The guest-clay kind tone, provided by [AppTheme] (not a Material3 role). */
 val LocalGuestTone = staticCompositionLocalOf { LightGuestTone }
 
 // ── Type (the two density tiers) ───────────────────────────────────────────
 
-/** SENIOR tier (default): body 18/26 · label 15/20 (NEW_UI_DESIGN_SYSTEM §5). */
 val SeniorTypography = Typography(
     titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
     titleMedium = TextStyle(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
@@ -157,7 +211,6 @@ val SeniorTypography = Typography(
     labelSmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
 )
 
-/** STANDARD tier: body 16/24 · label 13/18 — the same roles, a step calmer. */
 val StandardTypography = Typography(
     titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
     titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
@@ -172,22 +225,16 @@ val StandardTypography = Typography(
 
 // ── Shape ─────────────────────────────────────────────────────────────────
 
-/** chip 8 · button 12 · card 16 · featureCard 20 · dialog 22. */
 val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(22.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 // ── Theme preference ──────────────────────────────────────────────────────
 
-/**
- * Remembered day/night choice (set_theme_info's contract). The Settings rows
- * write this; the shell honors the stored value on every launch and applies a
- * change IMMEDIATELY (W6: the mode is collected from the live flow).
- */
 object ThemePrefBus {
     enum class Mode { SYSTEM, LIGHT, DARK }
 
@@ -195,11 +242,8 @@ object ThemePrefBus {
     private const val KEY_MODE = "mode"
 
     private val _mode = MutableStateFlow(Mode.SYSTEM)
-
-    /** The live choice. */
     val mode: StateFlow<Mode> = _mode.asStateFlow()
 
-    /** The persisted choice (defensive: an unknown stored value → SYSTEM). */
     fun current(context: Context): Mode {
         val stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_MODE, null) ?: Mode.SYSTEM.name
@@ -208,7 +252,6 @@ object ThemePrefBus {
         return parsed
     }
 
-    /** Remember the choice (Settings → Preferences → Theme rows). */
     fun persist(context: Context, mode: Mode) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY_MODE, mode.name).apply()
@@ -216,27 +259,17 @@ object ThemePrefBus {
     }
 }
 
-// ── Density preference (v2 B+ — the two-tier system) ─────────────────────
+// ── Density preference ────────────────────────────────────────────────────
 
-/**
- * The v2 density tier: SENIOR (default — the elder persona is the binding
- * constraint) vs STANDARD (supporter-dense screens). Onboarding's role
- * emphasis seeds it; Settings' "Larger, simpler layout" toggle flips it; the
- * change applies live (the flow is collected in [AppTheme]).
- */
 object DensityPrefBus {
-    /** The tier's primary minimum touch target: 64 dp senior · 56 dp standard. */
-    enum class Tier(val minPrimaryTargetDp: Int) { SENIOR(64), STANDARD(56) }
+    enum class Tier(val minPrimaryTargetDp: Int) { SENIOR(56), STANDARD(52) }
 
     private const val PREFS = "density_pref"
     private const val KEY_TIER = "tier"
 
     private val _tier = MutableStateFlow(Tier.SENIOR)
-
-    /** The live choice. */
     val tier: StateFlow<Tier> = _tier.asStateFlow()
 
-    /** The persisted choice (defensive: an unknown stored value → SENIOR). */
     fun current(context: Context): Tier {
         val stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_TIER, null) ?: Tier.SENIOR.name
@@ -245,7 +278,6 @@ object DensityPrefBus {
         return parsed
     }
 
-    /** Remember the choice (onboarding role emphasis / Settings toggle). */
     fun persist(context: Context, tier: Tier) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY_TIER, tier.name).apply()
@@ -253,18 +285,10 @@ object DensityPrefBus {
     }
 }
 
-/** The tier in composition — components read target sizes from it. */
 val LocalDensityTier = staticCompositionLocalOf { DensityPrefBus.Tier.SENIOR }
 
 // ── The theme ─────────────────────────────────────────────────────────────
 
-/**
- * The one theme every screen composes inside. Resolves the persisted theme
- * mode and density tier against live flows (a Settings change applies
- * immediately — no restart), then installs the Premium Blue palette, the
- * tier's type scale, the shape ladder, and the warning/clay tones. Explicit
- * [mode]/[tier] callers (previews) still win.
- */
 @Composable
 fun AppTheme(
     mode: ThemePrefBus.Mode? = null,
@@ -273,11 +297,11 @@ fun AppTheme(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val resolvedMode = mode ?: run {
-        remember(context) { ThemePrefBus.current(context) } // seed the flow from prefs
+        remember(context) { ThemePrefBus.current(context) }
         ThemePrefBus.mode.collectAsState().value
     }
     val resolvedTier = tier ?: run {
-        remember(context) { DensityPrefBus.current(context) } // seed the flow from prefs
+        remember(context) { DensityPrefBus.current(context) }
         DensityPrefBus.tier.collectAsState().value
     }
     val dark = when (resolvedMode) {
@@ -288,13 +312,14 @@ fun AppTheme(
     CompositionLocalProvider(
         LocalWarningColor provides if (dark) DarkWarning else LightWarning,
         LocalGuestTone provides if (dark) DarkGuestTone else LightGuestTone,
+        LocalBrandColors provides if (dark) DarkBrandPalette else LightBrandPalette,
         LocalDensityTier provides resolvedTier,
     ) {
         MaterialTheme(
             colorScheme = if (dark) DarkColors else LightColors,
             typography = if (resolvedTier == DensityPrefBus.Tier.SENIOR) SeniorTypography else StandardTypography,
             shapes = AppShapes,
-            content = content
+            content = content,
         )
     }
 }

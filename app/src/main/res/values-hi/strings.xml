@@ -980,4 +980,92 @@
     <string name="ss_qmode_saver_desc">मोबाइल डेटा बचाने के लिए वीडियो को 600 kbps पर सीमित करता है।</string>
     <string name="ss_type_open">टाइप करें</string>
     <string name="hist_map_title">यात्रा मार्ग</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">नमस्ते, %1$s!</string>
+    <string name="home_hero_safe">आपका परिवार सुरक्षित और जुड़ा हुआ है</string>
+    <string name="home_stat_devices">डिवाइस</string>
+    <string name="home_stat_online">ऑनलाइन</string>
+    <string name="home_stat_offline">ऑफ़लाइन</string>
+    <string name="home_my_devices">मेरे डिवाइस</string>
+    <string name="home_quick_actions">त्वरित क्रियाएं</string>
+    <string name="home_recent_activity">हाल की गतिविधि</string>
+    <string name="home_live_location">लाइव\nस्थान</string>
+    <string name="home_remote_assist">रिमोट\nसहायता</string>
+    <string name="home_view_all">सभी देखें</string>
+    <string name="home_menu_title">त्वरित मेनू</string>
+
+    <string name="fam_devices_title">परिवार के डिवाइस</string>
+    <string name="fam_connect_new">नया डिवाइस\nजोड़ें</string>
+    <string name="fam_family_or_guest">परिवार या अतिथि</string>
+    <string name="fam_scan_qr">QR कोड स्कैन करें</string>
+    <string name="fam_enter_code">पेयरिंग कोड दर्ज करें</string>
+    <string name="fam_my_devices">मेरे परिवार के डिवाइस</string>
+    <string name="fam_trusted">विश्वसनीय</string>
+    <string name="fam_limited_access">सीमित पहुंच</string>
+    <string name="fam_code_choice_title">पेयरिंग कोड से जोड़ें</string>
+    <string name="fam_code_choice_enter">साझेदार का कोड दर्ज करें</string>
+    <string name="fam_code_choice_create">मेरे फ़ोन का कोड बनाएं</string>
+
+    <string name="loc_live_title">लाइव स्थान</string>
+    <string name="loc_accuracy_label">सटीकता</string>
+    <string name="loc_accuracy_meters">± %1$d मी.</string>
+    <string name="loc_view_history">स्थान इतिहास देखें</string>
+    <string name="loc_last_updated_label">अंतिम अपडेट</string>
+    <string name="loc_pick_member">परिवार का डिवाइस चुनें</string>
+
+    <string name="ra_title">रिमोट सहायता</string>
+    <string name="ra_hero_title">दूर से परिवार की मदद करें</string>
+    <string name="ra_hero_sub">उनका फ़ोन चलाएं, समस्याएं हल करें और सहायता प्रदान करें।</string>
+    <string name="ra_start_btn">रिमोट सहायता शुरू करें</string>
+    <string name="ra_feat_secure">सुरक्षित और निजी</string>
+    <string name="ra_feat_permission">आपकी अनुमति से</string>
+    <string name="ra_feat_control">पूरा नियंत्रण</string>
+    <string name="ra_pick_device">मदद के लिए डिवाइस चुनें</string>
+    <string name="ra_no_devices">रिमोट सहायता शुरू करने के लिए पहले परिवार का डिवाइस जोड़ें।</string>
+
+    <string name="perm_center_title">अनुमति केंद्र</string>
+    <string name="perm_center_heading">बेहतर अनुभव के लिए\nये अनुमतियां चालू करें</string>
+    <string name="perm_notif_sub">ज़रूरी अलर्ट प्राप्त करें</string>
+    <string name="perm_camera_sub">रिमोट सहायता और QR स्कैन के लिए</string>
+    <string name="perm_location_title">स्थान</string>
+    <string name="perm_location_sub">लाइव स्थान साझा करें</string>
+    <string name="perm_access_title">एक्सेसिबिलिटी</string>
+    <string name="perm_access_sub">स्क्रीन शेयरिंग और नियंत्रण के लिए</string>
+    <string name="perm_battery_title">बैटरी ऑप्टिमाइज़ेशन</string>
+    <string name="perm_battery_sub">अलर्ट और स्थान विश्वसनीय रखें</string>
+    <string name="perm_granted_pill">स्वीकृत</string>
+    <string name="perm_allow_pill">अनुमति दें</string>
+    <string name="perm_footer_note">आप सेटिंग्स से किसी भी समय ये अनुमतियां बदल सकते हैं।</string>
+
+    <string name="notif_tab_all">सभी (%1$d)</string>
+    <string name="notif_tab_important">महत्वपूर्ण</string>
+    <string name="notif_tab_system">सिस्टम</string>
+    <string name="notif_caught_up">आपने सभी अपडेट देख लिए हैं!</string>
+    <string name="notif_desc_location">स्थान गतिविधि अपडेट हुई</string>
+    <string name="notif_desc_connection">डिवाइस और कनेक्शन अपडेट</string>
+    <string name="notif_desc_security">सुरक्षा और अनुमति अलर्ट</string>
+    <string name="notif_desc_assist">रिमोट सहायता सत्र गतिविधि</string>
+    <string name="notif_desc_system">ऐप और डिवाइस स्थिति अपडेट</string>
+
+    <string name="set_row_account">खाता और प्रोफ़ाइल</string>
+    <string name="set_row_privacy">गोपनीयता और सुरक्षा</string>
+    <string name="set_row_permissions">ऐप अनुमतियां</string>
+    <string name="set_row_notifications">सूचना सेटिंग्स</string>
+    <string name="set_row_remote_assist">रिमोट सहायता सेटिंग्स</string>
+    <string name="set_row_location">स्थान सेटिंग्स</string>
+    <string name="set_row_language">भाषा</string>
+    <string name="set_row_theme">थीम</string>
+    <string name="set_row_help">सहायता और समर्थन</string>
+    <string name="set_row_about">ऐप के बारे में</string>
+    <string name="set_logout">लॉग आउट</string>
+    <string name="set_open_sys_notif">Android सूचना सेटिंग्स खोलें</string>
+    <string name="set_open_loc_tab">लाइव स्थान और शेयरिंग खोलें</string>
+
+    <string name="splash_tagline">जुड़े रहें • सुरक्षित रहें</string>
+    <string name="splash_connecting">आपके परिवार से जुड़ रहा है…</string>
+    <string name="cd_menu">नेविगेशन मेनू खोलें</string>
+    <string name="cd_refresh">रिफ्रेश करें</string>
+    <string name="cd_clear_all">सभी सूचनाएं साफ़ करें</string>
+    <string name="cd_dropdown">परिवार का सदस्य बदलें</string>
 </resources>

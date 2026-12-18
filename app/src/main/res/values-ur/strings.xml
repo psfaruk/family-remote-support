@@ -980,4 +980,92 @@
     <string name="ss_qmode_saver_desc">موبائل ڈیٹا بچانے کے لیے ویڈیو کو 600 kbps تک محدود کرتا ہے۔</string>
     <string name="ss_type_open">ٹائپ کریں</string>
     <string name="hist_map_title">سفر کا راستہ</string>
+
+    <!-- Redesign UI strings -->
+    <string name="home_hero_hello">ہیلو، %1$s!</string>
+    <string name="home_hero_safe">آپ کا خاندان محفوظ اور جڑا ہوا ہے</string>
+    <string name="home_stat_devices">آلات</string>
+    <string name="home_stat_online">آن لائن</string>
+    <string name="home_stat_offline">آف لائن</string>
+    <string name="home_my_devices">میرے آلات</string>
+    <string name="home_quick_actions">فوری اقدامات</string>
+    <string name="home_recent_activity">حالیہ سرگرمی</string>
+    <string name="home_live_location">براہ راست\nمقام</string>
+    <string name="home_remote_assist">ریموٹ\nمدد</string>
+    <string name="home_view_all">سب دیکھیں</string>
+    <string name="home_menu_title">فوری مینو</string>
+
+    <string name="fam_devices_title">خاندانی آلات</string>
+    <string name="fam_connect_new">نیا آلہ\nجوڑیں</string>
+    <string name="fam_family_or_guest">خاندان یا مہمان</string>
+    <string name="fam_scan_qr">QR کوڈ اسکین کریں</string>
+    <string name="fam_enter_code">پیئرنگ کوڈ درج کریں</string>
+    <string name="fam_my_devices">میرے خاندانی آلات</string>
+    <string name="fam_trusted">قابل اعتماد</string>
+    <string name="fam_limited_access">محدود رسائی</string>
+    <string name="fam_code_choice_title">پیئرنگ کوڈ سے جوڑیں</string>
+    <string name="fam_code_choice_enter">دوسرے فون کا کوڈ درج کریں</string>
+    <string name="fam_code_choice_create">میرے فون کا کوڈ بنائیں</string>
+
+    <string name="loc_live_title">براہ راست مقام</string>
+    <string name="loc_accuracy_label">درستگی</string>
+    <string name="loc_accuracy_meters">± %1$d میٹر</string>
+    <string name="loc_view_history">مقام کی سرگزشت دیکھیں</string>
+    <string name="loc_last_updated_label">آخری اپڈیٹ</string>
+    <string name="loc_pick_member">خاندانی آلہ منتخب کریں</string>
+
+    <string name="ra_title">ریموٹ مدد</string>
+    <string name="ra_hero_title">دور سے اپنے خاندان کی مدد کریں</string>
+    <string name="ra_hero_sub">ان کا فون چلائیں، مسائل حل کریں اور مدد فراہم کریں۔</string>
+    <string name="ra_start_btn">ریموٹ مدد شروع کریں</string>
+    <string name="ra_feat_secure">محفوظ اور نجی</string>
+    <string name="ra_feat_permission">آپ کی اجازت سے</string>
+    <string name="ra_feat_control">مکمل کنٹرول</string>
+    <string name="ra_pick_device">مدد کے لیے آلہ منتخب کریں</string>
+    <string name="ra_no_devices">ریموٹ مدد شروع کرنے کے لیے پہلے خاندانی آلہ جوڑیں۔</string>
+
+    <string name="perm_center_title">اجازتوں کا مرکز</string>
+    <string name="perm_center_heading">بہتر تجربے کے لیے\nیہ اجازتیں فعال کریں</string>
+    <string name="perm_notif_sub">اہم الرٹس حاصل کریں</string>
+    <string name="perm_camera_sub">ریموٹ مدد اور QR اسکین کے لیے</string>
+    <string name="perm_location_title">مقام</string>
+    <string name="perm_location_sub">براہ راست مقام شیئر کریں</string>
+    <string name="perm_access_title">رسائی (Accessibility)</string>
+    <string name="perm_access_sub">اسکرین شیئر اور کنٹرول کے لیے</string>
+    <string name="perm_battery_title">بیٹری کی بہتری</string>
+    <string name="perm_battery_sub">الرٹس اور مقام کو قابل اعتماد رکھیں</string>
+    <string name="perm_granted_pill">منظور</string>
+    <string name="perm_allow_pill">اجازت دیں</string>
+    <string name="perm_footer_note">آپ کسی بھی وقت ترتیبات میں یہ اجازتیں بدل سکتے ہیں۔</string>
+
+    <string name="notif_tab_all">سب (%1$d)</string>
+    <string name="notif_tab_important">اہم</string>
+    <string name="notif_tab_system">سسٹم</string>
+    <string name="notif_caught_up">آپ سب کچھ دیکھ چکے ہیں!</string>
+    <string name="notif_desc_location">مقام کی سرگرمی اپڈیٹ ہوئی</string>
+    <string name="notif_desc_connection">آلہ اور کنکشن اپڈیٹ</string>
+    <string name="notif_desc_security">سیکیورٹی اور اجازت کا الرٹ</string>
+    <string name="notif_desc_assist">ریموٹ مدد سیشن کی سرگرمی</string>
+    <string name="notif_desc_system">ایپ اور آلے کی حالت اپڈیٹ</string>
+
+    <string name="set_row_account">اکاؤنٹ اور پروفائل</string>
+    <string name="set_row_privacy">رازداری اور سیکیورٹی</string>
+    <string name="set_row_permissions">ایپ کی اجازتیں</string>
+    <string name="set_row_notifications">اطلاعات کی ترتیبات</string>
+    <string name="set_row_remote_assist">ریموٹ مدد کی ترتیبات</string>
+    <string name="set_row_location">مقام کی ترتیبات</string>
+    <string name="set_row_language">زبان</string>
+    <string name="set_row_theme">تھیم</string>
+    <string name="set_row_help">مدد اور سپورٹ</string>
+    <string name="set_row_about">ایپ کے بارے میں</string>
+    <string name="set_logout">لاگ آؤٹ</string>
+    <string name="set_open_sys_notif">اینڈرائیڈ اطلاعات کی ترتیبات کھولیں</string>
+    <string name="set_open_loc_tab">براہ راست مقام اور شیئرنگ کھولیں</string>
+
+    <string name="splash_tagline">جڑے رہیں • محفوظ رہیں</string>
+    <string name="splash_connecting">آپ کے خاندان سے رابطہ ہو رہا ہے…</string>
+    <string name="cd_menu">نیویگیشن مینو کھولیں</string>
+    <string name="cd_refresh">تازہ کریں</string>
+    <string name="cd_clear_all">تمام اطلاعات صاف کریں</string>
+    <string name="cd_dropdown">خاندان کا رکن بدلیں</string>
 </resources>
