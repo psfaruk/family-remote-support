@@ -75,6 +75,7 @@ import com.family.remote.support.DeletionRepo
 import com.family.remote.support.LocationSharingPrefs
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
+import com.family.remote.support.UserIdentity
 import com.family.remote.support.isNotifGranted
 import com.family.remote.support.readPermChecklist
 import com.family.remote.support.stopLocationSharing
@@ -125,7 +126,9 @@ fun SettingsTab(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    var savedDisplayName by remember(user?.uid) { mutableStateOf<String?>(null) }
+    var savedDisplayName by remember(user?.uid) {
+        mutableStateOf<String?>(UserIdentity.getLocalUsername(context))
+    }
     val currentLangTag by LangPrefBus.tag.collectAsState()
     val themeMode by ThemePrefBus.mode.collectAsState()
     var crashReport by remember { mutableStateOf(CrashJournal.report(context)) }
@@ -142,8 +145,8 @@ fun SettingsTab(
     var aboutOpen by remember { mutableStateOf(false) }
     var crashOpen by remember { mutableStateOf(false) }
 
-    val displayName = (savedDisplayName ?: user?.displayName)?.takeIf { it.isNotBlank() }
-        ?: user?.email?.substringBefore('@')
+    val displayName = (savedDisplayName ?: UserIdentity.getLocalUsername(context) ?: user?.displayName)
+        ?.takeIf { it.isNotBlank() && !it.contains('@') }
         ?: stringResource(R.string.shell_member)
     val initialChar = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "F"
 
@@ -196,7 +199,10 @@ fun SettingsTab(
                     )
                     if (!user?.email.isNullOrBlank()) {
                         Text(
-                            text = user?.email ?: "",
+                            text = stringResource(
+                                R.string.set_private_email_note,
+                                UserIdentity.maskEmail(user?.email),
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -800,14 +806,24 @@ private fun DeletionSection(user: FirebaseUser) {
 
 @Composable
 private fun ProfileRow(user: FirebaseUser, savedName: String?) {
-    val name = (savedName ?: user.displayName)?.takeIf { it.isNotBlank() }
-        ?: user.email ?: ""
+    val context = LocalContext.current
+    val name = (savedName ?: UserIdentity.getLocalUsername(context) ?: user.displayName)
+        ?.takeIf { it.isNotBlank() && !it.contains('@') }
+        ?: stringResource(R.string.shell_member)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = name, style = MaterialTheme.typography.titleSmall)
+        Text(text = name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         Text(
-            text = user.email ?: "",
+            text = stringResource(
+                R.string.set_private_email_note,
+                UserIdentity.maskEmail(user.email),
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(R.string.set_username_privacy_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -817,6 +833,7 @@ private fun EditNameSection(
     user: FirebaseUser,
     onSaved: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
@@ -828,18 +845,16 @@ private fun EditNameSection(
 
     if (open) {
         EditNameDialog(
-            initial = user.displayName ?: "",
+            initial = UserIdentity.getLocalUsername(context)
+                ?: user.displayName?.takeIf { !it.contains('@') }
+                ?: "",
             saving = saving,
             onSave = { newName ->
                 saving = true
                 scope.launch {
                     try {
-                        user.updateProfile(
-                            UserProfileChangeRequest.Builder()
-                                .setDisplayName(newName)
-                                .build()
-                        ).await()
-                        onSaved(newName)
+                        val saved = UserIdentity.saveUsername(context, user, newName)
+                        onSaved(saved)
                         saving = false
                         open = false
                     } catch (_: Exception) {
@@ -1138,12 +1153,19 @@ private fun PrivacyNowLines(user: FirebaseUser, vm: HomeViewModel) {
     var sharingNow by remember { mutableStateOf(LocationSharingPrefs.isSharingEnabled(context)) }
     val notifOn = remember { isNotifGranted(context) }
 
+    val memberFallback = stringResource(R.string.shell_member)
     val open = ui.sessions.filter { it.status == "ACTIVE" || it.status == "REQUESTED" }
     val screenLine = when (val s = open.firstOrNull()) {
         null -> stringResource(R.string.priv_none)
         else -> {
             val counterpart = if (s.recipientUid == user.uid) s.helperEmail else s.recipientEmail
-            Nicknames.displayName(context, s.relId, counterpart, counterpart)
+            Nicknames.displayName(
+                context,
+                s.relId,
+                counterpart,
+                memberFallback,
+                s.recipientDeviceModel,
+            )
         }
     }
     val granted = LocationSharingPrefs.authzRecipients(context)
@@ -1155,8 +1177,14 @@ private fun PrivacyNowLines(user: FirebaseUser, vm: HomeViewModel) {
                 (r.helperUid == uid && r.recipientUid == user.uid) ||
                     (r.recipientUid == uid && r.helperUid == user.uid)
             }
-            val email = rel?.let { r -> if (r.recipientUid == user.uid) r.helperEmail else r.recipientEmail } ?: uid
-            Nicknames.displayName(context, rel?.id ?: "", email, email)
+            val email = rel?.let { r -> if (r.recipientUid == user.uid) r.helperEmail else r.recipientEmail } ?: ""
+            Nicknames.displayName(
+                context,
+                rel?.id ?: "",
+                email,
+                memberFallback,
+                rel?.recipientDeviceModel,
+            )
         }
     }
 

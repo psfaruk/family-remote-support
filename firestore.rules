@@ -352,14 +352,11 @@ service cloud.firestore {
               ['status', 'guestExpiresAt', 'updatedAt']))
         );
 
-      // Phase 10: a GUEST link may be REMOVED by either participant — the
-      // documented, non-automatic path out of a guest pair (afterwards a
-      // fresh family pairing may reuse the pair key). Family links are
-      // permanent and can never be deleted through the client API.
+      // Either participant may remove ANY linked relationship (both family
+      // and guest) — no device is permanently locked to the account.
       allow delete: if signedIn()
         && (resource.data.helperUid == request.auth.uid
-            || resource.data.recipientUid == request.auth.uid)
-        && isGuestRel(resource.data);
+            || resource.data.recipientUid == request.auth.uid);
     }
 
     // ---------- Phase 5: device presence (heartbeat) ----------
@@ -693,7 +690,8 @@ service cloud.firestore {
       // legacy branch untouched so old clients keep working).
 
       allow get: if signedIn()
-        && (resource.data.uid == request.auth.uid
+        && (!exists(/databases/$(database)/documents/liveLocations/$(docId))
+            || resource.data.uid == request.auth.uid
             || (pairingActiveWith(resource.data.uid) && resource.data.sharingEnabled == true)
             || (locationAuthzFeature(resource.data.uid, resource.data.deviceId, 'liveEnabled')
                 && locationAuthzFamilyOrPaired(resource.data.uid, resource.data.deviceId)
@@ -977,6 +975,73 @@ service cloud.firestore {
 
       allow delete: if signedIn()
         && resource.data.ownerUserId == request.auth.uid;
+    }
+
+    // ---------- Find My Device: emergency remote ring alerts ----------
+    // Only participants of an ACTIVE *family* relationship may trigger a ring
+    // on each other's device. Alerts are strictly time-bounded (<= 3 min) and
+    // either participant may stop or delete an alert at any time.
+    match /ringAlerts/{alertId} {
+      function isActiveFamilyPair(relId, uidA, uidB) {
+        return exists(/databases/$(database)/documents/trustedDeviceRelationships/$(relId))
+          && get(/databases/$(database)/documents/trustedDeviceRelationships/$(relId)).data.status == 'ACTIVE'
+          && (!('kind' in get(/databases/$(database)/documents/trustedDeviceRelationships/$(relId)).data)
+              || get(/databases/$(database)/documents/trustedDeviceRelationships/$(relId)).data.kind == 'family')
+          && (
+            (get(/databases/$(database)/documents/trustedDeviceRelationships/$(relId)).data.helperUid == uidA
+              && get(/databases/$(database)/documents/trustedDeviceRelationships/$(relId)).data.recipientUid == uidB)
+            ||
+            (get(/databases/$(database)/documents/trustedDeviceRelationships/$(relId)).data.helperUid == uidB
+              && get(/databases/$(database)/documents/trustedDeviceRelationships/$(relId)).data.recipientUid == uidA)
+          );
+      }
+
+      allow get, list: if signedIn()
+        && (resource.data.targetUid == request.auth.uid
+            || resource.data.senderUid == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+            'relId', 'senderUid', 'senderName', 'targetUid',
+            'status', 'kind', 'createdAt', 'expiresAt'
+          ])
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.relId is string
+        && request.resource.data.relId.size() >= 1
+        && request.resource.data.relId.size() <= 160
+        && request.resource.data.senderName is string
+        && request.resource.data.senderName.size() <= 120
+        && request.resource.data.status == 'RINGING'
+        && request.resource.data.kind == 'family'
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt > request.time - duration.value(10, 'm')
+        && request.resource.data.createdAt < request.time + duration.value(10, 'm')
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time - duration.value(30, 's')
+        && request.resource.data.expiresAt <= request.time + duration.value(3, 'm')
+        && isActiveFamilyPair(
+             request.resource.data.relId,
+             request.resource.data.senderUid,
+             request.resource.data.targetUid
+           );
+
+      allow update: if signedIn()
+        && (resource.data.targetUid == request.auth.uid
+            || resource.data.senderUid == request.auth.uid)
+        && resource.data.status == 'RINGING'
+        && request.resource.data.status in ['STOPPED', 'EXPIRED']
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'stoppedBy', 'stoppedAt'])
+        && request.resource.data.stoppedBy == request.auth.uid
+        && request.resource.data.stoppedAt is timestamp
+        && request.resource.data.stoppedAt > request.time - duration.value(10, 'm')
+        && request.resource.data.stoppedAt < request.time + duration.value(10, 'm');
+
+      allow delete: if signedIn()
+        && (resource.data.targetUid == request.auth.uid
+            || resource.data.senderUid == request.auth.uid);
     }
 
     // Catch-all: deny everything not matched above.

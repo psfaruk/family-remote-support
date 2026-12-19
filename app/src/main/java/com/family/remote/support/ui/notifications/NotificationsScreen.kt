@@ -354,6 +354,8 @@ private fun notifVisualMeta(
     "family_revoked", "guest_removed", "rel_revoked",
     "guest_expiring_soon", "guest_expired", "presence_offline" ->
         NotifVisual(Icons.Filled.Warning, brand.amberBg, brand.amberFg, R.string.notif_desc_security)
+    "ring_sent", "ring_received", "ring_stopped" ->
+        NotifVisual(AppIcons.BellRing, brand.amberBg, brand.unreadDot, R.string.notif_desc_security)
     else ->
         NotifVisual(Icons.Filled.Info, brand.blueBg, brand.blueFg, R.string.notif_desc_system)
 }

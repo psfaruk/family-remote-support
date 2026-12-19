@@ -252,16 +252,7 @@ fun HelperViewerSection(
                     },
                 )
 
-                if (frameStats != null) {
-                    Text(
-                        text = frameStats!!,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                if (diag.isNotEmpty()) {
+                if (diag.isNotEmpty() || frameStats != null) {
                     InfoSheet(
                         title = stringResource(R.string.cmn_technical),
                         details = {
@@ -269,6 +260,14 @@ fun HelperViewerSection(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
+                                if (frameStats != null) {
+                                    Text(
+                                        text = frameStats!!,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                                 diag.takeLast(6).forEach { line ->
                                     Text(
                                         text = line,
@@ -711,6 +710,12 @@ private fun VideoSurfaceWithTouch(
 
     val containerModifier = if (fullScreen) {
         modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(Color.Black)
+    } else if (frameSize == null) {
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(16f / 10f)
             .clip(MaterialTheme.shapes.small)
             .background(Color.Black)
     } else {

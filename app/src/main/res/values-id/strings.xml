@@ -294,7 +294,7 @@
     <string name="qr_scan_permission_text">Kamera diperlukan untuk memindai kode QR. Jika ingin, kembali dan ketik kodenya.</string>
     <string name="qr_scan_permission_btn">Izinkan kamera</string>
     <string name="qr_scan_close_btn">Tutup kamera</string>
-    <string name="qr_badge_family">Keluarga · permanen</string>
+    <string name="qr_badge_family">Keluarga · tepercaya</string>
     <string name="qr_badge_guest">Tamu · 2 jam</string>
     <string name="pw_guide_title">Cara mengaktifkan Remote assist</string>
     <string name="pw_guide_intro">Ikuti 3 langkah di bawah ini persis — hanya perlu sekali seumur hidup:</string>
@@ -452,7 +452,7 @@
     <string name="ph_btn_import">Impor kode · buat baru</string>
     <string name="ph_role_hint">Untuk membantu, berikan kode/QR Anda ke penerima — untuk meminta bantuan, buat kode Family/Guest Anda sendiri.</string>
     <string name="ph_guest_running">Kode Guest aktif — sementara 2 jam</string>
-    <string name="ph_family_running">Kode Family aktif — permanen</string>
+    <string name="ph_family_running">Kode Family aktif — tepercaya</string>
     <string name="cd_more">Tindakan lain</string>
     <string name="btn_copy">Salin kode</string>
     <string name="btn_save_qr">Simpan QR</string>
@@ -463,7 +463,7 @@
     <string name="ph_status_paired">Tertaut</string>
     <string name="ph_claimed_prefix">%1$s tertaut ✓ — </string>
     <string name="ph_kind_guest_short">Guest · tautan sementara 2 jam</string>
-    <string name="ph_kind_family_short">Family · tautan permanen</string>
+    <string name="ph_kind_family_short">Keluarga · tautan tepercaya</string>
     <string name="btn_cancel_code">Batalkan kode</string>
     <string name="ph_inv_paired">Tertaut ✓ dengan %1$s — buat kode baru dari FAB (+) bila perlu.</string>
     <string name="ph_inv_cancelled">Kode dibatalkan. Buat baru dari FAB (+).</string>
@@ -474,7 +474,7 @@
     <string name="rel_guest_left_hm">Tamu — sisa %1$dj %2$dm</string>
     <string name="rel_guest_left_m">Tamu — sisa %1$dm</string>
     <string name="rel_role_guest">Peran: GUEST — sementara (terhapus sendiri saat waktu habis)</string>
-    <string name="rel_role_family">Peran: FAMILY — ponsel tepercaya permanen</string>
+    <string name="rel_role_family">Peran: FAMILY — ponsel tepercaya (bisa dihapus)</string>
     <string name="rel_guest_over_note">Tautan tamu kedaluwarsa — sesi baru tidak bisa dimulai. Buat kode Guest baru.</string>
     <string name="btn_request_session">Mulai sesi · akan minta izin</string>
     <string name="rel_session_running">Sudah ada sesi berjalan — akhiri dulu.</string>
@@ -482,7 +482,7 @@
     <string name="btn_remove">Hapus</string>
     <string name="ph_add_new_title">Tautkan ponsel baru</string>
     <string name="ph_add_new_desc">Ponsel ini butuh bantuan? Buat kode dan berikan ke ponsel lain.</string>
-    <string name="ph_family_code_title">Kode Family · permanen</string>
+    <string name="ph_family_code_title">Kode Family · tepercaya</string>
     <string name="ph_family_code_desc">Sekali tertaut, tidak perlu kode lagi — khusus keluarga</string>
     <string name="ph_guest_code_title">Kode Guest · 2 jam</string>
     <string name="ph_guest_code_desc">Untuk penolong luar — terhapus sendiri saat waktu habis</string>
@@ -496,18 +496,18 @@
     <string name="rs_title">Atur peran</string>
     <string name="rs_verifying">Menautkan — server memverifikasi peran…</string>
     <string name="rs_kind_guest">GUEST · sementara 2 jam</string>
-    <string name="rs_kind_family">FAMILY · permanen</string>
+    <string name="rs_kind_family">FAMILY · tepercaya</string>
     <string name="rs_added_ok">Tertaut ✓ — ponsel ini kini muncul di daftar \"Ponsel tertaut\"; ketuk untuk memulai sesi.</string>
     <string name="rs_perm_note">Sebelum setiap sesi, diperlukan persetujuan langsung di ponsel penerima</string>
     <string name="rs_guest_note">Setelah 2 jam tautan terhapus sendiri — Guest tidak pernah menjadi Family</string>
-    <string name="rs_family_note">Tautan permanen — lain kali sesi bisa diminta tanpa kode</string>
+    <string name="rs_family_note">Tautan tepercaya — bisa dihapus kapan saja; tiap sesi meminta izin dulu</string>
     <string name="btn_ok">OK</string>
     <string name="rs_check_code">Kode akan diverifikasi</string>
     <string name="rs_you_guest">Kode ini menjadikan Anda GUEST</string>
     <string name="rs_you_family">Kode ini menjadikan Anda FAMILY</string>
     <string name="rs_legacy_note">Ini kode format lama (tanpa lambang peran) — peran sebenarnya terlihat setelah tertaut.</string>
     <string name="rs_guest_desc">Tautan sementara 2 jam — terhapus sendiri saat waktu habis; Guest tidak pernah menjadi Family.</string>
-    <string name="rs_family_desc">Tautan tepercaya permanen — sekali tertaut, tidak perlu kode lagi (sampai dicabut).</string>
+    <string name="rs_family_desc">Tautan tepercaya yang bisa dihapus kapan saja, dan setiap sesi meminta izin terlebih dahulu.</string>
     <string name="rs_feat_request">Permintaan mulai sesi dapat dikirim (dari daftar ponsel tertaut)</string>
     <string name="rs_feat_perm">Setiap sesi memerlukan persetujuan langsung di ponsel penerima</string>
     <string name="rs_feat_autoend">Sesi berakhir sendiri setelah waktu tertentu</string>
@@ -565,7 +565,7 @@
     <string name="err_already_used">Kode ini sudah dipakai atau dibatalkan. Minta yang baru.</string>
     <string name="err_expired">Kode ini kedaluwarsa. Minta kode baru berdurasi 5 menit.</string>
     <string name="err_wrong_code">Kode salah — bandingkan setiap karakter dengan ponsel lainnya.</string>
-    <string name="err_pair_family_exists">Pasangan ini sudah tertaut sebagai Family (permanen) — kode tamu tidak diperlukan di sini.</string>
+    <string name="err_pair_family_exists">Pasangan ini sudah terhubung sebagai Family (tepercaya) — kode tamu tidak diperlukan.</string>
     <string name="err_pair_guest_exists">Pasangan ini tertaut sebagai Guest. Untuk menjadikan Family, hapus tautan Guest dari ponsel penerima bantuan lalu buat kode Family baru.</string>
     <string name="err_generic">Terjadi kesalahan. Silakan coba lagi.</string>
     <string name="err_quota">Batas penggunaan harian aplikasi ini sudah habis — semuanya akan berfungsi lagi setelah reset harian (sekitar tengah hari). Tidak ada data yang hilang.</string>
@@ -772,7 +772,7 @@
     <string name="btn_return_session">Buka sesi</string>
     <string name="fam_past_title">Tautan lama</string>
     <string name="md_conn_title">Koneksi</string>
-    <string name="md_perm_link">Tautan keluarga permanen</string>
+    <string name="md_perm_link">Tautan keluarga tepercaya</string>
     <string name="md_temp_link">Tautan tamu sementara</string>
     <string name="md_revoked">Dicabut</string>
     <string name="md_expired">Kedaluwarsa</string>
@@ -1112,4 +1112,39 @@
     <string name="trans_check_gps">Izin lokasi siap</string>
     <string name="trans_check_notif">Notifikasi status sistem tetap terlihat saat berbagi</string>
     <string name="trans_incoming_sub">Permintaan tampilan layar &amp; dukungan jarak jauh</string>
+
+    <!-- Username privacy & unified device removal -->
+    <string name="set_private_email_note">Email pribadi: %1$s</string>
+    <string name="set_username_privacy_hint">Pengguna lain hanya melihat nama pengguna ini, bukan email pribadi Anda.</string>
+    <string name="md_remove_device">Hapus perangkat</string>
+    <string name="md_remove_device_d">Putuskan perangkat ini dan akhiri sesi yang aktif.</string>
+    <string name="md_remove_device_confirm_b">Ini memutuskan perangkat dari kedua ponsel dan mengakhiri sesi aktif. Anda dapat menghubungkannya lagi kapan saja dengan kode QR baru.</string>
+
+    <!-- Find My Device emergency ring alerts -->
+    <string name="fmd_channel_name">Peringatan Temukan Perangkat</string>
+    <string name="fmd_channel_desc">Peringatan dering darurat keras dari anggota keluarga terhubung</string>
+    <string name="fmd_notif_title">Ponsel sedang berdering</string>
+    <string name="fmd_notif_body">%1$s memicu dering darurat di ponsel ini</string>
+    <string name="fmd_stop_btn">Hentikan dering</string>
+    <string name="fmd_stop_short">Stop</string>
+    <string name="fmd_ring_btn">Deringkan perangkat</string>
+    <string name="fmd_ring_desc">Bunyikan alarm keras di ponsel keluarga untuk menemukannya</string>
+    <string name="fmd_ringing_target">Menderingkan %1$s…</string>
+    <string name="fmd_confirm_title">Deringkan %1$s?</string>
+    <string name="fmd_confirm_body">Alarm keras dan getaran akan menyala hingga 2 menit. Nama pengguna Anda dan tombol Berhenti akan terlihat jelas.</string>
+    <string name="fmd_ring_now">Deringkan</string>
+    <string name="fmd_sent_notice">Peringatan dering dikirim ke %1$s</string>
+    <string name="fmd_stopped_notice">Dering dihentikan</string>
+    <string name="fmd_cooldown_error">Tunggu beberapa detik sebelum menderingkan lagi.</string>
+    <string name="fmd_qa_label">Cari
+Ponsel</string>
+    <string name="fmd_picker_title">Cari ponsel keluarga</string>
+    <string name="fmd_no_family_devices">Hubungkan perangkat keluarga terlebih dahulu.</string>
+    <string name="fmd_tap_to_ring">Ketuk untuk membunyikan keras</string>
+    <string name="fmd_tap_to_stop">Berdering — ketuk untuk berhenti</string>
+    <string name="fmd_incoming_title">Peringatan dering darurat</string>
+    <string name="fmd_incoming_body">%1$s sedang menderingkan ponsel ini untuk menemukannya.</string>
+    <string name="notif_ev_ring_sent">Menderingkan %1$s</string>
+    <string name="notif_ev_ring_received">%1$s menderingkan ponsel ini</string>
+    <string name="notif_ev_ring_stopped">Dering pencarian dihentikan</string>
 </resources>

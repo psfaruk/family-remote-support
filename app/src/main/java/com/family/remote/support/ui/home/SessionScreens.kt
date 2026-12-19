@@ -262,7 +262,13 @@ fun SessionsScreen(
                         activeRels.forEach { rel ->
                             val counterpart =
                                 if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail
-                            val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
+                            val name = Nicknames.displayName(
+                                context,
+                                rel.id,
+                                counterpart,
+                                stringResource(R.string.shell_member),
+                                rel.recipientDeviceModel,
+                            )
                             val isBusy = busyRelId == rel.id
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
@@ -382,7 +388,13 @@ private fun SessionListRow(
     val context = LocalContext.current
     val counterpartEmail =
         if (session.helperUid == myUid) session.recipientEmail else session.helperEmail
-    val name = Nicknames.displayName(context, session.relId, counterpartEmail, counterpartEmail)
+    val name = Nicknames.displayName(
+        context,
+        session.relId,
+        counterpartEmail,
+        stringResource(R.string.shell_member),
+        session.recipientDeviceModel,
+    )
     val isHelper = session.helperUid == myUid
     AppListTile(
         avatarText = name,
@@ -456,7 +468,11 @@ fun SessionDetailScreen(
                 val counterpartEmail =
                     if (isHelper) session.recipientEmail else session.helperEmail
                 val name = Nicknames.displayName(
-                    context, session.relId, counterpartEmail, counterpartEmail,
+                    context,
+                    session.relId,
+                    counterpartEmail,
+                    stringResource(R.string.shell_member),
+                    session.recipientDeviceModel,
                 )
                 val now =
                     if (session.status == "REQUESTED" || session.status == "ACTIVE") {
@@ -481,38 +497,88 @@ fun SessionDetailScreen(
                     else -> stringResource(R.string.md_expired)
                 }
 
-                TwoPhoneConnectionCard(
-                    leftTitle = if (isHelper) stringResource(R.string.conn_this_phone) else name,
-                    leftRole = stringResource(
-                        if (session.status == "ACTIVE") R.string.conn_role_helping else R.string.conn_role_asking,
-                    ),
-                    rightTitle = if (isHelper) name else stringResource(R.string.conn_this_phone),
-                    rightRole = stringResource(
-                        if (session.status == "ACTIVE") R.string.conn_role_receiving else R.string.conn_role_reviewing,
-                    ),
-                    bridgeLabel = bridgeLabel,
-                    bridgeTone = bridgeTone,
-                    leftHighlight = isHelper,
-                    directionRight = true,
-                    pipelineSteps = listOf(
-                        PipelineNode(stringResource(R.string.pipe_step_request), done = true),
-                        PipelineNode(
-                            label = stringResource(R.string.pipe_step_approve),
-                            done = session.status != "REQUESTED",
-                            active = session.status == "REQUESTED",
+                if (session.status == "ACTIVE") {
+                    if (isHelper) {
+                        HelperViewerSection(session = session, user = user, vm = vm)
+                    } else if (sharingNow) {
+                        RecipientShareCard(session = session, user = user)
+                        BigButton(
+                            text = stringResource(R.string.btn_end_session),
+                            danger = true,
+                            loading = busy,
+                            onClick = {
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    try {
+                                        vm.end(session.id)
+                                    } catch (e: SessionException) {
+                                        error = e.localizedMessage(context)
+                                    } catch (e: Exception) {
+                                        error = describeFirestoreError(context, e)
+                                    } finally {
+                                        busy = false
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("session_end_button"),
+                        )
+                    } else {
+                        SessionFlowLauncher(
+                            onOpen = { onOpenRoute(AppRoutes.sessionFlow(session.id)) },
+                        )
+                        BigButton(
+                            text = stringResource(R.string.btn_end_session),
+                            danger = true,
+                            loading = busy,
+                            onClick = {
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    try {
+                                        vm.end(session.id)
+                                    } catch (e: SessionException) {
+                                        error = e.localizedMessage(context)
+                                    } catch (e: Exception) {
+                                        error = describeFirestoreError(context, e)
+                                    } finally {
+                                        busy = false
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("session_end_button"),
+                        )
+                    }
+                } else {
+                    TwoPhoneConnectionCard(
+                        leftTitle = if (isHelper) stringResource(R.string.conn_this_phone) else name,
+                        leftRole = stringResource(R.string.conn_role_asking),
+                        rightTitle = if (isHelper) name else stringResource(R.string.conn_this_phone),
+                        rightRole = stringResource(R.string.conn_role_reviewing),
+                        bridgeLabel = bridgeLabel,
+                        bridgeTone = bridgeTone,
+                        leftHighlight = isHelper,
+                        directionRight = true,
+                        pipelineSteps = listOf(
+                            PipelineNode(stringResource(R.string.pipe_step_request), done = true),
+                            PipelineNode(
+                                label = stringResource(R.string.pipe_step_approve),
+                                done = session.status != "REQUESTED",
+                                active = session.status == "REQUESTED",
+                            ),
+                            PipelineNode(label = stringResource(R.string.pipe_step_live)),
                         ),
-                        PipelineNode(
-                            label = stringResource(R.string.pipe_step_live),
-                            done = session.status == "ACTIVE",
-                            active = session.status == "ACTIVE",
-                        ),
-                    ),
-                )
+                    )
+                }
 
-                if (session.status == "REQUESTED" || session.status == "ACTIVE") {
+                if (session.status == "REQUESTED") {
                     TransparencyDisclosureCard(
                         title = stringResource(R.string.trans_title_live),
-                        tone = if (session.status == "ACTIVE") ConnectionTone.GREEN else ConnectionTone.BLUE,
+                        tone = ConnectionTone.BLUE,
                         note = stringResource(R.string.trans_no_hidden_access),
                         badges = {
                             PermissionStatusPill(
@@ -546,7 +612,7 @@ fun SessionDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             PastelCircleIcon(
-                                icon = Icons.Filled.Phone,
+                                icon = AppIcons.Smartphone,
                                 bgColor = brand.blueBg,
                                 iconTint = brand.blueFg,
                                 size = 40.dp,
@@ -680,66 +746,6 @@ fun SessionDetailScreen(
                         enabled = !busy,
                         modifier = Modifier.testTag("session_deny_button"),
                     )
-                }
-
-                if (session.status == "ACTIVE") {
-                    val engineState by ScreenShareEngine.state.collectAsState()
-                    val sharingNow = engineState !in setOf(ShareState.IDLE, ShareState.ENDED)
-                    if (isHelper) {
-                        HelperViewerSection(session = session, user = user, vm = vm)
-                    } else if (sharingNow) {
-                        RecipientShareCard(session = session, user = user)
-                        BigButton(
-                            text = stringResource(R.string.btn_end_session),
-                            danger = true,
-                            loading = busy,
-                            onClick = {
-                                scope.launch {
-                                    busy = true
-                                    error = null
-                                    try {
-                                        vm.end(session.id)
-                                    } catch (e: SessionException) {
-                                        error = e.localizedMessage(context)
-                                    } catch (e: Exception) {
-                                        error = describeFirestoreError(context, e)
-                                    } finally {
-                                        busy = false
-                                    }
-                                }
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("session_end_button"),
-                        )
-                    } else {
-                        SessionFlowLauncher(
-                            onOpen = { onOpenRoute(AppRoutes.sessionFlow(session.id)) },
-                        )
-                        BigButton(
-                            text = stringResource(R.string.btn_end_session),
-                            danger = true,
-                            loading = busy,
-                            onClick = {
-                                scope.launch {
-                                    busy = true
-                                    error = null
-                                    try {
-                                        vm.end(session.id)
-                                    } catch (e: SessionException) {
-                                        error = e.localizedMessage(context)
-                                    } catch (e: Exception) {
-                                        error = describeFirestoreError(context, e)
-                                    } finally {
-                                        busy = false
-                                    }
-                                }
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("session_end_button"),
-                        )
-                    }
                 }
             }
         }

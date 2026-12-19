@@ -380,6 +380,7 @@ internal fun AppNavHost(
                     val uid = user.uid
                     val deviceId = stableDeviceId(appContext)
                     stopLocationSharing(appContext)
+                    com.family.remote.support.FindMyDeviceService.stopRinging(appContext, notifyServer = false)
                     appContext.stopService(Intent(appContext, ScreenShareService::class.java))
                     clearSavedPlacesLocalCache(appContext)
                     CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -393,6 +394,7 @@ internal fun AppNavHost(
                     // counterpart emails in the local log must not survive
                     // the account, and a pending deep link dies with it.
                     NotificationsLog.clear(appContext)
+                    com.family.remote.support.UserIdentity.clearLocal(appContext)
                     DeepLinks.consume()
                     FirebaseAuth.getInstance().signOut()
                 },

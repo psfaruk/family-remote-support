@@ -100,16 +100,24 @@ fun MemberDetailScreen(
     val counterpartUid = rel?.let {
         if (it.helperUid == user.uid) it.recipientUid else it.helperUid
     } ?: ""
-    val name = Nicknames.displayName(context, relId, counterpart, counterpart)
+    val name = Nicknames.displayName(
+        context,
+        relId,
+        counterpart,
+        stringResource(R.string.shell_member),
+        rel?.recipientDeviceModel,
+    )
 
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var confirmRevoke by rememberSaveable { mutableStateOf(false) }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
+    var confirmRing by rememberSaveable { mutableStateOf(false) }
     var revokeTyped by rememberSaveable { mutableStateOf("") }
     var grantOpen by rememberSaveable { mutableStateOf(false) }
     var grantTick by remember { mutableIntStateOf(0) }
+    val activeOutgoingRing = ui.outgoingRings.firstOrNull { it.relId == relId }
 
     fun act(block: suspend () -> Unit) {
         if (busy) return
@@ -138,7 +146,7 @@ fun MemberDetailScreen(
     ) {
         if (rel == null) {
             EmptyState(
-                icon = Icons.Filled.Phone,
+                icon = AppIcons.Smartphone,
                 title = stringResource(R.string.fam_not_found),
                 body = stringResource(R.string.fam_not_found_h),
             )
@@ -217,7 +225,7 @@ fun MemberDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         PastelCircleIcon(
-                            icon = Icons.Filled.Phone,
+                            icon = AppIcons.Smartphone,
                             bgColor = brand.blueBg,
                             iconTint = brand.blueFg,
                             size = 38.dp,
@@ -241,10 +249,12 @@ fun MemberDetailScreen(
                             now = now,
                         )
                     }
-                    DetailRow(
-                        label = stringResource(R.string.auth_email),
-                        value = counterpart,
-                    )
+                    if (rel.recipientDeviceModel.isNotBlank()) {
+                        DetailRow(
+                            label = stringResource(R.string.sess_recipient),
+                            value = rel.recipientDeviceModel,
+                        )
+                    }
                     DetailRow(
                         label = stringResource(R.string.sess_kind),
                         value = when {
@@ -316,6 +326,43 @@ fun MemberDetailScreen(
                         )
                         HorizontalDivider(color = brand.cardBorder)
                     }
+                    if (usable && rel.kind != REL_KIND_GUEST) {
+                        SettingsTile(
+                            title = stringResource(
+                                if (activeOutgoingRing != null) R.string.fmd_stop_btn else R.string.fmd_ring_btn,
+                            ),
+                            desc = if (activeOutgoingRing != null) {
+                                stringResource(R.string.fmd_ringing_target, name)
+                            } else {
+                                stringResource(R.string.fmd_ring_desc)
+                            },
+                            icon = AppIcons.BellRing,
+                            danger = activeOutgoingRing != null,
+                            onClick = if (!busy) {
+                                {
+                                    if (activeOutgoingRing != null) {
+                                        act {
+                                            val res = vm.stopRing(activeOutgoingRing.id)
+                                            if (res.isSuccess) {
+                                                notice = context.getString(R.string.fmd_stopped_notice)
+                                            } else {
+                                                error = describeFirestoreError(
+                                                    context,
+                                                    res.exceptionOrNull() as? Exception ?: Exception("failed"),
+                                                )
+                                            }
+                                        }
+                                    } else {
+                                        confirmRing = true
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.testTag("member_ring_device_tile"),
+                        )
+                        HorizontalDivider(color = brand.cardBorder)
+                    }
                     if (rel.helperUid == user.uid || rel.kind != REL_KIND_GUEST) {
                         SettingsTile(
                             title = stringResource(R.string.md_ask_title),
@@ -339,26 +386,7 @@ fun MemberDetailScreen(
                         )
                         HorizontalDivider(color = brand.cardBorder)
                     }
-                    if (rel.kind == REL_KIND_GUEST) {
-                        if (usable) {
-                            SettingsTile(
-                                title = stringResource(R.string.md_remove_guest),
-                                desc = stringResource(R.string.md_remove_guest_d),
-                                icon = Icons.Filled.Warning,
-                                danger = true,
-                                onClick = { confirmRemove = true },
-                                modifier = Modifier.testTag("member_remove_guest_tile"),
-                            )
-                        } else {
-                            SettingsTile(
-                                title = stringResource(R.string.md_repair),
-                                desc = stringResource(R.string.md_expired),
-                                icon = Icons.Filled.Person,
-                                onClick = { onOpenRoute(AppRoutes.ADD) },
-                                modifier = Modifier.testTag("member_repair_tile"),
-                            )
-                        }
-                    } else if (!usable) {
+                    if (!usable) {
                         SettingsTile(
                             title = stringResource(R.string.md_repair),
                             desc = stringResource(R.string.md_expired),
@@ -366,16 +394,18 @@ fun MemberDetailScreen(
                             onClick = { onOpenRoute(AppRoutes.ADD) },
                             modifier = Modifier.testTag("member_repair_tile"),
                         )
-                    } else {
-                        SettingsTile(
-                            title = stringResource(R.string.md_revoke),
-                            desc = stringResource(R.string.md_revoke_d),
-                            icon = Icons.Filled.Warning,
-                            danger = true,
-                            onClick = { confirmRevoke = true },
-                            modifier = Modifier.testTag("member_revoke_tile"),
-                        )
+                        HorizontalDivider(color = brand.cardBorder)
                     }
+                    SettingsTile(
+                        title = stringResource(R.string.md_remove_device),
+                        desc = stringResource(R.string.md_remove_device_d),
+                        icon = Icons.Filled.Warning,
+                        danger = true,
+                        onClick = { confirmRemove = true },
+                        modifier = Modifier.testTag(
+                            if (rel.kind == REL_KIND_GUEST) "member_remove_guest_tile" else "member_revoke_tile",
+                        ),
+                    )
                 }
             }
 
@@ -447,23 +477,74 @@ fun MemberDetailScreen(
         AlertDialog(
             onDismissRequest = { confirmRemove = false },
             title = { Text(stringResource(R.string.md_remove_confirm_t, name)) },
-            text = { Text(stringResource(R.string.md_remove_confirm_b)) },
+            text = { Text(stringResource(R.string.md_remove_device_confirm_b)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         confirmRemove = false
-                        act { vm.removeGuest(rel.id) }
+                        act {
+                            vm.removeDevice(rel.id)
+                            onBack()
+                        }
                     },
                     modifier = Modifier.testTag("member_remove_confirm_button"),
                 ) {
                     Text(
-                        text = stringResource(R.string.md_remove_guest),
+                        text = stringResource(R.string.md_remove_device),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmRemove = false }) {
+                    Text(stringResource(R.string.set_cancel))
+                }
+            },
+        )
+    }
+    if (confirmRing && rel != null) {
+        AlertDialog(
+            onDismissRequest = { confirmRing = false },
+            icon = {
+                PastelCircleIcon(
+                    icon = AppIcons.BellRing,
+                    bgColor = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                )
+            },
+            title = { Text(stringResource(R.string.fmd_confirm_title, name)) },
+            text = { Text(stringResource(R.string.fmd_confirm_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmRing = false
+                        act {
+                            val res = vm.ringDevice(rel, name)
+                            if (res.isSuccess) {
+                                notice = context.getString(R.string.fmd_sent_notice, name)
+                            } else {
+                                val ex = res.exceptionOrNull()
+                                error = if (ex is com.family.remote.support.RingAlertException && ex.code == "cooldown") {
+                                    context.getString(R.string.fmd_cooldown_error)
+                                } else {
+                                    describeFirestoreError(context, ex as? Exception ?: Exception("failed"))
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("member_ring_confirm_button"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.fmd_ring_now),
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRing = false }) {
                     Text(stringResource(R.string.set_cancel))
                 }
             },

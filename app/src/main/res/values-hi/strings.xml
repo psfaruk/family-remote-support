@@ -294,7 +294,7 @@
     <string name="qr_scan_permission_text">QR कोड स्कैन करने के लिए कैमरा चाहिए। चाहें तो वापस जाकर कोड टाइप करके भी जुड़ सकते हैं।</string>
     <string name="qr_scan_permission_btn">कैमरे की अनुमति दें</string>
     <string name="qr_scan_close_btn">कैमरा बंद करें</string>
-    <string name="qr_badge_family">परिवार · स्थायी</string>
+    <string name="qr_badge_family">परिवार · विश्वसनीय</string>
     <string name="qr_badge_guest">अतिथि · २ घंटे</string>
     <string name="pw_guide_title">Remote assist चालू करने का तरीका</string>
     <string name="pw_guide_intro">नीचे दिए ३ चरण ठीक-ठीक करें — जीवन में एक बार ही करना होगा:</string>
@@ -452,7 +452,7 @@
     <string name="ph_btn_import">कोड इम्पोर्ट · नया बनाएँ</string>
     <string name="ph_role_hint">मदद करने के लिए ग्रहीता को अपना कोड/QR दें — मदद माँगने के लिए अपना Family/Guest कोड बनाएँ।</string>
     <string name="ph_guest_running">Guest कोड चालू — २ घंटे का अस्थायी</string>
-    <string name="ph_family_running">Family कोड चालू — स्थायी</string>
+    <string name="ph_family_running">Family कोड चालू — विश्वसनीय लिंक</string>
     <string name="cd_more">और विकल्प</string>
     <string name="btn_copy">कोड कॉपी करें</string>
     <string name="btn_save_qr">QR सेव करें</string>
@@ -463,7 +463,7 @@
     <string name="ph_status_paired">जुड़ा</string>
     <string name="ph_claimed_prefix">%1$s जुड़ गया ✓ — </string>
     <string name="ph_kind_guest_short">Guest · २ घंटे का अस्थायी जुड़ाव</string>
-    <string name="ph_kind_family_short">Family · स्थायी जुड़ाव</string>
+    <string name="ph_kind_family_short">परिवार · विश्वसनीय जुड़ाव</string>
     <string name="btn_cancel_code">कोड रद्द करें</string>
     <string name="ph_inv_paired">जुड़ गया ✓ %1$s के साथ — ज़रूरत हो तो FAB से नया कोड बनाएँ।</string>
     <string name="ph_inv_cancelled">कोड रद्द हुआ। FAB (+) से नया बनाएँ।</string>
@@ -474,7 +474,7 @@
     <string name="rel_guest_left_hm">अतिथि — शेष %1$dघं %2$dमि</string>
     <string name="rel_guest_left_m">अतिथि — शेष %1$dमि</string>
     <string name="rel_role_guest">भूमिका: GUEST — अस्थायी (मेयाद समाप्ति पर अपने आप मिटता है)</string>
-    <string name="rel_role_family">भूमिका: FAMILY — स्थायी भरोसेमंद फ़ोन</string>
+    <string name="rel_role_family">रोल: FAMILY — विश्वसनीय फ़ोन (कभी भी हटाएँ)</string>
     <string name="rel_guest_over_note">अतिथि जुड़ाव समाप्त — अब नया सेशन शुरू नहीं होगा। नया Guest कोड दें।</string>
     <string name="btn_request_session">सेशन शुरू करें · अनुमति माँगेगा</string>
     <string name="rel_session_running">एक सेशन पहले से चल रहा है — पहले उसे समाप्त करें।</string>
@@ -482,7 +482,7 @@
     <string name="btn_remove">हटाएँ</string>
     <string name="ph_add_new_title">नया फ़ोन जोड़ें</string>
     <string name="ph_add_new_desc">इस फ़ोन को मदद चाहिए? कोड बनाकर दूसरे फ़ोन को दें।</string>
-    <string name="ph_family_code_title">Family कोड · स्थायी</string>
+    <string name="ph_family_code_title">Family कोड · विश्वसनीय</string>
     <string name="ph_family_code_desc">एक बार जुड़ने पर फिर कोड नहीं लगता — केवल परिवार के लिए</string>
     <string name="ph_guest_code_title">Guest कोड · २ घंटे</string>
     <string name="ph_guest_code_desc">बाहरी सहायक के लिए — मेयाद समाप्ति पर अपने आप मिटता है</string>
@@ -496,18 +496,18 @@
     <string name="rs_title">भूमिका सेटअप</string>
     <string name="rs_verifying">जोड़ा जा रहा है — सर्वर भूमिका जाँच रहा है…</string>
     <string name="rs_kind_guest">GUEST · २ घंटे का अस्थायी</string>
-    <string name="rs_kind_family">FAMILY · स्थायी</string>
+    <string name="rs_kind_family">FAMILY · विश्वसनीय</string>
     <string name="rs_added_ok">जुड़ गया ✓ — यह फ़ोन अब \"जुड़े फ़ोन\" सूची में दिखेगा; सेशन शुरू करने के लिए टैप करें।</string>
     <string name="rs_perm_note">हर सेशन से पहले ग्रहीता के फ़ोन पर लाइव अनुमति ज़रूरी है</string>
     <string name="rs_guest_note">२ घंटे बाद जुड़ाव अपने आप मिट जाएगा — Guest कभी Family नहीं बनता</string>
-    <string name="rs_family_note">स्थायी जुड़ाव — अगली बार कोड के बिना सेशन माँगा जा सकेगा</string>
+    <string name="rs_family_note">विश्वसनीय जुड़ाव — कभी भी हटाया जा सकता है; हर सत्र पहले अनुमति माँगता है</string>
     <string name="btn_ok">ठीक है</string>
     <string name="rs_check_code">कोड जाँचा जाएगा</string>
     <string name="rs_you_guest">यह कोड आपको GUEST बनाएगा</string>
     <string name="rs_you_family">यह कोड आपको FAMILY बनाएगा</string>
     <string name="rs_legacy_note">यह पुराने फ़ॉर्मैट का कोड है (रोल-चिह्न नहीं) — जुड़ने के बाद असली भूमिका दिखेगी।</string>
     <string name="rs_guest_desc">२ घंटे का अस्थायी जुड़ाव — मेयाद समाप्ति पर अपने आप मिटेगा; Guest कभी Family नहीं बनता।</string>
-    <string name="rs_family_desc">एक स्थायी भरोसेमंद जुड़ाव — एक बार जुड़ने पर फिर कोड नहीं लगेगा (निरस्त करने तक)।</string>
+    <string name="rs_family_desc">विश्वसनीय जुड़ाव — कभी भी हटाएँ, और हर सत्र पहले आपकी अनुमति लेता है।</string>
     <string name="rs_feat_request">सेशन-शुरू अनुरोध भेजे जा सकेंगे (जुड़े फ़ोन सूची से)</string>
     <string name="rs_feat_perm">हर सेशन में ग्रहीता के फ़ोन पर लाइव अनुमति लगेगी</string>
     <string name="rs_feat_autoend">सेशन निश्चित समय पर अपने आप समाप्त होते हैं</string>
@@ -565,7 +565,7 @@
     <string name="err_already_used">यह कोड पहले ही उपयोग या रद्द हो चुका है। नया माँगें।</string>
     <string name="err_expired">यह कोड समाप्त हो गया। ताज़ा ५-मिनट का कोड माँगें।</string>
     <string name="err_wrong_code">गलत कोड — हर अक्षर दूसरे फ़ोन से मिलाएँ।</string>
-    <string name="err_pair_family_exists">यह जोड़ा पहले से Family (स्थायी) के रूप में जुड़ा है — यहाँ Guest कोड की ज़रूरत नहीं।</string>
+    <string name="err_pair_family_exists">यह जोड़ी पहले से Family (विश्वसनीय) के रूप में जुड़ी है — Guest कोड की ज़रूरत नहीं।</string>
     <string name="err_pair_guest_exists">यह जोड़ा Guest के रूप में जुड़ा है। Family बनाने के लिए मदद-लेने वाले फ़ोन से Guest लिंक हटाकर (Remove) नया Family कोड दें।</string>
     <string name="err_generic">कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>
     <string name="err_quota">आज इस ऐप की उपयोग सीमा पूरी हो गई — रोज़ाना रीसेट (दोपहर के आसपास) के बाद सब फिर काम करेगा। कोई डेटा नहीं खोया है।</string>
@@ -773,7 +773,7 @@
     <string name="btn_return_session">सेशन पर जाएँ</string>
     <string name="fam_past_title">पुराने कनेक्शन</string>
     <string name="md_conn_title">कनेक्शन</string>
-    <string name="md_perm_link">स्थायी पारिवारिक कनेक्शन</string>
+    <string name="md_perm_link">विश्वसनीय पारिवारिक कनेक्शन</string>
     <string name="md_temp_link">अस्थायी गेस्ट कनेक्शन</string>
     <string name="md_revoked">रद्द किया गया</string>
     <string name="md_expired">समाप्त हो गया</string>
@@ -1113,4 +1113,39 @@
     <string name="trans_check_gps">लोकेशन अनुमति तैयार</string>
     <string name="trans_check_notif">साझा करते समय सिस्टम स्टेटस नोटिफ़िकेशन दिखता रहेगा</string>
     <string name="trans_incoming_sub">स्क्रीन देखने और रिमोट सहायता का अनुरोध</string>
+
+    <!-- Username privacy & unified device removal -->
+    <string name="set_private_email_note">निजी ईमेल: %1$s</string>
+    <string name="set_username_privacy_hint">अन्य उपयोगकर्ता केवल यह यूज़रनेम देखेंगे, आपका निजी ईमेल कभी नहीं।</string>
+    <string name="md_remove_device">डिवाइस हटाएँ</string>
+    <string name="md_remove_device_d">इस डिवाइस को डिस्कनेक्ट करें और सक्रिय सत्र बंद करें।</string>
+    <string name="md_remove_device_confirm_b">इससे दोनों फ़ोन से यह डिवाइस अलग हो जाएगा और कोई भी सक्रिय सत्र समाप्त हो जाएगा। नए QR कोड से फिर कभी भी जोड़ा जा सकता है।</string>
+
+    <!-- Find My Device emergency ring alerts -->
+    <string name="fmd_channel_name">डिवाइस खोजें अलर्ट</string>
+    <string name="fmd_channel_desc">जुड़े परिवार के सदस्यों द्वारा भेजे गए तेज़ आपातकालीन रिंग अलर्ट</string>
+    <string name="fmd_notif_title">फ़ोन बज रहा है</string>
+    <string name="fmd_notif_body">%1$s ने इस फ़ोन पर आपातकालीन रिंग बजाई है</string>
+    <string name="fmd_stop_btn">रिंग बंद करें</string>
+    <string name="fmd_stop_short">रोकें</string>
+    <string name="fmd_ring_btn">डिवाइस बजाएँ</string>
+    <string name="fmd_ring_desc">फ़ोन खोजने के लिए परिवार के फ़ोन पर तेज़ अलार्म बजाएँ</string>
+    <string name="fmd_ringing_target">%1$s बज रहा है…</string>
+    <string name="fmd_confirm_title">%1$s पर रिंग बजाएँ?</string>
+    <string name="fmd_confirm_body">दूसरे फ़ोन पर 2 मिनट तक तेज़ अलार्म बजेगा और वाइब्रेशन होगा। आपका यूज़रनेम और रोकने का बटन साफ़ दिखेगा।</string>
+    <string name="fmd_ring_now">अभी बजाएँ</string>
+    <string name="fmd_sent_notice">%1$s पर रिंग अलर्ट भेजा गया</string>
+    <string name="fmd_stopped_notice">रिंग बंद हो गई</string>
+    <string name="fmd_cooldown_error">दोबारा बजाने से पहले कुछ सेकंड प्रतीक्षा करें।</string>
+    <string name="fmd_qa_label">फ़ोन
+खोजें</string>
+    <string name="fmd_picker_title">परिवार का फ़ोन खोजें</string>
+    <string name="fmd_no_family_devices">आपातकालीन रिंग के लिए पहले किसी फ़ैमिली डिवाइस को जोड़ें।</string>
+    <string name="fmd_tap_to_ring">तेज़ रिंग के लिए टैप करें</string>
+    <string name="fmd_tap_to_stop">बज रहा है — रोकने के लिए टैप करें</string>
+    <string name="fmd_incoming_title">आपातकालीन रिंग अलर्ट</string>
+    <string name="fmd_incoming_body">%1$s इस फ़ोन को खोजने के लिए रिंग बजा रहे हैं।</string>
+    <string name="notif_ev_ring_sent">%1$s को रिंग किया गया</string>
+    <string name="notif_ev_ring_received">%1$s ने इस फ़ोन को रिंग किया</string>
+    <string name="notif_ev_ring_stopped">फ़ोन खोजने की रिंग रुकी</string>
 </resources>

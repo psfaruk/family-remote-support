@@ -470,8 +470,14 @@ fun LiveLocationDisclosureBanner(
                 (r.helperUid == uid && r.recipientUid == myUid) ||
                     (r.recipientUid == uid && r.helperUid == myUid)
             }
-            val email = rel?.let { r -> if (r.recipientUid == myUid) r.helperEmail else r.recipientEmail } ?: uid
-            Nicknames.displayName(context, rel?.id ?: "", email, email)
+            val email = rel?.let { r -> if (r.recipientUid == myUid) r.helperEmail else r.recipientEmail } ?: ""
+            Nicknames.displayName(
+                context,
+                rel?.id ?: "",
+                email,
+                context.getString(R.string.shell_member),
+                rel?.recipientDeviceModel,
+            )
         }.distinct().joinToString(", ")
     }
 

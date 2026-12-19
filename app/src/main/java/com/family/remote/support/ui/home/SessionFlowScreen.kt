@@ -194,7 +194,13 @@ fun SessionFlowScreen(
     }
 
     val helperName = session?.let {
-        Nicknames.displayName(context, it.relId, it.helperEmail, it.helperEmail)
+        Nicknames.displayName(
+            context,
+            it.relId,
+            it.helperEmail,
+            stringResource(R.string.shell_member),
+            it.recipientDeviceModel,
+        )
     } ?: stringResource(R.string.conn_partner_phone)
 
     when {
@@ -235,7 +241,7 @@ fun SessionFlowScreen(
             onOpenRoute = onOpenRoute,
         ) {
             FlowMessageBody(
-                icon = Icons.Filled.Call,
+                icon = AppIcons.Smartphone,
                 title = stringResource(R.string.sess_not_found),
                 body = stringResource(R.string.sess_not_found_h),
             ) {
@@ -511,7 +517,7 @@ private fun ConsentWindow(
             )
         }
         Text(
-            text = session.helperEmail +
+            text = helperName +
                 (if (session.recipientDeviceModel.isNotBlank()) {
                     " · " + session.recipientDeviceModel
                 } else {

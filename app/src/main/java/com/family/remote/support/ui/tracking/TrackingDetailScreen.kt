@@ -17,15 +17,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,10 +44,13 @@ import com.family.remote.support.MovementClassifier
 import com.family.remote.support.MovementKind
 import com.family.remote.support.Nicknames
 import com.family.remote.support.R
+import com.family.remote.support.REL_KIND_GUEST
+import com.family.remote.support.RingAlertException
 import com.family.remote.support.counterpartDeviceId
 import com.family.remote.support.describeFirestoreError
 import com.family.remote.support.locationFreshnessKind
 import com.family.remote.support.readReceivedLocationAuthorization
+import kotlinx.coroutines.launch
 import com.family.remote.support.ui.LocalBrandColors
 import com.family.remote.support.ui.components.AppIcons
 import com.family.remote.support.ui.components.ConnectionTone
@@ -85,13 +92,25 @@ fun TrackingDetailScreen(
     val context = LocalContext.current
     val brand = LocalBrandColors.current
     val locale = appLocale()
+    val scope = rememberCoroutineScope()
+    var confirmRing by rememberSaveable { mutableStateOf(false) }
+    var ringBusy by remember { mutableStateOf(false) }
+    var ringMsg by remember { mutableStateOf<String?>(null) }
+    var ringErr by remember { mutableStateOf<String?>(null) }
+    val activeOutgoingRing = ui.outgoingRings.firstOrNull { it.relId == relId }
 
     val rel = ui.rels.firstOrNull { it.id == relId }
     val isHelper = rel?.helperUid == user.uid
     val counterpart = rel?.let {
         if (isHelper) it.recipientEmail else it.helperEmail
     } ?: ""
-    val name = Nicknames.displayName(context, relId, counterpart, counterpart)
+    val name = Nicknames.displayName(
+        context,
+        relId,
+        counterpart,
+        stringResource(R.string.shell_member),
+        rel?.recipientDeviceModel,
+    )
 
     val trackedUid = rel?.let { if (isHelper) it.recipientUid else it.helperUid }
     var resolvedDeviceId by remember(trackedUid) { mutableStateOf<String?>(null) }
@@ -138,7 +157,7 @@ fun TrackingDetailScreen(
         if (rel == null) {
             WhiteCard {
                 EmptyState(
-                    icon = Icons.Filled.Phone,
+                    icon = AppIcons.Smartphone,
                     title = stringResource(R.string.fam_not_found),
                     body = stringResource(R.string.fam_not_found_h),
                 )
@@ -255,10 +274,12 @@ fun TrackingDetailScreen(
                             now = now,
                         )
                     }
-                    DetailRow(
-                        label = stringResource(R.string.auth_email),
-                        value = counterpart,
-                    )
+                    if (rel.recipientDeviceModel.isNotBlank()) {
+                        DetailRow(
+                            label = stringResource(R.string.sess_recipient),
+                            value = rel.recipientDeviceModel,
+                        )
+                    }
                 }
             }
 
@@ -396,6 +417,58 @@ fun TrackingDetailScreen(
                 )
             }
 
+            if (rel.status == "ACTIVE" && rel.guestLive && rel.kind != REL_KIND_GUEST) {
+                if (activeOutgoingRing != null) {
+                    SecondaryPillButton(
+                        text = stringResource(R.string.fmd_stop_btn),
+                        icon = AppIcons.BellRing,
+                        danger = true,
+                        enabled = !ringBusy,
+                        onClick = {
+                            scope.launch {
+                                ringBusy = true
+                                ringMsg = null
+                                ringErr = null
+                                val res = vm.stopRing(activeOutgoingRing.id)
+                                ringBusy = false
+                                if (res.isSuccess) {
+                                    ringMsg = context.getString(R.string.fmd_stopped_notice)
+                                } else {
+                                    ringErr = describeFirestoreError(
+                                        context,
+                                        res.exceptionOrNull() as? Exception ?: Exception("failed"),
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier.testTag("tracking_stop_ring_button"),
+                    )
+                } else {
+                    SecondaryPillButton(
+                        text = stringResource(R.string.fmd_ring_btn),
+                        icon = AppIcons.BellRing,
+                        danger = true,
+                        enabled = !ringBusy,
+                        onClick = { confirmRing = true },
+                        modifier = Modifier.testTag("tracking_ring_device_button"),
+                    )
+                }
+                if (ringMsg != null) {
+                    Text(
+                        text = ringMsg!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = brand.greenFg,
+                    )
+                }
+                if (ringErr != null) {
+                    Text(
+                        text = ringErr!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+
             if (histGranted == true) {
                 SecondaryPillButton(
                     text = stringResource(R.string.hist_open),
@@ -405,6 +478,59 @@ fun TrackingDetailScreen(
                 )
             }
         }
+    }
+
+    if (confirmRing && rel != null) {
+        AlertDialog(
+            onDismissRequest = { confirmRing = false },
+            icon = {
+                PastelCircleIcon(
+                    icon = AppIcons.BellRing,
+                    bgColor = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                )
+            },
+            title = { Text(stringResource(R.string.fmd_confirm_title, name)) },
+            text = { Text(stringResource(R.string.fmd_confirm_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmRing = false
+                        scope.launch {
+                            ringBusy = true
+                            ringMsg = null
+                            ringErr = null
+                            val res = vm.ringDevice(rel, name)
+                            ringBusy = false
+                            if (res.isSuccess) {
+                                ringMsg = context.getString(R.string.fmd_sent_notice, name)
+                            } else {
+                                val ex = res.exceptionOrNull()
+                                ringErr = if (ex is RingAlertException && ex.code == "cooldown") {
+                                    context.getString(R.string.fmd_cooldown_error)
+                                } else {
+                                    describeFirestoreError(context, ex as? Exception ?: Exception("failed"))
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("tracking_ring_confirm_button"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.fmd_ring_now),
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRing = false }) {
+                    Text(stringResource(R.string.set_cancel))
+                }
+            },
+        )
     }
 }
 

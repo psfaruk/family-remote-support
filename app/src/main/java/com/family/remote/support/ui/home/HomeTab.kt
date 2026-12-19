@@ -29,10 +29,12 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +44,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -118,6 +121,11 @@ fun HomeTab(
     val context = LocalContext.current
     val brand = LocalBrandColors.current
     val events by NotificationsLog.events.collectAsState()
+    val scope = rememberCoroutineScope()
+    var ringPickerOpen by rememberSaveable { mutableStateOf(false) }
+    var ringConfirmRelId by rememberSaveable { mutableStateOf<String?>(null) }
+    var ringBusy by remember { mutableStateOf(false) }
+    var ringFeedback by remember { mutableStateOf<String?>(null) }
 
     var perms by remember { mutableStateOf(readPermChecklist(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -163,9 +171,7 @@ fun HomeTab(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            val who = user.displayName?.takeIf { it.isNotBlank() }
-                ?: user.email?.substringBefore('@')
-                ?: stringResource(R.string.home_not_signed_in)
+            val who = com.family.remote.support.UserIdentity.myPublicName(context, user)
 
             // ── 1. Hero Card (frosted top banner + scenic hillside illustration) ──
             HomeHeroCard(who = who)
@@ -283,7 +289,7 @@ fun HomeTab(
                 fontWeight = FontWeight.Bold,
             )
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 QuickActionTile(
@@ -307,6 +313,16 @@ fun HomeTab(
                         .testTag("home_qa_assist"),
                 )
                 QuickActionTile(
+                    icon = AppIcons.BellRing,
+                    bg = MaterialTheme.colorScheme.errorContainer,
+                    fg = MaterialTheme.colorScheme.error,
+                    label = stringResource(R.string.fmd_qa_label),
+                    onClick = { ringPickerOpen = true },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("home_qa_find_device"),
+                )
+                QuickActionTile(
                     icon = Icons.Filled.Notifications,
                     bg = brand.amberBg,
                     fg = brand.amberFg,
@@ -315,6 +331,14 @@ fun HomeTab(
                     modifier = Modifier
                         .weight(1f)
                         .testTag("home_qa_notifications"),
+                )
+            }
+            if (ringFeedback != null) {
+                Text(
+                    text = ringFeedback!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }
 
@@ -333,6 +357,181 @@ fun HomeTab(
                 onOpenRoute = onOpenRoute,
             )
         }
+    }
+
+    if (ringPickerOpen) {
+        val familyRels = ui.rels.filter { it.status == "ACTIVE" && it.kind != REL_KIND_GUEST }
+        val fallbackName = stringResource(R.string.shell_member)
+        AlertDialog(
+            onDismissRequest = { ringPickerOpen = false },
+            icon = {
+                PastelCircleIcon(
+                    icon = AppIcons.BellRing,
+                    bgColor = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                )
+            },
+            title = { Text(stringResource(R.string.fmd_picker_title)) },
+            text = {
+                if (familyRels.isEmpty()) {
+                    Text(stringResource(R.string.fmd_no_family_devices))
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        familyRels.forEach { rel ->
+                            val counterpart = if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail
+                            val devName = Nicknames.displayName(
+                                context,
+                                rel.id,
+                                counterpart,
+                                fallbackName,
+                                rel.recipientDeviceModel,
+                            )
+                            val ringing = ui.outgoingRings.firstOrNull { it.relId == rel.id }
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (ringing != null) {
+                                    MaterialTheme.colorScheme.errorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable(enabled = !ringBusy) {
+                                        if (ringing != null) {
+                                            ringPickerOpen = false
+                                            scope.launch {
+                                                ringBusy = true
+                                                val res = vm.stopRing(ringing.id)
+                                                ringBusy = false
+                                                ringFeedback = if (res.isSuccess) {
+                                                    context.getString(R.string.fmd_stopped_notice)
+                                                } else {
+                                                    describeFirestoreError(
+                                                        context,
+                                                        res.exceptionOrNull() as? Exception ?: Exception("failed"),
+                                                    )
+                                                }
+                                            }
+                                        } else {
+                                            ringPickerOpen = false
+                                            ringConfirmRelId = rel.id
+                                        }
+                                    }
+                                    .testTag("fmd_pick_${rel.id}"),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 52.dp)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = if (ringing != null) AppIcons.BellRing else AppIcons.Smartphone,
+                                        contentDescription = null,
+                                        tint = if (ringing != null) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            brand.blueFg
+                                        },
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = devName,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                if (ringing != null) R.string.fmd_tap_to_stop else R.string.fmd_tap_to_ring,
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (ringing != null) {
+                                                MaterialTheme.colorScheme.error
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { ringPickerOpen = false }) {
+                    Text(stringResource(R.string.set_cancel))
+                }
+            },
+        )
+    }
+
+    val confirmRel = ringConfirmRelId?.let { id -> ui.rels.firstOrNull { it.id == id } }
+    if (confirmRel != null) {
+        val counterpart = if (confirmRel.helperUid == user.uid) confirmRel.recipientEmail else confirmRel.helperEmail
+        val devName = Nicknames.displayName(
+            context,
+            confirmRel.id,
+            counterpart,
+            stringResource(R.string.shell_member),
+            confirmRel.recipientDeviceModel,
+        )
+        AlertDialog(
+            onDismissRequest = { ringConfirmRelId = null },
+            icon = {
+                PastelCircleIcon(
+                    icon = AppIcons.BellRing,
+                    bgColor = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                )
+            },
+            title = { Text(stringResource(R.string.fmd_confirm_title, devName)) },
+            text = { Text(stringResource(R.string.fmd_confirm_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        ringConfirmRelId = null
+                        scope.launch {
+                            ringBusy = true
+                            val res = vm.ringDevice(confirmRel, devName)
+                            ringBusy = false
+                            ringFeedback = if (res.isSuccess) {
+                                context.getString(R.string.fmd_sent_notice, devName)
+                            } else {
+                                val ex = res.exceptionOrNull()
+                                if (ex is com.family.remote.support.RingAlertException && ex.code == "cooldown") {
+                                    context.getString(R.string.fmd_cooldown_error)
+                                } else {
+                                    describeFirestoreError(context, ex as? Exception ?: Exception("failed"))
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("home_ring_confirm_button"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.fmd_ring_now),
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { ringConfirmRelId = null }) {
+                    Text(stringResource(R.string.set_cancel))
+                }
+            },
+        )
     }
 }
 
@@ -494,7 +693,13 @@ private fun HomeDeviceCard(
     val context = LocalContext.current
     val brand = LocalBrandColors.current
     val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
-    val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
+    val name = Nicknames.displayName(
+        context,
+        rel.id,
+        counterpart,
+        stringResource(R.string.shell_member),
+        rel.recipientDeviceModel,
+    )
     val (tone, presenceLabel) = presenceMeta(presence, now)
     val dotColor = if (tone == PresenceKind.ONLINE) brand.onlineDot else brand.offlineDot
     val seenText = if (presence != null && presence.heartbeatAtMillis > 0L) {
@@ -596,18 +801,18 @@ private fun QuickActionTile(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = fg,
-                modifier = Modifier.size(26.dp),
+                modifier = Modifier.size(24.dp),
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -664,6 +869,7 @@ private fun RecentActivitySection(
         if (recentEvents.isNotEmpty()) {
             recentEvents.forEach { ev ->
                 val isLoc = ev.type.startsWith("sharing") || ev.type == "place_alert"
+                val isRing = ev.type.startsWith("ring_")
                 WhiteCard(
                     modifier = Modifier
                         .clip(RoundedCornerShape(18.dp))
@@ -677,9 +883,13 @@ private fun RecentActivitySection(
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                     ) {
                         PastelCircleIcon(
-                            icon = if (isLoc) Icons.Filled.LocationOn else Icons.Filled.CheckCircle,
-                            bgColor = brand.greenBg,
-                            iconTint = brand.greenFg,
+                            icon = when {
+                                isRing -> AppIcons.BellRing
+                                isLoc -> Icons.Filled.LocationOn
+                                else -> Icons.Filled.CheckCircle
+                            },
+                            bgColor = if (isRing) MaterialTheme.colorScheme.errorContainer else brand.greenBg,
+                            iconTint = if (isRing) MaterialTheme.colorScheme.error else brand.greenFg,
                             size = 40.dp,
                             iconSize = 20.dp,
                         )
@@ -783,8 +993,13 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    val helperName =
-        Nicknames.displayName(context, session.relId, session.helperEmail, session.helperEmail)
+    val helperName = Nicknames.displayName(
+        context,
+        session.relId,
+        session.helperEmail,
+        stringResource(R.string.shell_member),
+        session.recipientDeviceModel,
+    )
     val left = session.respondDeadlineMillis - now
 
     if (left < -2_000L) {
@@ -838,9 +1053,9 @@ private fun ConsentCard(session: SessionView, vm: HomeViewModel, onOpenRoute: (S
                     )
                     Text(
                         text = if (session.recipientDeviceModel.isNotBlank()) {
-                            stringResource(R.string.cons_from_device, session.helperEmail, session.recipientDeviceModel)
+                            stringResource(R.string.cons_from_device, helperName, session.recipientDeviceModel)
                         } else {
-                            session.helperEmail
+                            helperName
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -948,8 +1163,13 @@ private fun LiveHintCard(
 
     val isHelper = session.helperUid == myUid
     val counterpartEmail = if (isHelper) session.recipientEmail else session.helperEmail
-    val counterpartName =
-        Nicknames.displayName(context, session.relId, counterpartEmail, counterpartEmail)
+    val counterpartName = Nicknames.displayName(
+        context,
+        session.relId,
+        counterpartEmail,
+        stringResource(R.string.shell_member),
+        session.recipientDeviceModel,
+    )
     val left = session.sessionEndsAtMillis - now
     val engineState by ScreenShareEngine.state.collectAsState()
     val videoLive = engineState == ShareState.LIVE || engineState == ShareState.CONNECTING
@@ -1099,7 +1319,13 @@ private fun AwaitingCard(session: SessionView, vm: HomeViewModel) {
     var error by remember { mutableStateOf<String?>(null) }
 
     val recipientEmail = session.recipientEmail
-    val name = Nicknames.displayName(context, session.relId, recipientEmail, recipientEmail)
+    val name = Nicknames.displayName(
+        context,
+        session.relId,
+        recipientEmail,
+        stringResource(R.string.shell_member),
+        session.recipientDeviceModel,
+    )
     val left = session.respondDeadlineMillis - now
     if (left < -2_000L) {
         LaunchedEffect(session.id) { vm.expireIfStale(session) }
@@ -1189,7 +1415,13 @@ internal fun RelRow(
         remember { ServerClock.now() }
     }
     val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
-    val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
+    val name = Nicknames.displayName(
+        context,
+        rel.id,
+        counterpart,
+        stringResource(R.string.shell_member),
+        rel.recipientDeviceModel,
+    )
     val roleLabel = stringResource(
         if (rel.helperUid == myUid) R.string.rel_you_help else R.string.rel_helps_you
     )
@@ -1220,7 +1452,13 @@ internal fun OpenSessionRow(
     val locale = appLocale()
     val counterpartEmail =
         if (session.helperUid == myUid) session.recipientEmail else session.helperEmail
-    val name = Nicknames.displayName(context, session.relId, counterpartEmail, counterpartEmail)
+    val name = Nicknames.displayName(
+        context,
+        session.relId,
+        counterpartEmail,
+        stringResource(R.string.shell_member),
+        session.recipientDeviceModel,
+    )
     val isHelper = session.helperUid == myUid
     val now = if (session.status == "REQUESTED") tickingNow() else remember { ServerClock.now() }
 
@@ -1267,7 +1505,13 @@ internal fun FinishedSessionRow(
     val locale = appLocale()
     val counterpartEmail =
         if (session.helperUid == myUid) session.recipientEmail else session.helperEmail
-    val name = Nicknames.displayName(context, session.relId, counterpartEmail, counterpartEmail)
+    val name = Nicknames.displayName(
+        context,
+        session.relId,
+        counterpartEmail,
+        stringResource(R.string.shell_member),
+        session.recipientDeviceModel,
+    )
     val isHelper = session.helperUid == myUid
     val now = remember { ServerClock.now() }
     val resolvedAt =

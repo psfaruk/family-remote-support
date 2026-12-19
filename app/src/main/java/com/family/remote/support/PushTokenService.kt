@@ -87,6 +87,38 @@ class PushTokenService : FirebaseMessagingService() {
                     counterpartEmail = data["counterpartEmail"].orEmpty()
                 )
             }
+            // Remote Find My Device emergency ring trigger (active family links only).
+            "find_device_ring" -> {
+                val alertId = data["alertId"] ?: return
+                val expiresAt = data["expiresAtMillis"]?.toLongOrNull()
+                    ?: (ServerClock.now() + RING_MAX_DURATION_MILLIS)
+                if (expiresAt <= ServerClock.now()) return
+                val senderName = UserIdentity.sanitizeCounterpart(
+                    raw = data["senderName"].orEmpty(),
+                    fallback = getString(R.string.shell_member),
+                )
+                FindMyDeviceService.startRinging(
+                    context = applicationContext,
+                    alertId = alertId,
+                    relId = data["relId"],
+                    senderName = senderName,
+                    expiresAtMillis = expiresAt,
+                )
+                NotificationsLog.recordAt(
+                    applicationContext,
+                    "ring_received",
+                    System.currentTimeMillis(),
+                    senderName,
+                    data["relId"] ?: alertId,
+                )
+            }
+            "find_device_ring_stop" -> {
+                FindMyDeviceService.stopRinging(
+                    context = applicationContext,
+                    alertId = data["alertId"],
+                    notifyServer = false,
+                )
+            }
             else -> {
                 // Unknown/absent type: no fabricated behaviour — the FCM SDK
                 // still auto-displays any NOTIFICATION message itself.

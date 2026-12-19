@@ -139,15 +139,13 @@ private const val STALE_CLEANUP_ROUNDS = 4
  * touch control are symmetric by construction downstream. Guest links
  * stay one-way (the guest is by definition the outsider who helps).
  */
-suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionView {
+suspend fun requestSession(
+    user: FirebaseUser,
+    rel: RelationshipView,
+    publicName: String? = null,
+): SessionView {
     val db = Fb.db
     // ---------- clock (v0.56.0 §103) ----------
-    // Every time comparison below (stale cleanup + the deadline write) must
-    // run on SERVER time. At process start the offset may still be the raw
-    // device clock — a 5–10-min-slow phone then wrote a deadline outside the
-    // rules' server window (PERMISSION_DENIED on the ask itself) and saw
-    // long-dead asks as "still waiting" forever. The ping is two bounded
-    // round-trips, once per process, best effort.
     syncServerClockBestEffort(user.uid)
     // ---------- direction (v0.54.0 §101 — both-ways family) ----------
     val reverse = user.uid == rel.recipientUid && user.uid != rel.helperUid
@@ -165,7 +163,15 @@ suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionVi
             code = "guest_one_way"
         )
     }
-    val counterpartEmail = if (reverse) rel.helperEmail else rel.recipientEmail
+    val rawCounterpart = if (reverse) rel.helperEmail else rel.recipientEmail
+    val counterpartEmail = UserIdentity.sanitizeCounterpart(
+        rawCounterpart,
+        rel.recipientDeviceModel,
+        "Member",
+    )
+    val myPublicName = publicName?.trim()?.takeIf { it.isNotEmpty() && !it.contains('@') }
+        ?: user.displayName?.trim()?.takeIf { it.isNotEmpty() && !it.contains('@') }
+        ?: UserIdentity.sanitizeCounterpart(null, null, "Member")
     // ---------- duplicate-check: one open session per pair ----------
     // Each query MUST constrain helperUid or recipientUid to the caller: the
     // security rules can only prove `list` permission for queries that pin
@@ -282,7 +288,7 @@ suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionVi
     // RELATIONSHIP's helper — every engine/UI surface reads the SESSION's
     // roles, so share/control simply point the other way.
     val sessRecipientUid = if (reverse) rel.helperUid else rel.recipientUid
-    val sessRecipientEmail = if (reverse) rel.helperEmail else rel.recipientEmail
+    val sessRecipientEmail = counterpartEmail
     // A reverse ask cannot take the model from the rel doc (that field is
     // the pairing-recipient's phone) — best-effort read of the
     // counterpart's live presence doc instead; any failure degrades
@@ -295,7 +301,7 @@ suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionVi
         mapOf(
             "relId" to rel.id,
             "helperUid" to user.uid,
-            "helperEmail" to (user.email ?: ""),
+            "helperEmail" to myPublicName,
             "recipientUid" to sessRecipientUid,
             "recipientEmail" to sessRecipientEmail,
             "recipientDeviceModel" to sessRecipientModel,
@@ -315,7 +321,7 @@ suspend fun requestSession(user: FirebaseUser, rel: RelationshipView): SessionVi
         id = ref.id,
         relId = rel.id,
         helperUid = user.uid,
-        helperEmail = user.email ?: "",
+        helperEmail = myPublicName,
         recipientUid = sessRecipientUid,
         recipientEmail = sessRecipientEmail,
         recipientDeviceModel = sessRecipientModel,

@@ -138,7 +138,13 @@ fun HistoryScreen(
     val name = if (isOwnRoute) {
         stringResource(R.string.hist_own_name)
     } else {
-        Nicknames.displayName(context, relId, counterpart, counterpart)
+        Nicknames.displayName(
+            context,
+            relId,
+            counterpart,
+            stringResource(R.string.shell_member),
+            rel?.recipientDeviceModel,
+        )
     }
 
     var dayOffset by rememberSaveable { mutableIntStateOf(0) }

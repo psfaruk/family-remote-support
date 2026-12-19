@@ -294,7 +294,7 @@
     <string name="qr_scan_permission_text">يلزم الكاميرا لمسح رمز QR. إن كنت تفضل ذلك، عد للخلف واكتب الرمز بدلاً من ذلك.</string>
     <string name="qr_scan_permission_btn">اسمح بالكاميرا</string>
     <string name="qr_scan_close_btn">أغلق الكاميرا</string>
-    <string name="qr_badge_family">عائلة · دائم</string>
+    <string name="qr_badge_family">عائلة · موثوق</string>
     <string name="qr_badge_guest">ضيف · ساعتان</string>
     <string name="pw_guide_title">كيفية تشغيل Remote assist</string>
     <string name="pw_guide_intro">اتبع الخطوات الثلاث التالية تمامًا — تحتاج إلى ذلك مرة واحدة فقط في العمر:</string>
@@ -452,7 +452,7 @@
     <string name="ph_btn_import">استيراد رمز · أنشئ رمزًا</string>
     <string name="ph_role_hint">للمساعدة، أعطِ المستقبل رمزك/QR — ولطلب المساعدة، أنشئ رمز Family/Guest خاصًا بك.</string>
     <string name="ph_guest_running">رمز الضيف نشط — مؤقت لمدة ساعتين</string>
-    <string name="ph_family_running">رمز العائلة نشط — دائم</string>
+    <string name="ph_family_running">رمز العائلة نشط — رابط موثوق</string>
     <string name="cd_more">مزيد من الإجراءات</string>
     <string name="btn_copy">نسخ الرمز</string>
     <string name="btn_save_qr">حفظ QR</string>
@@ -463,7 +463,7 @@
     <string name="ph_status_paired">مقترن</string>
     <string name="ph_claimed_prefix">تم ربط %1$s ✓ — </string>
     <string name="ph_kind_guest_short">Guest · ربط مؤقت لمدة ساعتين</string>
-    <string name="ph_kind_family_short">Family · ربط دائم</string>
+    <string name="ph_kind_family_short">عائلة · ربط موثوق</string>
     <string name="btn_cancel_code">إلغاء الرمز</string>
     <string name="ph_inv_paired">تم الإقران ✓ مع %1$s — أنشئ رمزًا جديدًا من زر (+) عند الحاجة.</string>
     <string name="ph_inv_cancelled">أُلغي الرمز. أنشئ رمزًا جديدًا من زر (+).</string>
@@ -474,7 +474,7 @@
     <string name="rel_guest_left_hm">ضيف — متبقٍ %1$dس %2$dد</string>
     <string name="rel_guest_left_m">ضيف — متبقٍ %1$dد</string>
     <string name="rel_role_guest">الدور: GUEST — مؤقت (يُحذف تلقائيًا عند انتهاء المدة)</string>
-    <string name="rel_role_family">الدور: FAMILY — هاتف موثوق دائم</string>
+    <string name="rel_role_family">الدور: FAMILY — هاتف موثوق (قابل للإزالة دائمًا)</string>
     <string name="rel_guest_over_note">انتهت صلاحية ربط الضيف — لا يمكن بدء جلسات جديدة. أصدر رمز ضيف جديدًا.</string>
     <string name="btn_request_session">ابدأ جلسة · سيطلب موافقة</string>
     <string name="rel_session_running">توجد جلسة جارية بالفعل — أنهِها أولًا.</string>
@@ -482,7 +482,7 @@
     <string name="btn_remove">إزالة</string>
     <string name="ph_add_new_title">اربط هاتفًا جديدًا</string>
     <string name="ph_add_new_desc">يحتاج هذا الهاتف مساعدة؟ أنشئ رمزًا وأعطه للهاتف الآخر.</string>
-    <string name="ph_family_code_title">رمز Family · دائم</string>
+    <string name="ph_family_code_title">رمز العائلة · موثوق</string>
     <string name="ph_family_code_desc">بعد الربط مرة واحدة لا يلزم رمز مرة أخرى — للعائلة فقط</string>
     <string name="ph_guest_code_title">رمز الضيف · ساعتان</string>
     <string name="ph_guest_code_desc">لمساعد خارجي — يُحذف تلقائيًا عند انتهاء المدة</string>
@@ -496,18 +496,18 @@
     <string name="rs_title">إعداد الدور</string>
     <string name="rs_verifying">جارٍ الربط — يتحقق الخادم من الدور…</string>
     <string name="rs_kind_guest">GUEST · مؤقت لمدة ساعتين</string>
-    <string name="rs_kind_family">FAMILY · دائم</string>
+    <string name="rs_kind_family">FAMILY · موثوق</string>
     <string name="rs_added_ok">تم الربط ✓ — سيظهر هذا الهاتف الآن في قائمة «الهواتف المرتبطة»؛ انقر عليه لبدء جلسة.</string>
     <string name="rs_perm_note">قبل كل جلسة، مطلوب موافقة مباشرة على هاتف المستقبل</string>
     <string name="rs_guest_note">بعد ساعتين يُحذف الربط تلقائيًا — الضيف لا يصبح Family أبدًا</string>
-    <string name="rs_family_note">ربط دائم — في المرة القادمة يمكن طلب جلسات دون رمز</string>
+    <string name="rs_family_note">رابط موثوق — يمكن إزالته في أي وقت وكل جلسة تطلب الإذن أولًا</string>
     <string name="btn_ok">حسنًا</string>
     <string name="rs_check_code">سيتم التحقق من الرمز</string>
     <string name="rs_you_guest">سيجعلك هذا الرمز GUEST</string>
     <string name="rs_you_family">سيجعلك هذا الرمز FAMILY</string>
     <string name="rs_legacy_note">هذا رمز بالصيغة القديمة (بدون شعار دور) — سيظهر الدور الفعلي بعد الربط.</string>
     <string name="rs_guest_desc">ربط مؤقت لمدة ساعتين — يُحذف تلقائيًا عند انتهاء المدة؛ الضيف لا يصبح Family أبدًا.</string>
-    <string name="rs_family_desc">ربط موثوق دائم — بعد الربط مرة واحدة لا يلزم رمز مرة أخرى (حتى الإبطال).</string>
+    <string name="rs_family_desc">رابط موثوق يمكن إزالته في أي وقت، وكل جلسة تطلب موافقتك أولًا.</string>
     <string name="rs_feat_request">يمكن إرسال طلبات بدء الجلسة (من قائمة الهواتف المرتبطة)</string>
     <string name="rs_feat_perm">كل جلسة تتطلب موافقة مباشرة على هاتف المستقبل</string>
     <string name="rs_feat_autoend">تنتهي الجلسات تلقائيًا بعد وقت محدد</string>
@@ -565,7 +565,7 @@
     <string name="err_already_used">تم استخدام هذا الرمز مسبقًا أو إلغاؤه. اطلب رمزًا جديدًا.</string>
     <string name="err_expired">انتهت صلاحية هذا الرمز. اطلب رمزًا جديدًا لمدة ٥ دقائق.</string>
     <string name="err_wrong_code">رمز خاطئ — قارن كل حرف مع الهاتف الآخر.</string>
-    <string name="err_pair_family_exists">هذا الزوج مرتبط بالفعل كـ Family (دائم) — لا حاجة لرمز ضيف هنا.</string>
+    <string name="err_pair_family_exists">هذا الجهاز مرتبط بالفعل كـ Family (موثوق) — لا حاجة لرمز ضيف.</string>
     <string name="err_pair_guest_exists">هذا الزوج مرتبط كضيف. لتحويله إلى Family، أزل ربط الضيف من هاتف المتلقي وأصدر رمز Family جديدًا.</string>
     <string name="err_generic">حدث خطأ ما. حاول مجدداً.</string>
     <string name="err_quota">انتهى حد الاستخدام اليومي لهذا التطبيق — سيعود كل شيء للعمل بعد إعادة التعيين اليومية (حوالي الظهر). لم تُفقد أي بيانات.</string>
@@ -773,7 +773,7 @@
     <string name="btn_return_session">الانتقال إلى الجلسة</string>
     <string name="fam_past_title">اتصالات سابقة</string>
     <string name="md_conn_title">الاتصال</string>
-    <string name="md_perm_link">اتصال عائلي دائم</string>
+    <string name="md_perm_link">اتصال عائلي موثوق</string>
     <string name="md_temp_link">اتصال ضيف مؤقت</string>
     <string name="md_revoked">ملغى</string>
     <string name="md_expired">منتهي الصلاحية</string>
@@ -1113,4 +1113,39 @@
     <string name="trans_check_gps">إذن الموقع جاهز</string>
     <string name="trans_check_notif">يبقى إشعار الحالة مرئياً أثناء المشاركة</string>
     <string name="trans_incoming_sub">طلب عرض الشاشة والدعم عن بُعد</string>
+
+    <!-- Username privacy & unified device removal -->
+    <string name="set_private_email_note">البريد الخاص: %1$s</string>
+    <string name="set_username_privacy_hint">يرى المستخدمون الآخرون اسم المستخدم هذا فقط، وليس بريدك الشخصي.</string>
+    <string name="md_remove_device">إزالة الجهاز</string>
+    <string name="md_remove_device_d">فصل هذا الجهاز وإنهاء أي جلسة نشطة.</string>
+    <string name="md_remove_device_confirm_b">سيؤدي هذا إلى فصل الجهاز من كلا الهاتفين وإنهاء أي جلسة نشطة. يمكنك إعادة الربط لاحقًا برمز QR جديد.</string>
+
+    <!-- Find My Device emergency ring alerts -->
+    <string name="fmd_channel_name">تنبيهات العثور على الجهاز</string>
+    <string name="fmd_channel_desc">تنبيهات رنين طارئة عالية الصوت من أفراد العائلة المرتبطين</string>
+    <string name="fmd_notif_title">الهاتف يرن الآن</string>
+    <string name="fmd_notif_body">أرسل %1$s رنينًا طارئًا إلى هذا الهاتف</string>
+    <string name="fmd_stop_btn">إيقاف الرنين</string>
+    <string name="fmd_stop_short">إيقاف</string>
+    <string name="fmd_ring_btn">رنين الجهاز</string>
+    <string name="fmd_ring_desc">تشغيل صوت منبه مرتفع على هاتف العائلة للمساعدة في العثور عليه</string>
+    <string name="fmd_ringing_target">جارٍ الرنين على %1$s…</string>
+    <string name="fmd_confirm_title">رنين %1$s؟</string>
+    <string name="fmd_confirm_body">سيصدر صوت منبه مرتفع ويهتز الهاتف الآخر لمدة تصل إلى دقيقتين. سيظهر اسم المستخدم الخاص بك وزر إيقاف واضح.</string>
+    <string name="fmd_ring_now">رن الآن</string>
+    <string name="fmd_sent_notice">تم إرسال تنبيه الرنين إلى %1$s</string>
+    <string name="fmd_stopped_notice">تم إيقاف الرنين</string>
+    <string name="fmd_cooldown_error">انتظر بضع ثوانٍ قبل الرنين مرة أخرى.</string>
+    <string name="fmd_qa_label">العثور
+الهاتف</string>
+    <string name="fmd_picker_title">العثور على هاتف العائلة</string>
+    <string name="fmd_no_family_devices">اربط جهاز عائليًا أولًا لاستخدام الرنين الطارئ.</string>
+    <string name="fmd_tap_to_ring">اضغط للرنين بصوت عالٍ</string>
+    <string name="fmd_tap_to_stop">يرن الآن — اضغط للإيقاف</string>
+    <string name="fmd_incoming_title">تنبيه رنين طارئ</string>
+    <string name="fmd_incoming_body">يقوم %1$s برن هذا الهاتف للعثور عليه.</string>
+    <string name="notif_ev_ring_sent">تم رن %1$s</string>
+    <string name="notif_ev_ring_received">رن %1$s هذا الهاتف</string>
+    <string name="notif_ev_ring_stopped">تم إيقاف رنين العثور على الهاتف</string>
 </resources>

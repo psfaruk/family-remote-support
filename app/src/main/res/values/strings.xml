@@ -327,7 +327,7 @@
     <string name="qr_scan_permission_text">The camera is needed to scan a QR code. If you prefer, go back and type the code instead.</string>
     <string name="qr_scan_permission_btn">Allow camera</string>
     <string name="qr_scan_close_btn">Close camera</string>
-    <string name="qr_badge_family">Family · permanent</string>
+    <string name="qr_badge_family">Family · trusted</string>
     <string name="qr_badge_guest">Guest · 2 hours</string>
     <string name="pw_guide_title">How to turn on Remote assist</string>
     <string name="pw_guide_intro">Follow the 3 steps below exactly — you only ever need to do this once:</string>
@@ -487,7 +487,7 @@
     <string name="ph_btn_import">Import code · create new</string>
     <string name="ph_role_hint">To help, give the recipient your code/QR — to ask for help, create your own Family/Guest code.</string>
     <string name="ph_guest_running">Guest code live — 2-hour temporary</string>
-    <string name="ph_family_running">Family code live — permanent</string>
+    <string name="ph_family_running">Family code live — trusted link</string>
     <string name="cd_more">More actions</string>
     <string name="btn_copy">Copy code</string>
     <string name="btn_save_qr">Save QR</string>
@@ -498,7 +498,7 @@
     <string name="ph_status_paired">Paired</string>
     <string name="ph_claimed_prefix">%1$s linked ✓ — </string>
     <string name="ph_kind_guest_short">Guest · 2-hour temporary link</string>
-    <string name="ph_kind_family_short">Family · permanent link</string>
+    <string name="ph_kind_family_short">Family · trusted link</string>
     <string name="btn_cancel_code">Cancel code</string>
     <string name="ph_inv_paired">Paired ✓ with %1$s — create a new code from the FAB if needed.</string>
     <string name="ph_inv_cancelled">Code cancelled. Create a new one from the FAB (+).</string>
@@ -509,7 +509,7 @@
     <string name="rel_guest_left_hm">Guest — %1$dh %2$dm left</string>
     <string name="rel_guest_left_m">Guest — %1$dm left</string>
     <string name="rel_role_guest">Role: GUEST — temporary (removes itself when time is up)</string>
-    <string name="rel_role_family">Role: FAMILY — permanent trusted phone</string>
+    <string name="rel_role_family">Role: FAMILY — trusted phone (removable anytime)</string>
     <string name="rel_guest_over_note">Guest link expired — no more sessions can start. Issue a new Guest code.</string>
     <string name="btn_request_session">Start session · will ask approval</string>
     <string name="rel_session_running">A session is already running — end it first.</string>
@@ -517,12 +517,12 @@
     <string name="btn_remove">Remove</string>
     <string name="ph_add_new_title">Link a new phone</string>
     <string name="ph_add_new_desc">This phone needs help? Create a code and give it to the other phone.</string>
-    <string name="ph_family_code_title">Family code · permanent</string>
+    <string name="ph_family_code_title">Family code · trusted</string>
     <string name="ph_family_code_desc">Once linked, no code needed again — family only</string>
     <string name="ph_guest_code_title">Guest code · 2 hours</string>
     <string name="ph_guest_code_desc">For an outside helper — removes itself when time is up</string>
     <string name="ph_give_code_hint">Going to help on another phone? Give them this code</string>
-    <string name="ph_badge_legend">The badge in the QR center shows the role — 👪 Family (permanent) · ⏳ Guest (2 hours). A role confirmation appears right after scanning.</string>
+    <string name="ph_badge_legend">The badge in the QR center shows the role — Family (trusted, removable anytime) · Guest (2 hours). A role confirmation appears right after scanning.</string>
     <string name="ph_code_label">Pairing code</string>
     <string name="btn_scan_short">Scan</string>
     <string name="btn_import_code">Enter code</string>
@@ -531,18 +531,18 @@
     <string name="rs_title">Role setup</string>
     <string name="rs_verifying">Linking — the server is verifying the role…</string>
     <string name="rs_kind_guest">GUEST · 2-hour temporary</string>
-    <string name="rs_kind_family">FAMILY · permanent</string>
+    <string name="rs_kind_family">FAMILY · trusted</string>
     <string name="rs_added_ok">Linked ✓ — this phone now appears in the \"Linked phones\" list; tap it to start a session.</string>
     <string name="rs_perm_note">Before every session, live approval is required on the recipient\'s phone</string>
     <string name="rs_guest_note">After 2 hours the link removes itself — a Guest never becomes Family</string>
-    <string name="rs_family_note">Permanent link — next time, sessions can be requested without a code</string>
+    <string name="rs_family_note">Trusted link — remove anytime; each session still asks permission first</string>
     <string name="btn_ok">OK</string>
     <string name="rs_check_code">The code will be verified</string>
     <string name="rs_you_guest">This code will make you GUEST</string>
     <string name="rs_you_family">This code will make you FAMILY</string>
     <string name="rs_legacy_note">This is an old-format code (no role badge) — the actual role will show after linking.</string>
     <string name="rs_guest_desc">A 2-hour temporary link — removes itself when time is up; a Guest never becomes Family.</string>
-    <string name="rs_family_desc">A permanent trusted link — once linked, no code needed again (until revoked).</string>
+    <string name="rs_family_desc">A trusted link — you can remove it anytime, and every session asks first.</string>
     <string name="rs_feat_request">Session-start requests can be sent (from the linked-phones list)</string>
     <string name="rs_feat_perm">Every session requires live approval on the recipient\'s phone</string>
     <string name="rs_feat_autoend">Sessions end by themselves after a set time</string>
@@ -556,10 +556,10 @@
     <string name="sk_back">Back</string>
     <string name="sk_home">Home</string>
     <string name="sk_recents">Recents</string>
-    <string name="sk_type">Type text</string>
-    <string name="sk_small">Small view</string>
-    <string name="sk_full">Full screen</string>
-    <string name="sk_stop">Stop watching</string>
+    <string name="sk_type">Type</string>
+    <string name="sk_small">Small</string>
+    <string name="sk_full">Full</string>
+    <string name="sk_stop">Stop</string>
     <string name="cd_show_keys">Show keys</string>
     <string name="cd_hide_keys">Hide keys</string>
     <string name="sk_touch_hint">With touch on, Back · Home · Recents will work</string>
@@ -600,7 +600,7 @@
     <string name="err_already_used">This code was already used or cancelled. Ask for a new one.</string>
     <string name="err_expired">This code has expired. Ask for a fresh 5-minute code.</string>
     <string name="err_wrong_code">Wrong code — compare every character with the other phone.</string>
-    <string name="err_pair_family_exists">This pair is already linked as Family (permanent) — no guest code needed here.</string>
+    <string name="err_pair_family_exists">This pair is already linked as Family (trusted) — no guest code needed here.</string>
     <string name="err_pair_guest_exists">This pair is linked as a Guest. To make it Family, remove the Guest link from the help-receiving phone and issue a new Family code.</string>
     <string name="err_generic">Something went wrong. Please try again.</string>
     <string name="err_quota">Today\'s usage limit for this app is used up — everything will work again after the daily reset (around midday). No data is lost.</string>
@@ -883,7 +883,7 @@
 
     <!-- Member detail (md_*) -->
     <string name="md_conn_title">Connection</string>
-    <string name="md_perm_link">Permanent family link</string>
+    <string name="md_perm_link">Trusted family link</string>
     <string name="md_temp_link">Temporary guest link</string>
     <string name="md_revoked">Revoked</string>
     <string name="md_expired">Expired</string>
@@ -1183,4 +1183,39 @@
     <string name="trans_check_gps">Location permission ready</string>
     <string name="trans_check_notif">System status notification stays visible while sharing</string>
     <string name="trans_incoming_sub">Screen view &amp; remote support request</string>
+
+    <!-- Username privacy & unified device removal -->
+    <string name="set_private_email_note">Private email: %1$s</string>
+    <string name="set_username_privacy_hint">Other users only see this username, never your personal email.</string>
+    <string name="md_remove_device">Remove device</string>
+    <string name="md_remove_device_d">Disconnect this device and end any active session.</string>
+    <string name="md_remove_device_confirm_b">This disconnects the device from both phones and ends any active session. You can connect again anytime with a new QR code.</string>
+
+    <!-- Find My Device emergency ring alerts -->
+    <string name="fmd_channel_name">Find My Device alerts</string>
+    <string name="fmd_channel_desc">Loud emergency ring alerts triggered by connected family members</string>
+    <string name="fmd_notif_title">Find My Device is ringing</string>
+    <string name="fmd_notif_body">%1$s triggered an emergency ring on this phone</string>
+    <string name="fmd_stop_btn">Stop ringing</string>
+    <string name="fmd_stop_short">Stop</string>
+    <string name="fmd_ring_btn">Ring device</string>
+    <string name="fmd_ring_desc">Play a loud alarm sound on this family phone to help locate it</string>
+    <string name="fmd_ringing_target">Ringing %1$s…</string>
+    <string name="fmd_confirm_title">Ring %1$s?</string>
+    <string name="fmd_confirm_body">This plays a loud alarm and vibrates the other family phone for up to 2 minutes (even if muted, when allowed by Android). They will see your username and a Stop button.</string>
+    <string name="fmd_ring_now">Ring now</string>
+    <string name="fmd_sent_notice">Ring alert sent to %1$s</string>
+    <string name="fmd_stopped_notice">Ring alert stopped</string>
+    <string name="fmd_cooldown_error">Please wait a few seconds before ringing again.</string>
+    <string name="fmd_qa_label">Find
+Phone</string>
+    <string name="fmd_picker_title">Find a family phone</string>
+    <string name="fmd_no_family_devices">Connect a family device first to use emergency ring alerts.</string>
+    <string name="fmd_tap_to_ring">Tap to ring loudly</string>
+    <string name="fmd_tap_to_stop">Ringing now — tap to stop</string>
+    <string name="fmd_incoming_title">Emergency ring alert</string>
+    <string name="fmd_incoming_body">%1$s is ringing this phone to help locate it.</string>
+    <string name="notif_ev_ring_sent">Rang %1$s</string>
+    <string name="notif_ev_ring_received">%1$s rang this phone</string>
+    <string name="notif_ev_ring_stopped">Find My Device ring stopped</string>
 </resources>

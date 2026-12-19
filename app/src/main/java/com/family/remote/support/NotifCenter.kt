@@ -62,7 +62,8 @@ fun notifCategoryOf(type: String): NotifCategory? = when (type) {
         "presence_online", "presence_offline" -> NotifCategory.CONNECTION
     "session_denied", "session_cancelled",
         "family_revoked", "guest_removed", "rel_revoked",
-        "guest_expiring_soon", "guest_expired" -> NotifCategory.SECURITY
+        "guest_expiring_soon", "guest_expired",
+        "ring_sent", "ring_received", "ring_stopped" -> NotifCategory.SECURITY
     "sharing_started", "sharing_stopped", "place_alert",
         "sharing_perm_lost" -> NotifCategory.LOCATION
     else -> null
@@ -138,7 +139,8 @@ fun notifRouteFor(type: String, arg2: String?): String = when (type) {
     "pairing_invited", "pairing_approved",
         "family_revoked", "guest_removed", "rel_revoked",
         "guest_expiring_soon", "guest_expired",
-        "presence_online", "presence_offline" ->
+        "presence_online", "presence_offline",
+        "ring_sent", "ring_received", "ring_stopped" ->
         if (arg2.isNullOrBlank()) {
             AppRoutes.FAMILY
         } else {

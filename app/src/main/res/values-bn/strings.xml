@@ -299,7 +299,7 @@
     <string name="qr_scan_permission_text">QR স্ক্যান করতে ক্যামেরা লাগবে। না চাইলে পেছনে গিয়ে কোডটি টাইপ করেও যুক্ত হওয়া যায়।</string>
     <string name="qr_scan_permission_btn">ক্যামেরার অনুমতি দিন</string>
     <string name="qr_scan_close_btn">ক্যামেরা বন্ধ করুন</string>
-    <string name="qr_badge_family">Family · স্থায়ী</string>
+    <string name="qr_badge_family">Family · বিশ্বস্ত</string>
     <string name="qr_badge_guest">Guest · ২ ঘণ্টা</string>
     <string name="pw_guide_title">Remote assist চালু করার নিয়ম</string>
     <string name="pw_guide_intro">নিচের ৩টা ধাপ হুবহু করুন — জীবনে একবারই লাগবে:</string>
@@ -459,7 +459,7 @@
     <string name="ph_btn_import">কোড ইমপোর্ট · নতুন কোড বানান</string>
     <string name="ph_role_hint">সাহায্য করতে চাইলে গ্রহীতার কোড/QR দিন — সাহায্য চাইতে চাইলে নিজের Family/Guest কোড বানিয়ে দিন।</string>
     <string name="ph_guest_running">Guest কোড চলছে — ২ ঘণ্টার সাময়িক</string>
-    <string name="ph_family_running">Family কোড চলছে — স্থায়ী</string>
+    <string name="ph_family_running">Family কোড চলছে — বিশ্বস্ত সংযোগ</string>
     <string name="cd_more">আরও অ্যাকশন</string>
     <string name="btn_copy">কোড কপি</string>
     <string name="btn_save_qr">QR সেভ</string>
@@ -470,7 +470,7 @@
     <string name="ph_status_paired">যুক্ত</string>
     <string name="ph_claimed_prefix">%1$s যুক্ত হয়েছে ✓ — </string>
     <string name="ph_kind_guest_short">Guest · ২ ঘণ্টার সাময়িক যুক্তি</string>
-    <string name="ph_kind_family_short">Family · স্থায়ী যুক্তি</string>
+    <string name="ph_kind_family_short">Family · বিশ্বস্ত সংযোগ</string>
     <string name="btn_cancel_code">কোড বাতিল</string>
     <string name="ph_inv_paired">যুক্ত ✓ %1$s-এর সাথে — দরকার হলে FAB থেকে নতুন কোড বানান।</string>
     <string name="ph_inv_cancelled">কোড বাতিল হয়েছে। FAB (+) থেকে নতুন কোড বানান।</string>
@@ -481,7 +481,7 @@
     <string name="rel_guest_left_hm">Guest — বাকি %1$dঘ %2$dমি</string>
     <string name="rel_guest_left_m">Guest — বাকি %1$dমি</string>
     <string name="rel_role_guest">রোল: GUEST — সাময়িক (মেয়াদ শেষে নিজেই মুছে যায়)</string>
-    <string name="rel_role_family">রোল: FAMILY — স্থায়ী বিশ্বস্ত ফোন</string>
+    <string name="rel_role_family">রোল: FAMILY — বিশ্বস্ত ফোন (যেকোনো সময় সরানো যাবে)</string>
     <string name="rel_guest_over_note">Guest মেয়াদ শেষ — আর সেশন শুরু করা যাবে না। নতুন Guest কোড দিন।</string>
     <string name="btn_request_session">সেশন শুরু করুন · অনুমতি চাইবে</string>
     <string name="rel_session_running">একটি সেশন ইতিমধ্যে চলছে — আগে সেটি শেষ করুন।</string>
@@ -489,12 +489,12 @@
     <string name="btn_remove">Remove · সরান</string>
     <string name="ph_add_new_title">নতুন ফোন যুক্ত করুন</string>
     <string name="ph_add_new_desc">এই ফোনে সাহায্য দরকার? কোড বানিয়ে অন্য ফোনকে দিন।</string>
-    <string name="ph_family_code_title">Family কোড · স্থায়ী</string>
+    <string name="ph_family_code_title">Family কোড · বিশ্বস্ত</string>
     <string name="ph_family_code_desc">একবার যুক্ত হলে আর কোড লাগে না — শুধু পরিবারের জন্য</string>
     <string name="ph_guest_code_title">Guest কোড · ২ ঘণ্টা</string>
     <string name="ph_guest_code_desc">বাইরের সাহায্যকারীর জন্য — মেয়াদ শেষে নিজেই মুছে যায়</string>
     <string name="ph_give_code_hint">অন্য কারও ফোনে সাহায্য করবেন? তাদের কোড দিন</string>
-    <string name="ph_badge_legend">QR-এর মাঝের প্রতীক রোল বলে দেয় — 👪 Family (স্থায়ী) · ⏳ Guest (২ ঘণ্টা)। স্ক্যানের পরেই রোল-নিশ্চিতকরণ দেখাবে।</string>
+    <string name="ph_badge_legend">QR-এর মাঝের প্রতীক রোল বলে দেয় — Family (বিশ্বস্ত, যেকোনো সময় সরানো যাবে) · Guest (২ ঘণ্টা)। স্ক্যানের পরেই রোল-নিশ্চিতকরণ দেখাবে।</string>
     <string name="ph_code_label">Pairing code · কোড</string>
     <string name="btn_scan_short">স্ক্যান</string>
     <string name="btn_import_code">কোড দিয়ে যুক্ত করুন</string>
@@ -503,18 +503,18 @@
     <string name="rs_title">রোল সেটআপ</string>
     <string name="rs_verifying">যুক্ত করা হচ্ছে — সার্ভার রোল যাচাই করছে…</string>
     <string name="rs_kind_guest">GUEST · ২ ঘণ্টার সাময়িক</string>
-    <string name="rs_kind_family">FAMILY · স্থায়ী</string>
+    <string name="rs_kind_family">FAMILY · বিশ্বস্ত</string>
     <string name="rs_added_ok">যুক্ত হয়েছে ✓ — এখন “যুক্ত ফোন” তালিকায় এই ফোনটি দেখা যাবে; সেশন শুরু করতে ট্যাপ করুন।</string>
     <string name="rs_perm_note">প্রতিটি সেশনের আগে গ্রহীতার ফোনে লাইভ অনুমতি লাগবেই</string>
     <string name="rs_guest_note">২ ঘণ্টা পর যুক্তি নিজেই মুছে যাবে — Guest কখনো Family হয় না</string>
-    <string name="rs_family_note">স্থায়ী যুক্তি — পরের বার কোড ছাড়াই সেশন চাওয়া যাবে</string>
+    <string name="rs_family_note">বিশ্বস্ত সংযোগ — যেকোনো সময় রিমুভ করা যাবে; প্রতিবার সেশনে অনুমতি লাগবে</string>
     <string name="btn_ok">ঠিক আছে</string>
     <string name="rs_check_code">কোড যাচাই করা হবে</string>
     <string name="rs_you_guest">এই কোড আপনাকে GUEST করবে</string>
     <string name="rs_you_family">এই কোড আপনাকে FAMILY করবে</string>
     <string name="rs_legacy_note">এটি পুরনো ফরম্যাটের কোড (রোল-প্রতীক নেই) — যুক্ত হওয়ার পরে প্রকৃত রোল দেখা যাবে।</string>
     <string name="rs_guest_desc">২ ঘণ্টার সাময়িক যুক্তি — মেয়াদ শেষে নিজেই মুছে যাবে; Guest কখনো Family হয় না।</string>
-    <string name="rs_family_desc">স্থায়ী বিশ্বস্ত যুক্তি — একবার যুক্ত হলে আর কোড লাগবে না (বাতিল না করা পর্যন্ত)।</string>
+    <string name="rs_family_desc">বিশ্বস্ত সংযোগ — যেকোনো সময় রিমুভ করা যাবে, আর প্রতিটি সেশনে আগে অনুমতি চাইবে।</string>
     <string name="rs_feat_request">সেশন শুরুর অনুরোধ পাঠানো যাবে (যুক্ত ফোন তালিকা)</string>
     <string name="rs_feat_perm">প্রতিটি সেশনে গ্রহীতার ফোনে লাইভ অনুমতি লাগবেই</string>
     <string name="rs_feat_autoend">সেশন নির্দিষ্ট সময়ে নিজেই শেষ হয়</string>
@@ -525,13 +525,13 @@
     <string name="tile_guest_left_hm">Guest · %1$dঘ%2$dমি</string>
     <string name="tile_guest_left_m">Guest · %1$dমি</string>
     <string name="tile_guest_expired">Guest মেয়াদ শেষ — নতুন Guest কোড দিন।</string>
-    <string name="sk_back">Back · পেছনে</string>
-    <string name="sk_home">Home · হোম</string>
-    <string name="sk_recents">Recents · সাম্প্রতিক</string>
-    <string name="sk_type">Type text · লেখা টাইপ</string>
-    <string name="sk_small">Small view · ছোট স্ক্রিন</string>
-    <string name="sk_full">Full screen · ফুলস্ক্রিন</string>
-    <string name="sk_stop">Stop watching · দেখা বন্ধ</string>
+    <string name="sk_back">পেছনে</string>
+    <string name="sk_home">হোম</string>
+    <string name="sk_recents">সাম্প্রতিক</string>
+    <string name="sk_type">টাইপ</string>
+    <string name="sk_small">ছোট</string>
+    <string name="sk_full">ফুলস্ক্রিন</string>
+    <string name="sk_stop">দেখা বন্ধ</string>
     <string name="cd_show_keys">বাটন দেখাও</string>
     <string name="cd_hide_keys">বাটন লুকাও</string>
     <string name="sk_touch_hint">টাচ চালু করলে Back · Home · Recents কাজ করবে</string>
@@ -572,7 +572,7 @@
     <string name="err_already_used">এই কোড আগেই ব্যবহার বা বাতিল হয়েছে। নতুন একটি চেয়ে নিন।</string>
     <string name="err_expired">কোডটির মেয়াদ শেষ। নতুন ৫ মিনিটের কোড চেয়ে নিন।</string>
     <string name="err_wrong_code">ভুল কোড — অন্য ফোনের সাথে প্রতিটি অক্ষর মিলিয়ে দেখুন।</string>
-    <string name="err_pair_family_exists">এই জোড়াটি ইতিমধ্যে Family (স্থায়ী) হিসেবে যুক্ত — Guest কোড এখানে লাগবে না।</string>
+    <string name="err_pair_family_exists">এই জোড়াটি ইতিমধ্যে Family (বিশ্বস্ত) হিসেবে যুক্ত — Guest কোড এখানে লাগবে না।</string>
     <string name="err_pair_guest_exists">এই জোড়াটি Guest হিসেবে যুক্ত। Family করতে হলে সাহায্য-পাওয়ার ফোন থেকে Guest লিংকটি সরিয়ে (Remove) নতুন Family কোড দিতে হবে।</string>
     <string name="err_generic">কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="err_quota">আজ এই অ্যাপের ব্যবহার-সীমা শেষ — প্রতিদিনের রিসেটের (দুপুরের দিকে) পর সব আবার কাজ করবে। কোনো তথ্য হারায়নি।</string>
@@ -829,7 +829,7 @@
     <string name="btn_return_session">সেশনে যান</string>
     <string name="fam_past_title">পুরনো সংযোগ</string>
     <string name="md_conn_title">সংযোগ</string>
-    <string name="md_perm_link">স্থায়ী পারিবারিক সংযোগ</string>
+    <string name="md_perm_link">বিশ্বস্ত পারিবারিক সংযোগ</string>
     <string name="md_temp_link">সাময়িক গেস্ট সংযোগ</string>
     <string name="md_revoked">বাতিল করা হয়েছে</string>
     <string name="md_expired">মেয়াদ শেষ</string>
@@ -1121,4 +1121,39 @@
     <string name="trans_check_gps">লোকেশন অনুমতি প্রস্তুত</string>
     <string name="trans_check_notif">চালু অবস্থায় স্থায়ী নোটিফিকেশন স্ক্রিনে দেখানো হবে</string>
     <string name="trans_incoming_sub">স্ক্রিন দেখা ও রিমোট সহায়তার অনুরোধ</string>
+
+    <!-- Username privacy & unified device removal -->
+    <string name="set_private_email_note">ব্যক্তিগত ইমেইল: %1$s</string>
+    <string name="set_username_privacy_hint">অন্য ব্যবহারকারীরা শুধু এই ইউজারনাম দেখবেন, আপনার ব্যক্তিগত ইমেইল নয়।</string>
+    <string name="md_remove_device">ডিভাইস রিমুভ করুন</string>
+    <string name="md_remove_device_d">এই ডিভাইসটি বিচ্ছিন্ন করুন এবং চলমান সেশন শেষ করুন।</string>
+    <string name="md_remove_device_confirm_b">এতে দুই ফোন থেকেই ডিভাইসটি বিচ্ছিন্ন হবে এবং চলমান সেশন শেষ হবে। পরে নতুন QR কোডে আবার যুক্ত করা যাবে।</string>
+
+    <!-- Find My Device emergency ring alerts -->
+    <string name="fmd_channel_name">ফোন খুঁজে বের করার অ্যালার্ট</string>
+    <string name="fmd_channel_desc">পরিবারের সদস্যদের পাঠানো জরুরি উচ্চস্বরে রিং অ্যালার্ট</string>
+    <string name="fmd_notif_title">ফোনটি রিং হচ্ছে</string>
+    <string name="fmd_notif_body">%1$s এই ফোনে জরুরি রিং চালু করেছেন</string>
+    <string name="fmd_stop_btn">রিং বন্ধ করুন</string>
+    <string name="fmd_stop_short">বন্ধ</string>
+    <string name="fmd_ring_btn">ফোনে রিং দিন</string>
+    <string name="fmd_ring_desc">ফোনটি খুঁজে পেতে পরিবারের ফোনে জোরে অ্যালার্ম বাজান</string>
+    <string name="fmd_ringing_target">%1$s-এ রিং হচ্ছে…</string>
+    <string name="fmd_confirm_title">%1$s-এ রিং দেবেন?</string>
+    <string name="fmd_confirm_body">এতে অন্য ফ্যামিলি ফোনে সর্বোচ্চ ২ মিনিট জোরে অ্যালার্ম বাজবে ও ভাইব্রেট করবে (সাইলেন্ট থাকলেও, অ্যান্ড্রয়েড অনুমতি দিলে)। সেখানে আপনার ইউজারনাম ও বন্ধ করার বাটন দেখাবে।</string>
+    <string name="fmd_ring_now">এখনই রিং দিন</string>
+    <string name="fmd_sent_notice">%1$s-এ রিং অ্যালার্ট পাঠানো হয়েছে</string>
+    <string name="fmd_stopped_notice">রিং বন্ধ করা হয়েছে</string>
+    <string name="fmd_cooldown_error">আবার রিং দিতে কয়েক সেকেন্ড অপেক্ষা করুন।</string>
+    <string name="fmd_qa_label">ফোন
+খুঁজুন</string>
+    <string name="fmd_picker_title">ফ্যামিলি ফোন খুঁজুন</string>
+    <string name="fmd_no_family_devices">জরুরি রিং ব্যবহার করতে আগে একটি ফ্যামিলি ডিভাইস যুক্ত করুন।</string>
+    <string name="fmd_tap_to_ring">জোরে রিং দিতে ট্যাপ করুন</string>
+    <string name="fmd_tap_to_stop">রিং হচ্ছে — বন্ধ করতে ট্যাপ করুন</string>
+    <string name="fmd_incoming_title">জরুরি রিং অ্যালার্ট</string>
+    <string name="fmd_incoming_body">%1$s ফোনটি খুঁজে পেতে এই ফোনে রিং দিচ্ছেন।</string>
+    <string name="notif_ev_ring_sent">%1$s-এ রিং দেওয়া হয়েছে</string>
+    <string name="notif_ev_ring_received">%1$s এই ফোনে রিং দিয়েছেন</string>
+    <string name="notif_ev_ring_stopped">ফোন খোঁজার রিং বন্ধ হয়েছে</string>
 </resources>

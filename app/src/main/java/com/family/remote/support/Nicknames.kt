@@ -41,14 +41,22 @@ object Nicknames {
     }
 
     /**
-     * The display name for a counterpart: nickname when set, otherwise the
-     * [fallbackEmail] (or [fallback] when even that is blank). One rule for
-     * every notification surface.
+     * The display name for a counterpart: local nickname when set, otherwise a
+     * privacy-safe non-email label (counterpart username, device model, or
+     * generic fallback). Raw `@gmail.com` addresses are NEVER shown to others.
      */
-    fun displayName(context: Context, relId: String?, fallbackEmail: String, fallback: String): String {
-        if (relId.isNullOrBlank()) return fallbackEmail.ifBlank { fallback }
-        val nickname = get(context, relId)
-        if (nickname != null) return nickname
-        return fallbackEmail.ifBlank { fallback }
+    fun displayName(
+        context: Context,
+        relId: String?,
+        fallbackEmail: String,
+        fallback: String,
+        deviceModel: String? = null,
+    ): String {
+        val safeFallback = fallback.takeIf { it.isNotBlank() && !it.contains('@') }
+            ?: context.getString(R.string.shell_member)
+        if (!relId.isNullOrBlank()) {
+            get(context, relId)?.let { return it }
+        }
+        return UserIdentity.sanitizeCounterpart(fallbackEmail, deviceModel, safeFallback)
     }
 }

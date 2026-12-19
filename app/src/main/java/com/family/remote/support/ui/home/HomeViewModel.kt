@@ -3,22 +3,34 @@ package com.family.remote.support.ui.home
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.family.remote.support.ConfigRepo
+import com.family.remote.support.FindMyDeviceService
 import com.family.remote.support.NotificationsLog
 import com.family.remote.support.PresenceView
 import com.family.remote.support.RelationshipView
+import com.family.remote.support.RingAlertView
 import com.family.remote.support.ServerClock
 import com.family.remote.support.SessionView
+import com.family.remote.support.UserIdentity
 import com.family.remote.support.cancelSession
 import com.family.remote.support.counterpartDeviceId
 import com.family.remote.support.denySession
 import com.family.remote.support.endSession
+import com.family.remote.support.expireRingAlert
 import com.family.remote.support.expireSession
 import com.family.remote.support.getSession
 import com.family.remote.support.grantSession
+import com.family.remote.support.isActiveAt
+import com.family.remote.support.isStaleRinging
+import com.family.remote.support.removeGuestRelationship
+import com.family.remote.support.removeRelationship
 import com.family.remote.support.requestSession
 import com.family.remote.support.revokeRelationship
-import com.family.remote.support.removeGuestRelationship
+import com.family.remote.support.ringCooldownRemainingMillis
+import com.family.remote.support.stopRingAlert
+import com.family.remote.support.triggerRingAlert
 import com.family.remote.support.watchDevicePresence
+import com.family.remote.support.watchIncomingRingAlerts
+import com.family.remote.support.watchOutgoingRingAlerts
 import com.family.remote.support.watchRelationships
 import com.family.remote.support.watchSessions
 import com.google.firebase.auth.FirebaseUser
@@ -63,6 +75,12 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
         val finished: List<SessionView> = emptyList(),
         /** Linked-phone presence by relationship id (null = unavailable). */
         val presence: Map<String, PresenceView?> = emptyMap(),
+        /** Live incoming emergency Find My Device ring alerts targeting this user. */
+        val incomingRings: List<RingAlertView> = emptyList(),
+        /** Live outgoing emergency ring alerts sent by this user. */
+        val outgoingRings: List<RingAlertView> = emptyList(),
+        /** Local timestamp (epoch ms) of the last ring triggered per relationship id (cooldown). */
+        val lastRingSentByRel: Map<String, Long> = emptyMap(),
         /** Primary-listener failure (routed, never swallowed — audit #5). */
         val error: Exception? = null,
     )
@@ -73,8 +91,12 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
     private var user: FirebaseUser? = null
     private var stopSessions: (() -> Unit)? = null
     private var stopRels: (() -> Unit)? = null
+    private var stopIncomingRings: (() -> Unit)? = null
+    private var stopOutgoingRings: (() -> Unit)? = null
     private val stopPresence = mutableMapOf<String, () -> Unit>()
     private var seenOpenIds: Set<String> = emptySet()
+    private val startedRingIds = mutableSetOf<String>()
+    private var prevIncomingRingIds: Set<String> = emptySet()
 
     /** v2 (Phase 10): the transition recorders' remembered snapshots — the
      * listener's own diffs (zero extra Firestore reads; the 10-minute
@@ -126,6 +148,77 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
         _ui.value = UiState(loading = true)
         openSessions()
         openRels()
+        openRingListeners()
+    }
+
+    private fun openRingListeners() {
+        val u = user ?: return
+        stopIncomingRings?.invoke()
+        stopOutgoingRings?.invoke()
+
+        stopIncomingRings = watchIncomingRingAlerts(
+            u,
+            onUpdate = { raw ->
+                val now = ServerClock.now()
+                val active = mutableListOf<RingAlertView>()
+                for (alert in raw) {
+                    if (alert.isStaleRinging(now)) {
+                        viewModelScope.launch { expireRingAlert(alert.id, u.uid) }
+                    } else if (alert.isActiveAt(now)) {
+                        active += alert
+                    }
+                }
+                val activeIds = active.map { it.id }.toSet()
+                // If an alert that was ringing got stopped remotely, silence immediately.
+                val gone = prevIncomingRingIds - activeIds
+                val curServiceAlertId = FindMyDeviceService.activeRing.value?.alertId
+                if (curServiceAlertId != null && curServiceAlertId in gone) {
+                    FindMyDeviceService.stopRinging(appCtx, alertId = curServiceAlertId, notifyServer = false)
+                }
+                prevIncomingRingIds = activeIds
+
+                // Trigger loud emergency ring for any newly received active alert.
+                val newest = active.firstOrNull()
+                if (newest != null && newest.id !in startedRingIds) {
+                    startedRingIds += newest.id
+                    FindMyDeviceService.startRinging(
+                        context = appCtx,
+                        alertId = newest.id,
+                        relId = newest.relId,
+                        senderName = newest.senderName,
+                        expiresAtMillis = newest.expiresAtMillis,
+                    )
+                    NotificationsLog.recordAt(
+                        appCtx,
+                        "ring_received",
+                        System.currentTimeMillis(),
+                        newest.senderName.ifBlank { null },
+                        newest.relId,
+                    )
+                }
+                _ui.update { it.copy(incomingRings = active) }
+            },
+            onError = { _ ->
+                // Best-effort secondary listener: never wipe primary Home UI on rules/network hiccup.
+            },
+        )
+
+        stopOutgoingRings = watchOutgoingRingAlerts(
+            u,
+            onUpdate = { raw ->
+                val now = ServerClock.now()
+                val active = mutableListOf<RingAlertView>()
+                for (alert in raw) {
+                    if (alert.isStaleRinging(now)) {
+                        viewModelScope.launch { expireRingAlert(alert.id, u.uid) }
+                    } else if (alert.isActiveAt(now)) {
+                        active += alert
+                    }
+                }
+                _ui.update { it.copy(outgoingRings = active) }
+            },
+            onError = { _ -> },
+        )
     }
 
     /** The sessions stream on its own (v2 F5 — also the granular retry path). */
@@ -319,9 +412,15 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
         stopSessions = null
         stopRels?.invoke()
         stopRels = null
+        stopIncomingRings?.invoke()
+        stopIncomingRings = null
+        stopOutgoingRings?.invoke()
+        stopOutgoingRings = null
         stopPresence.values.forEach { it() }
         stopPresence.clear()
         seenOpenIds = emptySet()
+        startedRingIds.clear()
+        prevIncomingRingIds = emptySet()
         prewarmedIds.clear()
         sessionsFailed = false
         relsFailed = false
@@ -375,18 +474,77 @@ class HomeViewModel(app: android.app.Application) : AndroidViewModel(app) {
     /** Helper asks a linked member for a session. Returns the REQUESTED view. */
     suspend fun ask(rel: RelationshipView): SessionView {
         val u = user ?: throw IllegalStateException("not signed in")
-        return requestSession(u, rel)
+        return requestSession(u, rel, UserIdentity.myPublicName(appCtx, u))
     }
 
-    /** Either side revokes the family link (also kills open sessions). */
+    /** Either side revokes the link (also kills open sessions). */
     suspend fun revoke(relId: String) {
         val uid = user?.uid ?: throw IllegalStateException("not signed in")
         revokeRelationship(relId, uid)
     }
 
-    /** Removes a guest link entirely (the documented re-pair path). */
+    /** Removes ANY linked device (family or guest), ending open sessions first. */
+    suspend fun removeDevice(relId: String) {
+        val uid = user?.uid ?: throw IllegalStateException("not signed in")
+        removeRelationship(relId, uid)
+    }
+
+    /** Removes a guest link entirely (delegates to unified removal). */
     suspend fun removeGuest(relId: String) {
         removeGuestRelationship(relId)
+    }
+
+    /** Triggers a loud emergency Find My Device ring on the connected family phone. */
+    suspend fun ringDevice(rel: RelationshipView, counterpartDisplayName: String): Result<RingAlertView> {
+        val u = user ?: return Result.failure(IllegalStateException("not signed in"))
+        val now = System.currentTimeMillis()
+        val last = _ui.value.lastRingSentByRel[rel.id] ?: 0L
+        val cooldown = ringCooldownRemainingMillis(last, now)
+        if (cooldown > 0L) {
+            return Result.failure(
+                com.family.remote.support.RingAlertException(
+                    "Please wait a moment before ringing again.",
+                    "cooldown",
+                )
+            )
+        }
+        val result = triggerRingAlert(
+            sender = u,
+            rel = rel,
+            senderPublicName = UserIdentity.myPublicName(appCtx, u),
+        )
+        if (result.isSuccess) {
+            _ui.update { s ->
+                s.copy(lastRingSentByRel = s.lastRingSentByRel + (rel.id to now))
+            }
+            NotificationsLog.recordAt(
+                appCtx,
+                "ring_sent",
+                now,
+                counterpartDisplayName.ifBlank { null },
+                rel.id,
+            )
+        }
+        return result
+    }
+
+    /** Stops an active ring alert (from either target phone or sender phone). */
+    suspend fun stopRing(alertId: String, stopLocalPlayback: Boolean = false): Result<Unit> {
+        val uid = user?.uid ?: return Result.failure(IllegalStateException("not signed in"))
+        if (stopLocalPlayback) {
+            FindMyDeviceService.stopRinging(appCtx, alertId = alertId, notifyServer = false)
+        }
+        val res = stopRingAlert(alertId, uid)
+        if (res.isSuccess) {
+            NotificationsLog.recordAt(
+                appCtx,
+                "ring_stopped",
+                System.currentTimeMillis(),
+                null,
+                null,
+            )
+        }
+        return res
     }
 
     private companion object {

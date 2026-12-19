@@ -338,8 +338,14 @@ private fun RedeemedCard(
         label = "redeemed-pop",
     )
 
+    val safePartner = com.family.remote.support.UserIdentity.sanitizeCounterpart(
+        rel.recipientEmail,
+        rel.recipientDeviceModel,
+        stringResource(R.string.shell_member),
+    )
+
     TwoPhoneConnectionCard(
-        leftTitle = rel.recipientEmail,
+        leftTitle = safePartner,
         leftRole = stringResource(R.string.conn_role_creator),
         rightTitle = stringResource(R.string.conn_this_phone),
         rightRole = stringResource(R.string.conn_role_scanner),
@@ -383,7 +389,7 @@ private fun RedeemedCard(
             Text(
                 text = stringResource(
                     R.string.ph_paired_ok,
-                    rel.recipientEmail,
+                    safePartner,
                     rel.recipientDeviceModel,
                 ),
                 style = MaterialTheme.typography.bodyMedium,

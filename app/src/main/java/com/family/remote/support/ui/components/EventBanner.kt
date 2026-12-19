@@ -85,7 +85,7 @@ fun EventBannerHost(
             NotifCategory.CONNECTION -> Triple(
                 MaterialTheme.colorScheme.primaryContainer,
                 MaterialTheme.colorScheme.onPrimaryContainer,
-                Icons.Filled.Phone,
+                AppIcons.Headset,
             )
             null -> Triple(
                 MaterialTheme.colorScheme.secondaryContainer,
@@ -188,6 +188,9 @@ fun notifEventLabel(event: NotifEvent): String {
         "guest_expired" -> stringResource(R.string.notif_ev_guest_expired, who)
         "presence_online" -> stringResource(R.string.notif_ev_presence_online, who)
         "presence_offline" -> stringResource(R.string.notif_ev_presence_offline, who)
+        "ring_sent" -> stringResource(R.string.notif_ev_ring_sent, who)
+        "ring_received" -> stringResource(R.string.notif_ev_ring_received, who)
+        "ring_stopped" -> stringResource(R.string.notif_ev_ring_stopped)
         // v0.58 (audit 5.25): an unknown FUTURE type gets the generic
         // localized label — visible, never a raw type string in the UI.
         else -> stringResource(R.string.notif_ev_unknown)

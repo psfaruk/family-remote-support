@@ -46,6 +46,7 @@ import com.family.remote.support.PermissionWizard
 import com.family.remote.support.QrBadge
 import com.family.remote.support.R
 import com.family.remote.support.REL_KIND_GUEST
+import com.family.remote.support.UserIdentity
 import com.family.remote.support.buildQrShareIntent
 import com.family.remote.support.copyToClipboard
 import com.family.remote.support.describeFirestoreError
@@ -151,6 +152,7 @@ fun PairScreen(
                             deviceId = stableDeviceId(context),
                             deviceModel = deviceModelName(),
                             kind = kind,
+                            publicName = UserIdentity.myPublicName(context, user),
                         )
                     },
                     loading = state.phase == AddViewModel.PairPhase.CREATING,
@@ -223,6 +225,7 @@ fun PairScreen(
                                             deviceId = stableDeviceId(context),
                                             deviceModel = deviceModelName(),
                                             kind = kind,
+                                            publicName = UserIdentity.myPublicName(context, user),
                                         )
                                     },
                                     modifier = Modifier
@@ -298,6 +301,7 @@ fun PairScreen(
                                     deviceId = stableDeviceId(context),
                                     deviceModel = deviceModelName(),
                                     kind = kind,
+                                    publicName = UserIdentity.myPublicName(context, user),
                                 )
                             },
                             modifier = Modifier
@@ -379,16 +383,18 @@ private fun PairingPendingCard(
             )
 
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     text = invite.code,
                     fontFamily = FontFamily.Monospace,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                 )
             }
 
@@ -423,6 +429,10 @@ private fun PairingPendingCard(
 @Composable
 private fun PairedDoneCard(vm: AddViewModel, claimedEmail: String?, onBack: () -> Unit) {
     val brand = LocalBrandColors.current
+    val safePartner = UserIdentity.sanitizeCounterpart(
+        claimedEmail,
+        fallback = stringResource(R.string.conn_partner_phone),
+    )
     val shown = animateFloatAsState(
         targetValue = 1f,
         animationSpec = tween(durationMillis = 200),
@@ -433,7 +443,7 @@ private fun PairedDoneCard(vm: AddViewModel, claimedEmail: String?, onBack: () -
     TwoPhoneConnectionCard(
         leftTitle = stringResource(R.string.conn_this_phone),
         leftRole = stringResource(R.string.conn_role_creator),
-        rightTitle = claimedEmail?.takeIf { it.isNotBlank() } ?: stringResource(R.string.conn_partner_phone),
+        rightTitle = safePartner,
         rightRole = stringResource(R.string.conn_role_scanner),
         bridgeLabel = stringResource(R.string.conn_bridge_linked),
         bridgeTone = ConnectionTone.GREEN,
@@ -472,7 +482,7 @@ private fun PairedDoneCard(vm: AddViewModel, claimedEmail: String?, onBack: () -
                 color = brand.greenFg,
             )
             Text(
-                text = stringResource(R.string.pair_paired_with, claimedEmail ?: ""),
+                text = stringResource(R.string.pair_paired_with, safePartner),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),

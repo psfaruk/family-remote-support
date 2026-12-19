@@ -294,7 +294,7 @@
     <string name="qr_scan_permission_text">Se necesita la cámara para escanear un código QR. Si prefiere, vuelva atrás y escriba el código.</string>
     <string name="qr_scan_permission_btn">Permitir cámara</string>
     <string name="qr_scan_close_btn">Cerrar cámara</string>
-    <string name="qr_badge_family">Familia · permanente</string>
+    <string name="qr_badge_family">Familia · confiable</string>
     <string name="qr_badge_guest">Invitado · 2 horas</string>
     <string name="pw_guide_title">Cómo activar Remote assist</string>
     <string name="pw_guide_intro">Siga exactamente los 3 pasos siguientes — solo hará falta una vez en la vida:</string>
@@ -452,7 +452,7 @@
     <string name="ph_btn_import">Importar código · crear nuevo</string>
     <string name="ph_role_hint">Para ayudar, dé al destinatario su código/QR — para pedir ayuda, cree su propio código Family/Guest.</string>
     <string name="ph_guest_running">Código de invitado activo — temporal de 2 horas</string>
-    <string name="ph_family_running">Código Family activo — permanente</string>
+    <string name="ph_family_running">Código Family activo — confiable</string>
     <string name="cd_more">Más acciones</string>
     <string name="btn_copy">Copiar código</string>
     <string name="btn_save_qr">Guardar QR</string>
@@ -463,7 +463,7 @@
     <string name="ph_status_paired">Emparejado</string>
     <string name="ph_claimed_prefix">%1$s vinculado ✓ — </string>
     <string name="ph_kind_guest_short">Invitado · vínculo temporal de 2 horas</string>
-    <string name="ph_kind_family_short">Family · vínculo permanente</string>
+    <string name="ph_kind_family_short">Familia · vínculo confiable</string>
     <string name="btn_cancel_code">Cancelar código</string>
     <string name="ph_inv_paired">Emparejado ✓ con %1$s — cree un código nuevo desde el botón (+) si lo necesita.</string>
     <string name="ph_inv_cancelled">Código cancelado. Cree uno nuevo desde el botón (+).</string>
@@ -474,7 +474,7 @@
     <string name="rel_guest_left_hm">Invitado — quedan %1$dh %2$dmin</string>
     <string name="rel_guest_left_m">Invitado — quedan %1$dmin</string>
     <string name="rel_role_guest">Rol: GUEST — temporal (se elimina solo al expirar)</string>
-    <string name="rel_role_family">Rol: FAMILY — teléfono de confianza permanente</string>
+    <string name="rel_role_family">Rol: FAMILY — teléfono confiable (eliminable siempre)</string>
     <string name="rel_guest_over_note">Vínculo de invitado expirado — no se pueden iniciar más sesiones. Emita un nuevo código de invitado.</string>
     <string name="btn_request_session">Iniciar sesión · pedirá aprobación</string>
     <string name="rel_session_running">Ya hay una sesión en curso — finalícela primero.</string>
@@ -482,7 +482,7 @@
     <string name="btn_remove">Quitar</string>
     <string name="ph_add_new_title">Vincular un teléfono nuevo</string>
     <string name="ph_add_new_desc">¿Este teléfono necesita ayuda? Cree un código y déselo al otro teléfono.</string>
-    <string name="ph_family_code_title">Código Family · permanente</string>
+    <string name="ph_family_code_title">Código Family · confiable</string>
     <string name="ph_family_code_desc">Una vez vinculado, no se necesita más código — solo familia</string>
     <string name="ph_guest_code_title">Código de invitado · 2 horas</string>
     <string name="ph_guest_code_desc">Para un ayudante externo — se elimina solo al expirar</string>
@@ -496,18 +496,18 @@
     <string name="rs_title">Configurar rol</string>
     <string name="rs_verifying">Vinculando — el servidor está verificando el rol…</string>
     <string name="rs_kind_guest">GUEST · temporal de 2 horas</string>
-    <string name="rs_kind_family">FAMILY · permanente</string>
+    <string name="rs_kind_family">FAMILY · confiable</string>
     <string name="rs_added_ok">Vinculado ✓ — este teléfono ya aparece en la lista «Teléfonos vinculados»; tóquelo para iniciar una sesión.</string>
     <string name="rs_perm_note">Antes de cada sesión se requiere aprobación en vivo en el teléfono del destinatario</string>
     <string name="rs_guest_note">Tras 2 horas el vínculo se elimina solo — un invitado nunca se convierte en Family</string>
-    <string name="rs_family_note">Vínculo permanente — la próxima vez se podrá pedir sesión sin código</string>
+    <string name="rs_family_note">Vínculo confiable — puedes eliminarlo cuando quieras; cada sesión pide permiso</string>
     <string name="btn_ok">Aceptar</string>
     <string name="rs_check_code">El código será verificado</string>
     <string name="rs_you_guest">Este código le hará GUEST</string>
     <string name="rs_you_family">Este código le hará FAMILY</string>
     <string name="rs_legacy_note">Es un código de formato antiguo (sin distintivo de rol) — el rol real se verá tras vincular.</string>
     <string name="rs_guest_desc">Un vínculo temporal de 2 horas — se elimina solo al expirar; un invitado nunca se convierte en Family.</string>
-    <string name="rs_family_desc">Un vínculo de confianza permanente — una vez vinculado, no hace falta más código (hasta revocarlo).</string>
+    <string name="rs_family_desc">Un vínculo confiable: puedes eliminarlo en cualquier momento y cada sesión pide permiso.</string>
     <string name="rs_feat_request">Se pueden enviar solicitudes de inicio de sesión (desde la lista de teléfonos vinculados)</string>
     <string name="rs_feat_perm">Cada sesión requiere aprobación en vivo en el teléfono del destinatario</string>
     <string name="rs_feat_autoend">Las sesiones terminan solas tras un tiempo fijo</string>
@@ -565,7 +565,7 @@
     <string name="err_already_used">Este código ya se usó o fue cancelado. Pida uno nuevo.</string>
     <string name="err_expired">Este código expiró. Pida un código nuevo de 5 minutos.</string>
     <string name="err_wrong_code">Código incorrecto — compare cada carácter con el otro teléfono.</string>
-    <string name="err_pair_family_exists">Este par ya está vinculado como Family (permanente) — aquí no se necesita código de invitado.</string>
+    <string name="err_pair_family_exists">Este par ya está vinculado como Family (confiable) — no hace falta código de invitado.</string>
     <string name="err_pair_guest_exists">Este par está vinculado como invitado. Para convertirlo en Family, quite el vínculo de invitado del teléfono que recibe ayuda y emita un nuevo código Family.</string>
     <string name="err_generic">Algo salió mal. Inténtalo de nuevo.</string>
     <string name="err_quota">El límite diario de uso de esta app se agotó — todo volverá a funcionar tras el reinicio diario (sobre el mediodía). No se perdió ningún dato.</string>
@@ -772,7 +772,7 @@
     <string name="btn_return_session">Ir a la sesión</string>
     <string name="fam_past_title">Enlaces anteriores</string>
     <string name="md_conn_title">Conexión</string>
-    <string name="md_perm_link">Enlace familiar permanente</string>
+    <string name="md_perm_link">Enlace familiar confiable</string>
     <string name="md_temp_link">Enlace de invitado temporal</string>
     <string name="md_revoked">Revocado</string>
     <string name="md_expired">Caducado</string>
@@ -1113,4 +1113,39 @@
     <string name="trans_check_gps">Permiso de ubicación listo</string>
     <string name="trans_check_notif">La notificación de estado del sistema permanece visible al compartir</string>
     <string name="trans_incoming_sub">Solicitud de vista de pantalla y soporte remoto</string>
+
+    <!-- Username privacy & unified device removal -->
+    <string name="set_private_email_note">Correo privado: %1$s</string>
+    <string name="set_username_privacy_hint">Otros usuarios solo ven este nombre de usuario, nunca tu correo personal.</string>
+    <string name="md_remove_device">Eliminar dispositivo</string>
+    <string name="md_remove_device_d">Desconecta este dispositivo y finaliza cualquier sesión activa.</string>
+    <string name="md_remove_device_confirm_b">Esto desconecta el dispositivo de ambos teléfonos y finaliza la sesión activa. Puedes volver a conectarlo en cualquier momento con un nuevo código QR.</string>
+
+    <!-- Find My Device emergency ring alerts -->
+    <string name="fmd_channel_name">Alertas de Encontrar dispositivo</string>
+    <string name="fmd_channel_desc">Alertas sonoras de emergencia enviadas por familiares conectados</string>
+    <string name="fmd_notif_title">El teléfono está sonando</string>
+    <string name="fmd_notif_body">%1$s activó un timbre de emergencia en este teléfono</string>
+    <string name="fmd_stop_btn">Detener timbre</string>
+    <string name="fmd_stop_short">Detener</string>
+    <string name="fmd_ring_btn">Hacer sonar</string>
+    <string name="fmd_ring_desc">Reproduce una alarma fuerte en este teléfono familiar</string>
+    <string name="fmd_ringing_target">Haciendo sonar %1$s…</string>
+    <string name="fmd_confirm_title">¿Hacer sonar %1$s?</string>
+    <string name="fmd_confirm_body">Se reproducirá una alarma fuerte y vibrará hasta 2 minutos. Mostrará tu nombre de usuario y un botón para detener.</string>
+    <string name="fmd_ring_now">Sonar ahora</string>
+    <string name="fmd_sent_notice">Alerta de timbre enviada a %1$s</string>
+    <string name="fmd_stopped_notice">Timbre detenido</string>
+    <string name="fmd_cooldown_error">Espera unos segundos antes de volver a sonar.</string>
+    <string name="fmd_qa_label">Buscar
+móvil</string>
+    <string name="fmd_picker_title">Buscar teléfono familiar</string>
+    <string name="fmd_no_family_devices">Conecta primero un dispositivo familiar.</string>
+    <string name="fmd_tap_to_ring">Toca para hacer sonar fuerte</string>
+    <string name="fmd_tap_to_stop">Sonando — toca para detener</string>
+    <string name="fmd_incoming_title">Alerta de timbre de emergencia</string>
+    <string name="fmd_incoming_body">%1$s está haciendo sonar este teléfono para ubicarlo.</string>
+    <string name="notif_ev_ring_sent">Se hizo sonar a %1$s</string>
+    <string name="notif_ev_ring_received">%1$s hizo sonar este teléfono</string>
+    <string name="notif_ev_ring_stopped">Timbre detenido</string>
 </resources>

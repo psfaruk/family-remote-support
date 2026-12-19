@@ -78,7 +78,7 @@ fun PairingChooserScreen(
         )
 
         PairingChoiceCard(
-            icon = Icons.Filled.Call,
+            icon = AppIcons.Smartphone,
             iconBg = brand.blueBg,
             iconFg = brand.blueFg,
             title = stringResource(R.string.ph_add_new_title),

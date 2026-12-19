@@ -71,7 +71,7 @@ object ClaimApi {
         val body = JSONObject()
             .put("invitationId", invitationId)
             .put("token", token)
-            .put("email", user.email ?: "")
+            .put("email", UserIdentity.myPublicName(context, user))
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = 8_000

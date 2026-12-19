@@ -190,20 +190,23 @@ object NotificationsLog {
             val before = prev[s.id]
             if (before == null) {
                 if (s.status == "REQUESTED" && s.recipientUid == meUid) {
-                    batch += newEvent("session_asked", s.helperEmail, s.id)
+                    val safeName = Nicknames.displayName(context, s.relId, s.helperEmail, context.getString(R.string.shell_member), s.recipientDeviceModel)
+                    batch += newEvent("session_asked", safeName, s.id)
                 }
             } else if (before.status == "REQUESTED" && s.status == "ACTIVE" &&
                 (s.helperUid == meUid || s.recipientUid == meUid)
             ) {
                 val counterpart = if (s.recipientUid == meUid) s.helperEmail else s.recipientEmail
-                batch += newEvent("session_started", counterpart, s.id)
+                val safeName = Nicknames.displayName(context, s.relId, counterpart, context.getString(R.string.shell_member), s.recipientDeviceModel)
+                batch += newEvent("session_started", safeName, s.id)
             }
         }
         for ((id, before) in prev) {
             if (before.status == "ACTIVE" && currentById[id] == null) {
                 val counterpart =
                     if (before.recipientUid == meUid) before.helperEmail else before.recipientEmail
-                batch += newEvent("session_ended", counterpart, id)
+                val safeName = Nicknames.displayName(context, before.relId, counterpart, context.getString(R.string.shell_member), before.recipientDeviceModel)
+                batch += newEvent("session_ended", safeName, id)
             }
         }
         prev.clear()

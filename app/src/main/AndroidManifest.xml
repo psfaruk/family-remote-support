@@ -35,6 +35,9 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Android 14 (targetSdk 34): required to run the location-type FGS. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Find My Device emergency ring trigger: normal install-time permissions. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:name=".App"
@@ -134,6 +137,17 @@
              rules-checked grant/deny transactions as the in-app cards. -->
         <receiver
             android:name=".SessionActionReceiver"
+            android:exported="false" />
+
+        <!-- Find My Device emergency ring/sound trigger: transparent
+             mediaPlayback foreground service with a persistent Stop action
+             and automatic 2-minute safety shutoff. -->
+        <service
+            android:name=".FindMyDeviceService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <receiver
+            android:name=".FindMyDeviceActionReceiver"
             android:exported="false" />
 
         <!-- v0.9.8 (Phase 8.2): KILL-PUSH. When the app process is dead, the

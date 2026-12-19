@@ -294,7 +294,7 @@
     <string name="qr_scan_permission_text">QRコードのスキャンにはカメラが必要です。入力したい場合は戻ってコードを入力できます。</string>
     <string name="qr_scan_permission_btn">カメラを許可</string>
     <string name="qr_scan_close_btn">カメラを閉じる</string>
-    <string name="qr_badge_family">家族 · 永続</string>
+    <string name="qr_badge_family">家族 · 信頼済み</string>
     <string name="qr_badge_guest">ゲスト · 2時間</string>
     <string name="pw_guide_title">Remote assist を有効にする方法</string>
     <string name="pw_guide_intro">下の3つの手順を正確に行ってください — 人生で一度だけ必要です:</string>
@@ -452,7 +452,7 @@
     <string name="ph_btn_import">コード読み込み · 新規作成</string>
     <string name="ph_role_hint">支援する側は相手にコード/QRを渡し、支援を頼む側は自分のFamily/Guestコードを作ります।</string>
     <string name="ph_guest_running">Guestコード有効 — 2時間の仮リンク</string>
-    <string name="ph_family_running">Familyコード有効 — 永続</string>
+    <string name="ph_family_running">Familyコード有効 — 信頼リンク</string>
     <string name="cd_more">その他の操作</string>
     <string name="btn_copy">コードをコピー</string>
     <string name="btn_save_qr">QRを保存</string>
@@ -463,7 +463,7 @@
     <string name="ph_status_paired">ペアリング済み</string>
     <string name="ph_claimed_prefix">%1$s が連携済み ✓ — </string>
     <string name="ph_kind_guest_short">Guest · 2時間の仮リンク</string>
-    <string name="ph_kind_family_short">Family · 永続リンク</string>
+    <string name="ph_kind_family_short">家族 · 信頼リンク</string>
     <string name="btn_cancel_code">コードを破棄</string>
     <string name="ph_inv_paired">連携済み ✓ %1$s と — 必要なら FAB（+）から新しいコードを。</string>
     <string name="ph_inv_cancelled">コードを破棄しました。FAB（+）から新しく作成してください。</string>
@@ -474,7 +474,7 @@
     <string name="rel_guest_left_hm">Guest — 残り %1$d時間%2$d分</string>
     <string name="rel_guest_left_m">Guest — 残り %1$d分</string>
     <string name="rel_role_guest">役割: GUEST — 一時的（期限で自動削除）</string>
-    <string name="rel_role_family">役割: FAMILY — 永続的な信頼スマホ</string>
+    <string name="rel_role_family">役割: FAMILY — 信頼端末（いつでも解除可能）</string>
     <string name="rel_guest_over_note">Guestリンクの期限切れ — 新しいセッションは開始できません。新しいGuestコードを発行してください。</string>
     <string name="btn_request_session">セッション開始 · 許可を求めます</string>
     <string name="rel_session_running">すでにセッションが実行中です — 先に終了してください。</string>
@@ -482,7 +482,7 @@
     <string name="btn_remove">削除</string>
     <string name="ph_add_new_title">新しいスマホをリンク</string>
     <string name="ph_add_new_desc">このスマホに助けが必要？コードを作って相手のスマホへ。</string>
-    <string name="ph_family_code_title">Familyコード · 永続</string>
+    <string name="ph_family_code_title">Familyコード · 信頼済み</string>
     <string name="ph_family_code_desc">一度リンクすれば再度コード不要 — 家族限定</string>
     <string name="ph_guest_code_title">Guestコード · 2時間</string>
     <string name="ph_guest_code_desc">外部ヘルパー向け — 期限で自動削除</string>
@@ -496,18 +496,18 @@
     <string name="rs_title">役割の設定</string>
     <string name="rs_verifying">連携中 — サーバーが役割を確認しています…</string>
     <string name="rs_kind_guest">GUEST · 2時間の仮</string>
-    <string name="rs_kind_family">FAMILY · 永続</string>
+    <string name="rs_kind_family">FAMILY · 信頼済み</string>
     <string name="rs_added_ok">連携完了 ✓ — このスマホは「リンク済みスマホ」一覧に表示されます。タップしてセッションを開始します。</string>
     <string name="rs_perm_note">各セッションの前に、相手のスマホでのリアルタイム許可が必要です</string>
     <string name="rs_guest_note">2時間後リンクは自動削除 — GuestがFamilyになることはありません</string>
-    <string name="rs_family_note">永続リンク — 次回からコードなしでセッションを依頼できます</string>
+    <string name="rs_family_note">信頼リンク — いつでも削除でき、毎回セッション前に許可を求めます</string>
     <string name="btn_ok">OK</string>
     <string name="rs_check_code">コードを確認します</string>
     <string name="rs_you_guest">このコードであなたはGUESTになります</string>
     <string name="rs_you_family">このコードであなたはFAMILYになります</string>
     <string name="rs_legacy_note">これは旧形式のコードです（役割バッジなし）— 連携後に実際の役割が表示されます。</string>
     <string name="rs_guest_desc">2時間の仮リンク — 期限で自動削除。GuestがFamilyになることはありません。</string>
-    <string name="rs_family_desc">永続的な信頼リンク — 一度連携すれば再度コードは不要です（取り消すまで）。</string>
+    <string name="rs_family_desc">信頼リンクです。いつでも削除でき、各セッションで先に許可を確認します。</string>
     <string name="rs_feat_request">セッション開始のリクエストを送れます（リンク済みスマホ一覧から）</string>
     <string name="rs_feat_perm">各セッションで相手のスマホのリアルタイム許可が必要</string>
     <string name="rs_feat_autoend">セッションは一定時間で自動終了します</string>
@@ -565,7 +565,7 @@
     <string name="err_already_used">このコードは既に使用または破棄済みです。新しいコードを依頼してください。</string>
     <string name="err_expired">このコードは期限切れです。新しい5分間のコードを依頼してください。</string>
     <string name="err_wrong_code">コードが違います — 相手のスマホと1文字ずつ照合してください。</string>
-    <string name="err_pair_family_exists">このペアは既にFamily（永続）としてリンク済みです — ここでGuestコードは不要です।</string>
+    <string name="err_pair_family_exists">このペアはすでに Family（信頼済み）として接続されています。</string>
     <string name="err_pair_guest_exists">このペアはGuestとしてリンクされています。Familyにするには、助けを受ける側のスマホでGuestリンクを削除し、新しいFamilyコードを発行してください。</string>
     <string name="err_generic">問題が発生しました。もう一度お試しください。</string>
     <string name="err_quota">このアプリの本日の利用上限に達しました——毎日のリセット後（正午頃）にすべて再び使えるようになります。データは失われていません。</string>
@@ -772,7 +772,7 @@
     <string name="btn_return_session">セッションへ移動</string>
     <string name="fam_past_title">過去の接続</string>
     <string name="md_conn_title">接続</string>
-    <string name="md_perm_link">永続的な家族接続</string>
+    <string name="md_perm_link">信頼できる家族接続</string>
     <string name="md_temp_link">一時的なゲスト接続</string>
     <string name="md_revoked">失効済み</string>
     <string name="md_expired">期限切れ</string>
@@ -1112,4 +1112,39 @@
     <string name="trans_check_gps">位置情報の権限は準備完了</string>
     <string name="trans_check_notif">共有中はシステム通知が常に表示されます</string>
     <string name="trans_incoming_sub">画面表示と遠隔サポートのリクエスト</string>
+
+    <!-- Username privacy & unified device removal -->
+    <string name="set_private_email_note">非公開メール: %1$s</string>
+    <string name="set_username_privacy_hint">他のユーザーにはこのユーザー名のみが表示され、個人メールは表示されません。</string>
+    <string name="md_remove_device">端末を削除</string>
+    <string name="md_remove_device_d">この端末の接続を解除し、進行中のセッションを終了します。</string>
+    <string name="md_remove_device_confirm_b">両方のスマートフォンからこの端末が解除され、進行中のセッションも終了します。新しいQRコードでいつでも再接続できます。</string>
+
+    <!-- Find My Device emergency ring alerts -->
+    <string name="fmd_channel_name">端末を探すアラート</string>
+    <string name="fmd_channel_desc">接続された家族から送信される緊急サウンドアラート</string>
+    <string name="fmd_notif_title">端末を鳴らしています</string>
+    <string name="fmd_notif_body">%1$s さんが緊急呼び出し音を鳴らしています</string>
+    <string name="fmd_stop_btn">音を止める</string>
+    <string name="fmd_stop_short">停止</string>
+    <string name="fmd_ring_btn">端末を鳴らす</string>
+    <string name="fmd_ring_desc">家族の端末で大きなアラーム音を鳴らして見つけやすくします</string>
+    <string name="fmd_ringing_target">%1$s を鳴らしています…</string>
+    <string name="fmd_confirm_title">%1$s を鳴らしますか？</string>
+    <string name="fmd_confirm_body">相手の家族の端末が最大2分間、大音量で鳴って振動します。あなたのユーザー名と停止ボタンが表示されます。</string>
+    <string name="fmd_ring_now">今すぐ鳴らす</string>
+    <string name="fmd_sent_notice">%1$s にアラートを送信しました</string>
+    <string name="fmd_stopped_notice">音を停止しました</string>
+    <string name="fmd_cooldown_error">再度鳴らす前に数秒お待ちください。</string>
+    <string name="fmd_qa_label">端末を
+探す</string>
+    <string name="fmd_picker_title">家族の端末を探す</string>
+    <string name="fmd_no_family_devices">先に家族の端末を接続してください。</string>
+    <string name="fmd_tap_to_ring">タップして大音量で鳴らす</string>
+    <string name="fmd_tap_to_stop">鳴動中 — タップして停止</string>
+    <string name="fmd_incoming_title">緊急呼び出しアラート</string>
+    <string name="fmd_incoming_body">%1$s さんがこの端末を探すため鳴らしています。</string>
+    <string name="notif_ev_ring_sent">%1$s を鳴らしました</string>
+    <string name="notif_ev_ring_received">%1$s さんがこの端末を鳴らしました</string>
+    <string name="notif_ev_ring_stopped">呼び出し音を停止しました</string>
 </resources>

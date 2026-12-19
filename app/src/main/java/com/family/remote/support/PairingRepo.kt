@@ -283,8 +283,12 @@ suspend fun createInvitation(
     user: FirebaseUser,
     deviceId: String,
     deviceModel: String,
-    kind: String = REL_KIND_FAMILY
+    kind: String = REL_KIND_FAMILY,
+    publicName: String? = null,
 ): InviteCode {
+    val safeName = publicName?.trim()?.takeIf { it.isNotEmpty() && !it.contains('@') }
+        ?: user.displayName?.trim()?.takeIf { it.isNotEmpty() && !it.contains('@') }
+        ?: UserIdentity.sanitizeCounterpart(null, deviceModel, "Member")
     val db = Fb.db
     repeat(3) {
         val invite = generateInviteCode()
@@ -306,7 +310,7 @@ suspend fun createInvitation(
         val expiryMillis = ServerClock.now() + INVITE_TTL_MILLIS
         val doc = hashMapOf(
             "inviterUid" to user.uid,
-            "inviterEmail" to (user.email ?: ""),
+            "inviterEmail" to safeName,
             "recipientDeviceId" to deviceId,
             "recipientDeviceModel" to deviceModel,
             "status" to "PENDING",
@@ -488,6 +492,7 @@ suspend fun redeemCode(context: Context, user: FirebaseUser, rawCode: String): R
         // guest window is validated against SERVER time on every later ask.
         val guestEndsMillis = ServerClock.now() + GUEST_RELATIONSHIP_TTL_MILLIS
 
+        val myPublicName = UserIdentity.myPublicName(context, user)
         // ---------- writes (only after every read above) ----------
         if (!alreadyMine) {
             tx.update(
@@ -495,7 +500,7 @@ suspend fun redeemCode(context: Context, user: FirebaseUser, rawCode: String): R
                 mapOf(
                     "status" to "PAIRED",
                     "claimedBy" to user.uid,
-                    "claimedEmail" to (user.email ?: ""),
+                    "claimedEmail" to myPublicName,
                     "claimedAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp(),
                     // v0.21.0 (audit): the claim now carries the RAW token so
@@ -532,7 +537,7 @@ suspend fun redeemCode(context: Context, user: FirebaseUser, rawCode: String): R
         } else {
             val relDoc = hashMapOf(
                 "helperUid" to user.uid,
-                "helperEmail" to (user.email ?: ""),
+                "helperEmail" to myPublicName,
                 "recipientUid" to inviterUid,
                 "recipientEmail" to recipientEmail,
                 "recipientDeviceId" to recipientDeviceId,
@@ -553,7 +558,7 @@ suspend fun redeemCode(context: Context, user: FirebaseUser, rawCode: String): R
         RelationshipView(
             id = relRef.id,
             helperUid = user.uid,
-            helperEmail = user.email ?: "",
+            helperEmail = myPublicName,
             recipientUid = inviterUid,
             recipientEmail = recipientEmail,
             recipientDeviceId = recipientDeviceId,
@@ -686,10 +691,53 @@ suspend fun expireGuestRelationship(relId: String) {
 }
 
 /**
- * Phase 10 — remove a GUEST link entirely (delete the doc). This is the
- * documented, non-automatic path out of a guest pair: only afterwards can
- * the same pair be re-paired as family. The rules allow deletes for guest
- * docs only — a family link can never be deleted this way.
+ * Remove ANY linked device relationship (family or guest) by ending any open
+ * sessions first, then deleting the relationship doc. Either participant can
+ * remove a connected device at any time.
+ */
+suspend fun removeRelationship(relId: String, actorUid: String) {
+    try {
+        val db = Fb.db
+        val openAsHelper = db.collection(SESSION_COLLECTION)
+            .whereEqualTo("relId", relId)
+            .whereEqualTo("helperUid", actorUid)
+            .whereIn("status", listOf("REQUESTED", "ACTIVE"))
+            .limit(10)
+            .get()
+            .awaitWithTimeout("checking open sessions before remove")
+        val openAsRecipient = db.collection(SESSION_COLLECTION)
+            .whereEqualTo("relId", relId)
+            .whereEqualTo("recipientUid", actorUid)
+            .whereIn("status", listOf("REQUESTED", "ACTIVE"))
+            .limit(10)
+            .get()
+            .awaitWithTimeout("checking open sessions before remove")
+        (openAsHelper.documents + openAsRecipient.documents)
+            .mapNotNull { it.getString("status")?.let { s -> it.id to s } }
+            .forEach { (sessionId, status) ->
+                try {
+                    if (status == "REQUESTED") expireSession(sessionId)
+                    else endSession(sessionId, actorUid)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // best effort
+                }
+            }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        // Proceed with deleting the relationship itself.
+    }
+    Fb.db
+        .collection(RELATIONSHIP_COLLECTION)
+        .document(relId)
+        .delete()
+        .awaitWithTimeout("removing the device link")
+}
+
+/**
+ * Remove a guest link entirely (delegates to the unified delete path).
  */
 suspend fun removeGuestRelationship(relId: String) {
     Fb.db

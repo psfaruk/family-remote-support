@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -91,10 +92,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.family.remote.support.ActiveRingState
 import com.family.remote.support.DeepLinks
+import com.family.remote.support.FindMyDeviceService
 import com.family.remote.support.Nicknames
 import com.family.remote.support.NotificationsLog
 import com.family.remote.support.R
+import com.family.remote.support.RingAlertView
 import com.family.remote.support.SessionView
 import com.family.remote.support.notifUnreadCount
 import com.family.remote.support.ui.AuthGate
@@ -211,6 +215,9 @@ fun RootShell() {
 
     var menuSheetOpen by rememberSaveable { mutableStateOf(false) }
     var notifClearOpen by rememberSaveable { mutableStateOf(false) }
+    val activeIncomingRing by FindMyDeviceService.activeRing.collectAsState()
+    val activeOutgoingRing = homeUi.outgoingRings.firstOrNull()
+    val shellScope = rememberCoroutineScope()
 
     val incomingAsk = homeUi.sessions.firstOrNull {
         it.status == "REQUESTED" && it.recipientUid == current.uid
@@ -247,7 +254,7 @@ fun RootShell() {
                     if (immersive) Modifier
                     else Modifier
                         .padding(bottom = padding.calculateBottomPadding())
-                        .consumeWindowInsets(padding)
+                        .consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding()))
                 )
                 .imePadding(),
         ) {
@@ -307,7 +314,7 @@ fun RootShell() {
                                     modifier = Modifier.testTag("nav_back_button"),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.Notifications,
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = stringResource(R.string.cd_back),
                                         tint = brand.onHeader,
                                     )
@@ -464,6 +471,34 @@ fun RootShell() {
                                         )
                                     }
                                 }
+                                AnimatedVisibility(
+                                    visible = activeOutgoingRing != null,
+                                    enter = slideInVertically { -it } + fadeIn(),
+                                    exit = slideOutVertically { -it } + fadeOut(),
+                                ) {
+                                    activeOutgoingRing?.let { ring ->
+                                        val rel = homeUi.rels.firstOrNull { it.id == ring.relId }
+                                        val counterpart = rel?.let {
+                                            if (it.helperUid == current.uid) it.recipientEmail else it.helperEmail
+                                        } ?: ""
+                                        val targetLabel = Nicknames.displayName(
+                                            context,
+                                            ring.relId,
+                                            counterpart,
+                                            stringResource(R.string.shell_member),
+                                            rel?.recipientDeviceModel,
+                                        )
+                                        OutgoingRingBanner(
+                                            ring = ring,
+                                            targetName = targetLabel,
+                                            onStop = {
+                                                shellScope.launch {
+                                                    homeVm.stopRing(ring.id, stopLocalPlayback = false)
+                                                }
+                                            },
+                                        )
+                                    }
+                                }
                                 EventBannerHost(
                                     onOpenRoute = goAnywhere,
                                     modifier = Modifier.fillMaxWidth(),
@@ -587,6 +622,17 @@ fun RootShell() {
             dismissButton = {
                 TextButton(onClick = { notifClearOpen = false }) {
                     Text(stringResource(R.string.notif_clear_cancel))
+                }
+            },
+        )
+    }
+
+    activeIncomingRing?.let { ring ->
+        IncomingRingAlertDialog(
+            ring = ring,
+            onStop = {
+                shellScope.launch {
+                    homeVm.stopRing(ring.alertId, stopLocalPlayback = true)
                 }
             },
         )
@@ -786,7 +832,11 @@ private fun IncomingAskPopup(
     var busy by remember(session.id) { mutableStateOf(false) }
 
     val helperName = Nicknames.displayName(
-        context, session.relId, session.helperEmail, session.helperEmail,
+        context,
+        session.relId,
+        session.helperEmail,
+        stringResource(R.string.shell_member),
+        session.recipientDeviceModel,
     )
     val left = session.respondDeadlineMillis - now
 
@@ -882,6 +932,149 @@ private fun IncomingAskPopup(
             }
         }
     }
+}
+
+@Composable
+private fun OutgoingRingBanner(
+    ring: RingAlertView,
+    targetName: String,
+    onStop: () -> Unit,
+) {
+    val locale = appLocale()
+    val now = tickingNow()
+    val left = (ring.expiresAtMillis - now).coerceAtLeast(0L)
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+        shadowElevation = 8.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("outgoing_ring_banner"),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            Icon(
+                imageVector = AppIcons.BellRing,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(22.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.fmd_ringing_target, targetName),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = Fmt.mmss(left, locale),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f),
+                )
+            }
+            Button(
+                onClick = onStop,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+                shape = CircleShape,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("outgoing_ring_stop_button"),
+            ) {
+                Text(stringResource(R.string.fmd_stop_short))
+            }
+        }
+    }
+}
+
+@Composable
+private fun IncomingRingAlertDialog(
+    ring: ActiveRingState,
+    onStop: () -> Unit,
+) {
+    val locale = appLocale()
+    val now = tickingNow()
+    val left = (ring.expiresAtMillis - now).coerceAtLeast(0L)
+    AlertDialog(
+        onDismissRequest = { /* Must explicitly tap Stop to silence emergency alert. */ },
+        containerColor = MaterialTheme.colorScheme.surface,
+        icon = {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.errorContainer),
+            ) {
+                Icon(
+                    imageVector = AppIcons.BellRing,
+                    contentDescription = stringResource(R.string.fmd_notif_title),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(34.dp),
+                )
+            }
+        },
+        title = {
+            Text(
+                text = stringResource(R.string.fmd_incoming_title),
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+        },
+        text = {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = stringResource(R.string.fmd_incoming_body, ring.senderName),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                ) {
+                    Text(
+                        text = Fmt.mmss(left, locale),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onStop,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+                shape = CircleShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .testTag("incoming_ring_stop_button"),
+            ) {
+                Text(
+                    text = stringResource(R.string.fmd_stop_btn),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        },
+    )
 }
 
 private fun badgeCount(n: Int): String = if (n > 99) "99+" else n.toString()

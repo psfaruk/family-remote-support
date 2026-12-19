@@ -352,7 +352,13 @@ fun LocationSharingControls(
                         activeRels.forEach { rel ->
                             val uid = if (rel.helperUid == myUid) rel.recipientUid else rel.helperUid
                             val email = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
-                            val label = Nicknames.displayName(context, rel.id, email, email)
+                            val label = Nicknames.displayName(
+                                context,
+                                rel.id,
+                                email,
+                                stringResource(R.string.shell_member),
+                                rel.recipientDeviceModel,
+                            )
                             val checked = uid in selectedRecipients
                             IntervalRow(
                                 selected = checked,

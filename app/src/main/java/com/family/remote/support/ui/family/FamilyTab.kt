@@ -174,7 +174,7 @@ fun FamilyTab(
             if (active.isEmpty()) {
                 WhiteCard {
                     EmptyState(
-                        icon = Icons.Filled.Phone,
+                        icon = AppIcons.Smartphone,
                         title = stringResource(R.string.fam_empty_t),
                         body = stringResource(R.string.fam_empty_h),
                     )
@@ -346,7 +346,13 @@ private fun FamilyDeviceRowCard(
         remember { ServerClock.now() }
     }
     val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
-    val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
+    val name = Nicknames.displayName(
+        context,
+        rel.id,
+        counterpart,
+        stringResource(R.string.shell_member),
+        rel.recipientDeviceModel,
+    )
     val (tone, presenceLabel) = presenceMeta(presence, now)
     val dotColor = if (tone == PresenceKind.ONLINE) brand.onlineDot else brand.offlineDot
 
@@ -428,7 +434,13 @@ private fun PastRelCard(
     val context = LocalContext.current
     val brand = LocalBrandColors.current
     val counterpart = if (rel.helperUid == myUid) rel.recipientEmail else rel.helperEmail
-    val name = Nicknames.displayName(context, rel.id, counterpart, counterpart)
+    val name = Nicknames.displayName(
+        context,
+        rel.id,
+        counterpart,
+        stringResource(R.string.shell_member),
+        rel.recipientDeviceModel,
+    )
     WhiteCard(
         modifier = Modifier
             .clip(RoundedCornerShape(18.dp))
@@ -441,7 +453,7 @@ private fun PastRelCard(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
         ) {
             PastelCircleIcon(
-                icon = Icons.Filled.Phone,
+                icon = AppIcons.Smartphone,
                 bgColor = brand.slateBg,
                 iconTint = brand.slateFg,
                 size = 40.dp,

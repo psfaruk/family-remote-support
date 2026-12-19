@@ -201,7 +201,13 @@ fun TrackingTab(
 
             val now = tickingNow(30_000L)
             val counterpart = if (isHelper) selected.recipientEmail else selected.helperEmail
-            val name = Nicknames.displayName(context, selected.id, counterpart, counterpart)
+            val name = Nicknames.displayName(
+                context,
+                selected.id,
+                counterpart,
+                stringResource(R.string.shell_member),
+                selected.recipientDeviceModel,
+            )
             val freshness = locationFreshnessKind(live?.updatedAtMillis ?: 0L, now)
             val statusColor = when {
                 live != null && freshness == LocFreshness.LIVE -> brand.onlineDot
@@ -432,7 +438,13 @@ fun TrackingTab(
                         ) {
                             ui.rels.forEach { rel ->
                                 val relEmail = if (rel.helperUid == user.uid) rel.recipientEmail else rel.helperEmail
-                                val relName = Nicknames.displayName(context, rel.id, relEmail, relEmail)
+                                val relName = Nicknames.displayName(
+                                    context,
+                                    rel.id,
+                                    relEmail,
+                                    stringResource(R.string.shell_member),
+                                    rel.recipientDeviceModel,
+                                )
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
